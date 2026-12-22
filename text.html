@@ -162,9 +162,47 @@
     @media (prefers-reduced-motion: reduce) {
       .text-field, .create-button, .action-button { transition: none; }
     }
+    .back-button {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #0000FF;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(0, 0, 255, 0.12);
+    }
+
+    .back-button svg {
+      display: block;
+      width: 30px;
+      height: 30px;
+    }
+
+    .back-button:focus-visible {
+      outline: 2px solid #0000FF;
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
   </style>
 </head>
 <body>
+  <button class="back-button" type="button" aria-label="بازگشت به گزینه‌های QR ساز" onclick="window.location.href='./qr.html'">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000FF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 15v3.586a1 1 0 0 1 -1.707 .707l-6.586 -6.586a1 1 0 0 1 0 -1.414l6.586 -6.586a1 1 0 0 1 1.707 .707v3.586h3v6h-3" />
+      <path d="M21 15v-6" />
+      <path d="M18 15v-6" />
+    </svg>
+  </button>
   <main class="text-qr">
     <form id="text-form" novalidate>
       <textarea
