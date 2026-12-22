@@ -11,6 +11,15 @@
   <style>
     * { box-sizing: border-box; }
 
+    /* Replace the browser's blue mobile tap flash with CHARKET green. */
+    html, body, button, input, label, svg {
+      -webkit-tap-highlight-color: rgba(22, 163, 74, 0.18);
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
     html, body {
       width: 100%;
       min-height: 100%;
@@ -110,22 +119,43 @@
     }
 
     .theme-toggle {
+      position: relative;
       display: grid;
       place-items: center;
-      width: 30px;
-      height: 30px;
+      width: 36px;
+      height: 36px;
       padding: 0;
       border: 0;
-      border-radius: 0;
+      border-radius: 11px;
       background: transparent;
       color: #16A34A;
       cursor: pointer;
+      -webkit-tap-highlight-color: rgba(22, 163, 74, 0.18);
+      transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 220ms ease, box-shadow 220ms ease;
+      -webkit-touch-callout: none;
+      user-select: none;
     }
+
+    .theme-toggle:active {
+      transform: scale(0.88);
+      background-color: rgba(22, 163, 74, 0.16);
+      box-shadow: 0 0 0 5px rgba(22, 163, 74, 0.07);
+    }
+
+    .theme-toggle:focus { outline: none; }
 
     .theme-toggle:focus-visible {
       outline: 2px solid #16A34A;
-      outline-offset: 4px;
-      border-radius: 6px;
+      outline-offset: 3px;
+      border-radius: 11px;
+    }
+
+    .theme-toggle svg {
+      transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease;
+    }
+
+    .theme-toggle:active svg {
+      transform: rotate(-12deg) scale(0.9);
     }
 
     .right-icons .theme-toggle svg.sun-icon { display: block; }
@@ -189,7 +219,7 @@
     body.dark-mode .search-bar input::placeholder { color: #9CA3AF; }
 
     @media (prefers-reduced-motion: reduce) {
-      body { transition: none; }
+      body, .theme-toggle, .theme-toggle svg { transition: none; }
     }
 
     @media (max-width: 380px) {
