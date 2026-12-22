@@ -236,6 +236,25 @@
       });
     }
 
+    function getPaddedQrBlob() {
+      return new Promise((resolve, reject) => {
+        const qrCanvas = qrContainer.querySelector("canvas");
+        if (!qrCanvas) { reject(new Error("QR image is not ready")); return; }
+        const padding = Math.round(qrCanvas.width * 0.22);
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = qrCanvas.width + padding * 2;
+        exportCanvas.height = qrCanvas.height + padding * 2;
+        const context = exportCanvas.getContext("2d");
+        context.fillStyle = "#FFFFFF";
+        context.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+        context.drawImage(qrCanvas, padding, padding);
+        exportCanvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error("Could not export padded QR image"));
+        }, "image/png");
+      });
+    }
+
     input.addEventListener("input", () => {
       createButton.style.display = "block";
       actions.classList.remove("visible");
@@ -246,7 +265,7 @@
 
     shareButton.addEventListener("click", async () => {
       try {
-        const blob = await getQrBlob();
+        const blob = await getPaddedQrBlob();
         const file = new File([blob], "charket-qr.png", { type: "image/png" });
         if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], title: "QR وب‌سایت" });
