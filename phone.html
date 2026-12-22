@@ -455,7 +455,9 @@
         return;
       }
 
-      const phoneData = "tel:" + phone;
+      const openPhoneUrl = new URL("./phone-open.html", window.location.href);
+      openPhoneUrl.hash = new URLSearchParams({ phone }).toString();
+      const phoneData = openPhoneUrl.href;
       qrContainer.replaceChildren();
 
       try {
