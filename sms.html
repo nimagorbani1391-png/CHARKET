@@ -455,7 +455,9 @@
         return;
       }
 
-      const smsData = smsBody ? "SMSTO:" + phone + ":" + smsBody : "SMSTO:" + phone;
+      const openSmsUrl = new URL("./sms-open.html", window.location.href);
+      openSmsUrl.hash = new URLSearchParams({ phone, body: smsBody }).toString();
+      const smsData = openSmsUrl.href;
 
       qrContainer.replaceChildren();
       message.textContent = "";
