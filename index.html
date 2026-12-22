@@ -58,36 +58,6 @@
       white-space: nowrap;
     }
 
-    /* Keep the Persian word as one text run so letter joining stays correct. */
-    .brand-name::before,
-    .brand-name::after {
-      content: "";
-      position: absolute;
-      pointer-events: none;
-      height: 0.16em;
-    }
-
-    /* Two green dots above the final ت. */
-    .brand-name::before {
-      left: 5%;
-      top: 0.30em;
-      width: 0.34em;
-      background:
-        radial-gradient(circle, #16A34A 0 0.052em, transparent 0.057em) 0 50% / 0.14em 0.14em no-repeat,
-        radial-gradient(circle, #16A34A 0 0.052em, transparent 0.057em) 100% 50% / 0.14em 0.14em no-repeat;
-    }
-
-    /* Three green dots below the چ. */
-    .brand-name::after {
-      right: 3%;
-      bottom: 0.22em;
-      width: 0.48em;
-      background:
-        radial-gradient(circle, #16A34A 0 0.052em, transparent 0.057em) 0 50% / 0.14em 0.14em no-repeat,
-        radial-gradient(circle, #16A34A 0 0.052em, transparent 0.057em) 50% 50% / 0.14em 0.14em no-repeat,
-        radial-gradient(circle, #16A34A 0 0.052em, transparent 0.057em) 100% 50% / 0.14em 0.14em no-repeat;
-    }
-
     .menu-icon {
       position: absolute;
       left: 22px;
