@@ -69,11 +69,14 @@
       position: absolute;
       left: 22px;
       top: 50%;
-      width: 28px;
-      height: 28px;
+      width: 42px;
+      height: 42px;
+      padding: 6px;
       transform: translateY(-50%);
       display: block;
       color: #16A34A;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 50%;
     }
 
     .right-icons {
@@ -87,20 +90,34 @@
       color: #16A34A;
     }
 
-    .right-icons svg {
+    .right-icons > svg {
       display: block;
-      width: 25px;
-      height: 25px;
+      width: 40px;
+      height: 40px;
+      padding: 7px;
+      color: inherit;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 50%;
+    }
+
+    .right-icons .theme-toggle svg {
+      display: block;
+      width: 23px;
+      height: 23px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
       color: inherit;
     }
 
     .theme-toggle {
       display: grid;
       place-items: center;
-      width: 30px;
-      height: 30px;
-      padding: 0;
-      border: 0;
+      width: 40px;
+      height: 40px;
+      padding: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 50%;
       background: transparent;
       color: #16A34A;
       cursor: pointer;
