@@ -239,7 +239,25 @@
 
     saveButton.addEventListener("click", async () => {
       try {
-        const blob = await getQrBlob();
+        const qrCanvas = qrContainer.querySelector("canvas");
+        if (!qrCanvas) throw new Error("QR image is not ready");
+
+        // Add a clean white quiet zone around the QR, matching the supplied example.
+        const padding = Math.round(qrCanvas.width * 0.22);
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = qrCanvas.width + padding * 2;
+        exportCanvas.height = qrCanvas.height + padding * 2;
+        const context = exportCanvas.getContext("2d");
+        context.fillStyle = "#FFFFFF";
+        context.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+        context.drawImage(qrCanvas, padding, padding);
+
+        const blob = await new Promise((resolve, reject) => {
+          exportCanvas.toBlob((imageBlob) => {
+            if (imageBlob) resolve(imageBlob);
+            else reject(new Error("Could not export padded QR image"));
+          }, "image/png");
+        });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
