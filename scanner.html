@@ -262,6 +262,8 @@
     }
 
     .primary-button:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+    .system-scanner-button { text-decoration: none; }
+    .system-scanner-button[hidden] { display: none; }
     .secondary-button, .file-button, .small-button {
       border: 1px solid var(--line);
       background: #FFFFFF;
@@ -398,17 +400,24 @@
     </div>
 
     <div class="controls">
-      <button class="primary-button" id="start-button" type="button">
+      <a class="primary-button system-scanner-button" id="system-scanner-button"
+         href="intent:#Intent;action=miui.intent.action.scanbarcode;package=com.xiaomi.scanner;S.browser_fallback_url=https%3A%2F%2Fnimagorbani1391-png.github.io%2FCHARKET%2Fscanner.html%3FnativeScannerUnavailable%3D1;end">
         <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 8a3 3 0 0 1 3-3h3l2-2h4l2 2h1a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/>
           <circle cx="12" cy="12.5" r="3.5"/>
         </svg>
-        فعال‌کردن دوربین
+        اسکن با اسکنر گوشی
+      </a>
+      <button class="secondary-button" id="start-button" type="button">
+        <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 8a3 3 0 0 1 3-3h3l2-2h4l2 2h1a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/>
+          <circle cx="12" cy="12.5" r="3.5"/>
+        </svg>
+        اسکن داخل CHARKET
       </button>
       <button class="secondary-button stop-button" id="stop-button" type="button" hidden>
         توقف دوربین
       </button>
-    </div>
 
     <div class="extra-controls">
       <div class="camera-select-wrap" id="camera-select-wrap" hidden>
@@ -462,6 +471,7 @@
     const statusLine = document.getElementById("status-line");
     const statusText = document.getElementById("status-text");
     const startButton = document.getElementById("start-button");
+    const systemScannerButton = document.getElementById("system-scanner-button");
     const stopButton = document.getElementById("stop-button");
     const cameraSelectWrap = document.getElementById("camera-select-wrap");
     const cameraSelect = document.getElementById("camera-select");
@@ -494,6 +504,15 @@
     function setStatus(message, state) {
       statusText.textContent = message;
       statusLine.dataset.state = state || "idle";
+    }
+
+    // The MIUI scanner can be launched from Chrome on Android via an intent URI.
+    systemScannerButton.hidden = !/Android/i.test(navigator.userAgent);
+
+    const scannerParams = new URLSearchParams(window.location.search);
+    if (scannerParams.get("nativeScannerUnavailable") === "1") {
+      setStatus("اسکنر سیستمی گوشی در دسترس نیست؛ از اسکن داخل CHARKET استفاده کنید.", "error");
+      history.replaceState(null, "", window.location.pathname + window.location.hash);
     }
 
     function hideResult() {
