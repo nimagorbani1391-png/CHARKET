@@ -42,6 +42,21 @@
       outline-offset: 3px;
       border-radius: 6px;
     }
+    .qr-cards {
+      width: min(276px, calc(100% - 40px));
+      margin: 104px auto 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .qr-card {
+      aspect-ratio: 1;
+      min-width: 0;
+      border: 1.5px solid #2563EB;
+      border-radius: 18px;
+      background: #FFFFFF;
+      box-sizing: border-box;
+    }
   </style>
 </head>
 <body>
@@ -53,5 +68,11 @@
       <path d="M18 15v-6" />
     </svg>
   </button>
+  <main class="qr-cards" aria-label="گزینه‌های QR ساز">
+    <div class="qr-card"></div>
+    <div class="qr-card"></div>
+    <div class="qr-card"></div>
+    <div class="qr-card"></div>
+  </main>
 </body>
 </html>
