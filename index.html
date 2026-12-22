@@ -219,13 +219,24 @@
     .empty-card {
       min-width: 0;
       height: 126px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
       border: 1.5px solid #2563EB;
       border-radius: 18px;
       background: #FFFFFF;
+      color: #202020;
+      font-family: "Vazirmatn", sans-serif;
+      font-size: clamp(12px, 2.8vw, 16px);
+      font-weight: 800;
+      line-height: 1.5;
+      text-align: center;
     }
 
     body.dark-mode .empty-card {
       background: #1F2937;
+      color: #FFFFFF;
     }
 
     @media (max-width: 420px) {
@@ -297,10 +308,10 @@
       </svg>
       <input type="search" aria-label="جستجو" placeholder="جستجو ابزار..." autocomplete="off">
     </label>
-    <section class="cards-grid" aria-label="کارت‌ها">
-      <div class="empty-card" aria-hidden="true"></div>
-      <div class="empty-card" aria-hidden="true"></div>
-      <div class="empty-card" aria-hidden="true"></div>
+    <section class="cards-grid" aria-label="ابزارها">
+      <div class="empty-card">QR ساز</div>
+      <div class="empty-card">کوتاه کننده لینک</div>
+      <div class="empty-card">فشرده ساز عکس</div>
     </section>
   </main>
 
