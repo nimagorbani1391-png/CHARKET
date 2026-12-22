@@ -7,7 +7,7 @@
   <title>CHARKET</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -27,7 +27,7 @@
       right: 4%;
       z-index: 1000;
       width: auto;
-      min-height: 72px;
+      min-height: 88px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -41,23 +41,45 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
     .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.015em;
       margin: 0;
       direction: ltr;
-      font-family: 'Space Grotesk', 'Arial', sans-serif;
-      font-size: clamp(23px, 3vw, 29px);
-      font-weight: 700;
-      letter-spacing: 0.19em;
-      line-height: 1;
-      color: #242321;
+      font-family: 'Bowlby One SC', 'Arial Black', sans-serif;
+      font-size: clamp(34px, 8vw, 48px);
+      font-weight: 400;
+      letter-spacing: 0.005em;
+      line-height: 1.12;
       text-transform: uppercase;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: geometricPrecision;
+      -webkit-text-stroke: 1.25px #40382F;
+      paint-order: stroke fill;
+      filter: drop-shadow(0 3px 0 rgba(64, 56, 47, 0.22));
+      white-space: nowrap;
+    }
+    .brand span {
+      display: inline-block;
+      text-shadow:
+        1px 1px 0 #40382F,
+        2px 2px 0 rgba(64, 56, 47, 0.72);
+    }
+    .brand span:nth-child(1) { color: #F06B55; }
+    .brand span:nth-child(2) { color: #F3B544; }
+    .brand span:nth-child(3) { color: #75A96F; }
+    .brand span:nth-child(4) { color: #54A9B8; }
+    .brand span:nth-child(5) { color: #7186C8; }
+    .brand span:nth-child(6) { color: #A27AB9; }
+    .brand span:nth-child(7) { color: #E47C9A; }
+    @media (max-width: 380px) {
+      .glass-bar { min-height: 78px; }
+      .brand { font-size: 32px; }
     }
   </style>
 </head>
 <body>
   <header class="glass-bar" aria-label="نوار بالای صفحه">
-    <h1 class="brand">CHARKET</h1>
+    <h1 class="brand" aria-label="CHARKET"><span>C</span><span>H</span><span>A</span><span>R</span><span>K</span><span>E</span><span>T</span></h1>
   </header>
 </body>
 </html>
