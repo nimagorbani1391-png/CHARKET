@@ -4,16 +4,189 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FFFFFF">
-  <title></title>
+  <title>ساخت QR از متن | CHARKET</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
+    * { box-sizing: border-box; }
+
     html, body {
       width: 100%;
       min-height: 100%;
       margin: 0;
       background: #FFFFFF;
     }
-    body { min-height: 100vh; min-height: 100svh; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: 1px 20px 40px;
+      color: #202020;
+      font-family: "Vazirmatn", sans-serif;
+    }
+
+    .text-qr {
+      width: min(420px, 100%);
+      margin: 112px auto 0;
+    }
+
+    .text-field {
+      display: block;
+      width: 100%;
+      min-height: 124px;
+      padding: 16px;
+      resize: vertical;
+      border: 1.5px solid #16A34A;
+      border-radius: 15px;
+      outline: none;
+      background: #FFFFFF;
+      color: #202020;
+      font: 400 15px/1.9 "Vazirmatn", sans-serif;
+      text-align: right;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .text-field::placeholder { color: #9CA3AF; opacity: 1; }
+
+    .text-field:focus {
+      border-color: #15803D;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.10);
+    }
+
+    .create-button {
+      display: block;
+      width: 100%;
+      min-height: 48px;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 13px;
+      background: #16A34A;
+      color: #FFFFFF;
+      font: 800 15px "Vazirmatn", sans-serif;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(22, 163, 74, 0.18);
+      transition: transform 180ms ease, background-color 180ms ease;
+    }
+
+    .create-button:active {
+      transform: scale(0.98);
+      background: #15803D;
+    }
+
+    .create-button:focus-visible {
+      outline: 2px solid #16A34A;
+      outline-offset: 3px;
+    }
+
+    .message {
+      min-height: 24px;
+      margin: 9px 2px 0;
+      color: #DC2626;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .qr-result {
+      display: none;
+      width: fit-content;
+      max-width: 100%;
+      margin: 18px auto 0;
+      padding: 14px;
+      border: 1px solid #E5E7EB;
+      border-radius: 16px;
+      background: #FFFFFF;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    .qr-result.visible { display: block; }
+
+    #qrcode {
+      display: grid;
+      place-items: center;
+      min-width: 220px;
+      min-height: 220px;
+    }
+
+    #qrcode img, #qrcode canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    @media (max-width: 420px) {
+      .text-qr { margin-top: 96px; }
+      .text-field { min-height: 116px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .text-field, .create-button { transition: none; }
+    }
   </style>
 </head>
-<body></body>
+<body>
+  <main class="text-qr">
+    <form id="text-form" novalidate>
+      <textarea
+        class="text-field"
+        id="text-input"
+        aria-label="متن موردنظر"
+        placeholder="متن خود را وارد کنید..."
+        autocomplete="off"
+        spellcheck="false"
+      ></textarea>
+      <button class="create-button" type="submit">ساخت</button>
+      <p class="message" id="message" role="status" aria-live="polite"></p>
+    </form>
+    <section class="qr-result" id="qr-result" aria-label="کد QR ساخته‌شده">
+      <div id="qrcode"></div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    const form = document.getElementById("text-form");
+    const input = document.getElementById("text-input");
+    const message = document.getElementById("message");
+    const result = document.getElementById("qr-result");
+    const qrContainer = document.getElementById("qrcode");
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const value = input.value.trim();
+
+      if (!value) {
+        result.classList.remove("visible");
+        qrContainer.replaceChildren();
+        message.textContent = "ابتدا متن موردنظر را وارد کنید.";
+        input.focus();
+        return;
+      }
+
+      if (typeof QRCode === "undefined") {
+        message.textContent = "ساخت QR در دسترس نیست؛ اتصال اینترنت را بررسی کنید.";
+        return;
+      }
+
+      qrContainer.replaceChildren();
+      message.textContent = "";
+
+      try {
+        new QRCode(qrContainer, {
+          text: value,
+          width: 220,
+          height: 220,
+          colorDark: "#111827",
+          colorLight: "#FFFFFF",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+        result.classList.add("visible");
+      } catch (error) {
+        result.classList.remove("visible");
+        message.textContent = "متن واردشده بیش از حد طولانی است یا امکان ساخت QR وجود ندارد.";
+      }
+    });
+  </script>
+</body>
 </html>
