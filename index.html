@@ -231,6 +231,16 @@
       color: #2563EB;
     }
 
+    .scanner-card { position: relative; }
+
+    .scanner-card-icon {
+      position: absolute;
+      top: 11px;
+      right: 11px;
+      width: 23px;
+      height: 23px;
+    }
+
     .photo-card { position: relative; }
 
     .photo-card-icon {
@@ -384,6 +394,21 @@
         </svg>
         <span>QR ساز</span>
       </a>
+      <div class="empty-card scanner-card" aria-label="اسکنر QR">
+        <svg class="scanner-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+          <path d="M4 8V6a2 2 0 0 1 2 -2h2" />
+          <path d="M16 4h2a2 2 0 0 1 2 2v2" />
+          <path d="M20 16v2a2 2 0 0 1 -2 2h-2" />
+          <path d="M8 20H6a2 2 0 0 1 -2 -2v-2" />
+          <path d="M8 8h3v3H8z" />
+          <path d="M15 8h1" />
+          <path d="M15 11h1" />
+          <path d="M8 15h3v1H8z" />
+          <path d="M13 14h3v3h-3z" />
+        </svg>
+        <span>اسکنر QR</span>
+      </div>
       <div class="empty-card photo-card">
         <svg class="photo-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
