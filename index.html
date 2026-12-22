@@ -209,6 +209,30 @@
 
     .search-bar input::placeholder { color: #9CA3AF; opacity: 1; }
 
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .empty-card {
+      min-width: 0;
+      height: 126px;
+      border: 1.5px solid #2563EB;
+      border-radius: 18px;
+      background: #FFFFFF;
+    }
+
+    body.dark-mode .empty-card {
+      background: #1F2937;
+    }
+
+    @media (max-width: 420px) {
+      .cards-grid { gap: 10px; margin-top: 22px; }
+      .empty-card { height: 108px; border-radius: 15px; }
+    }
+
     body.dark-mode .search-bar {
       border-color: #374151;
       background: #1F2937;
@@ -273,6 +297,11 @@
       </svg>
       <input type="search" aria-label="جستجو" placeholder="جستجو ابزار..." autocomplete="off">
     </label>
+    <section class="cards-grid" aria-label="کارت‌ها">
+      <div class="empty-card" aria-hidden="true"></div>
+      <div class="empty-card" aria-hidden="true"></div>
+      <div class="empty-card" aria-hidden="true"></div>
+    </section>
   </main>
 
   <script>
