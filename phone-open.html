@@ -87,7 +87,7 @@
       const params = new URLSearchParams(window.location.hash.slice(1));
       const phone = (params.get("phone") || "").trim();
 
-      const valid = /^\\+[1-9]\\d{1,14}$/.test(phone) || /^\\d{3,32}$/.test(phone);
+      const valid = /^\+[1-9]\d{1,14}$/.test(phone) || /^\d{3,32}$/.test(phone);
       if (!valid) {
         status.textContent = "شماره تلفن معتبر نیست. لطفاً QR را دوباره بسازید.";
         status.classList.add("error");
