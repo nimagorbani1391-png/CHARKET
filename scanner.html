@@ -665,10 +665,6 @@
       setStatus("در حال آماده‌سازی دوربین…", "working");
 
       try {
-        if (!("BarcodeDetector" in window)) {
-          await loadJsQR();
-        }
-
         let constraints;
         if (deviceId) {
           constraints = {
@@ -705,6 +701,10 @@
           });
         }
 
+        if (!("BarcodeDetector" in window)) {
+          await loadJsQR();
+        }
+
         video.srcObject = cameraStream;
         await video.play();
 
@@ -729,6 +729,8 @@
           setStatus("هیچ دوربین قابل استفاده‌ای پیدا نشد. می‌توانید یک تصویر QR انتخاب کنید.", "error");
         } else if (error && (error.name === "NotReadableError" || error.name === "TrackStartError")) {
           setStatus("دوربین در حال استفاده توسط برنامهٔ دیگری است. آن برنامه را ببندید و دوباره امتحان کنید.", "error");
+        } else if (error && error.name === "OverconstrainedError") {
+          setStatus("دوربین انتخاب‌شده در دسترس نیست. دوربین دیگری را انتخاب کنید.", "error");
         } else if (error && error.message && error.message.indexOf("موتور جایگزین") !== -1) {
           setStatus("کتابخانهٔ اسکن بارگیری نشد. اتصال اینترنت را بررسی کنید یا بعداً دوباره تلاش کنید.", "error");
         } else {
@@ -888,7 +890,10 @@
     });
 
     cameraSelect.addEventListener("change", function () {
-      if (cameraSelect.value) startCamera(cameraSelect.value);
+      const selectedId = cameraSelect.value;
+      if (!selectedId) return;
+      releaseCamera();
+      startCamera(selectedId);
     });
 
     torchButton.addEventListener("click", toggleTorch);
