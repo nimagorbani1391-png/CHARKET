@@ -216,6 +216,17 @@
       margin-top: 26px;
     }
 
+    .qr-card { position: relative; }
+
+    .qr-card-icon {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 21px;
+      height: 21px;
+      color: #2563EB;
+    }
+
     .empty-card {
       min-width: 0;
       height: 126px;
@@ -311,7 +322,15 @@
       <input type="search" aria-label="جستجو" placeholder="جستجو ابزار..." autocomplete="off">
     </label>
     <section class="cards-grid" aria-label="ابزارها">
-      <div class="empty-card">QR ساز</div>
+      <div class="empty-card qr-card">
+        <svg class="qr-card-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="1.9"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="1.9"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M14 14h3v3h-3zM19 14v2M14 19h2M18 18h3v3h-3z" fill="currentColor"/>
+        </svg>
+        <span>QR ساز</span>
+      </div>
       <div class="empty-card">کوتاه کننده لینک</div>
       <div class="empty-card">فشرده ساز عکس</div>
     </section>
