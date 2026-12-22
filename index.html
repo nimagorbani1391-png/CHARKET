@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F5F1E8">
   <title>CHARKET</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -25,6 +28,9 @@
       z-index: 1000;
       width: auto;
       min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       border: 1px solid rgba(255, 255, 255, 0.78);
       border-radius: 0 0 22px 22px;
       background: rgba(255, 255, 255, 0.48);
@@ -34,9 +40,24 @@
         0 8px 28px rgba(90, 78, 55, 0.07),
         inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
+    .brand {
+      margin: 0;
+      direction: ltr;
+      font-family: 'Space Grotesk', 'Arial', sans-serif;
+      font-size: clamp(23px, 3vw, 29px);
+      font-weight: 700;
+      letter-spacing: 0.19em;
+      line-height: 1;
+      color: #242321;
+      text-transform: uppercase;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
   </style>
 </head>
 <body>
-  <header class="glass-bar" aria-label="نوار بالای صفحه"></header>
+  <header class="glass-bar" aria-label="نوار بالای صفحه">
+    <h1 class="brand">CHARKET</h1>
+  </header>
 </body>
 </html>
