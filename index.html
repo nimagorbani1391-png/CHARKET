@@ -42,6 +42,20 @@
       box-shadow: 0 8px 28px rgba(90, 78, 55, 0.07);
     }
 
+    .brand-name {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      margin: 0;
+      color: #202020;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: clamp(22px, 5vw, 30px);
+      font-weight: 800;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
     .menu-icon {
       position: absolute;
       left: 22px;
@@ -61,6 +75,7 @@
 </head>
 <body>
   <header class="glass-bar" aria-label="نوار بالای صفحه">
+    <h1 class="brand-name">چــــارکــِت</h1>
     <svg class="menu-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="منو">
       <path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
     </svg>
