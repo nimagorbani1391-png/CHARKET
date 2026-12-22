@@ -259,13 +259,15 @@
 
     .age-card { position: relative; }
 
-    .age-card-icon {
+    .age-card-icon, .unit-card-icon {
       position: absolute;
       top: 11px;
       right: 11px;
       width: 23px;
       height: 23px;
     }
+
+    .unit-card { position: relative; }
 
     .empty-card {
       min-width: 0;
@@ -439,7 +441,16 @@
         <span>محاسبه گر سن</span>
       </div>
 
-      <div class="empty-card">تبدیل واحد</div>
+      <div class="empty-card unit-card">
+        <svg class="unit-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+          <path d="M3 6a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+          <path d="M21 11v-3a2 2 0 0 0 -2 -2h-6l3 3m0 -6l-3 3" />
+          <path d="M3 13v3a2 2 0 0 0 2 2h6l-3 -3m0 6l3 -3" />
+          <path d="M15 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+        </svg>
+        <span>تبدیل واحد</span>
+      </div>
       <div class="empty-card">تولید رمز عبور</div>
       <div class="empty-card">تبدیل فرمت فایل</div>
     </section>
