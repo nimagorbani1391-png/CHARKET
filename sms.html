@@ -455,7 +455,7 @@
         return;
       }
 
-      const smsData = "sms:" + phone + (smsBody ? "?body=" + encodeURIComponent(smsBody) : "");
+      const smsData = smsBody ? "SMSTO:" + phone + ":" + encodeURIComponent(smsBody) : "SMSTO:" + phone;
 
       qrContainer.replaceChildren();
       message.textContent = "";
