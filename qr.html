@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FFFFFF">
   <title>QR ساز | CHARKET</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@700;800;900&display=swap" rel="stylesheet">
   <style>
     html, body {
       width: 100%;
@@ -54,10 +55,19 @@
     .qr-card {
       aspect-ratio: 1;
       min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
       border: 1.5px solid #16A34A;
       border-radius: 18px;
       background: #FFFFFF;
       box-sizing: border-box;
+      color: #202020;
+      font-family: "Vazirmatn", sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      text-align: center;
     }
   </style>
 </head>
@@ -71,10 +81,10 @@
     </svg>
   </button>
   <main class="qr-cards" aria-label="گزینه‌های QR ساز">
-    <div class="qr-card"></div>
-    <div class="qr-card"></div>
-    <div class="qr-card"></div>
-    <div class="qr-card"></div>
+    <div class="qr-card">متن</div>
+    <div class="qr-card">شماره تلفن</div>
+    <div class="qr-card">سایت</div>
+    <div class="qr-card">پیامک</div>
   </main>
 </body>
 </html>
