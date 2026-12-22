@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>ساخت QR پیامک | CHARKET</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      background: #FFFFFF;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: 1px 20px 40px;
+      color: #202020;
+      font-family: "Vazirmatn", sans-serif;
+    }
+
+    .back-button {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #0000FF;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(0, 0, 255, 0.12);
+    }
+
+    .back-button svg {
+      display: block;
+      width: 30px;
+      height: 30px;
+    }
+
+    .back-button:focus-visible {
+      outline: 2px solid #0000FF;
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    .sms-qr {
+      width: min(420px, 100%);
+      margin: 112px auto 0;
+    }
+
+    .form-heading {
+      margin: 0 0 18px;
+      color: #202020;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.8;
+      text-align: right;
+    }
+
+    .field-group {
+      margin-top: 15px;
+    }
+
+    .field-label {
+      display: block;
+      margin: 0 0 7px;
+      color: #202020;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.8;
+    }
+
+    .text-field {
+      display: block;
+      width: 100%;
+      min-height: 54px;
+      padding: 13px 15px;
+      border: 1.5px solid #16A34A;
+      border-radius: 14px;
+      outline: none;
+      background: #FFFFFF;
+      color: #202020;
+      font: 400 15px/1.9 "Vazirmatn", sans-serif;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    textarea.text-field {
+      min-height: 126px;
+      resize: vertical;
+      text-align: right;
+    }
+
+    input.text-field {
+      text-align: left;
+    }
+
+    .text-field::placeholder {
+      color: #9CA3AF;
+      opacity: 1;
+    }
+
+    .text-field:focus {
+      border-color: #15803D;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.10);
+    }
+
+    .field-note {
+      margin: 7px 2px 0;
+      color: #6B7280;
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.9;
+    }
+
+    .create-button {
+      display: block;
+      width: 100%;
+      min-height: 48px;
+      margin-top: 17px;
+      border: 0;
+      border-radius: 13px;
+      background: #16A34A;
+      color: #FFFFFF;
+      font: 800 15px "Vazirmatn", sans-serif;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(22, 163, 74, 0.18);
+      transition: transform 180ms ease, background-color 180ms ease;
+    }
+
+    .create-button:active {
+      transform: scale(0.98);
+      background: #15803D;
+    }
+
+    .create-button:focus-visible,
+    .action-button:focus-visible {
+      outline: 2px solid #16A34A;
+      outline-offset: 3px;
+    }
+
+    .result-actions {
+      display: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .result-actions.visible { display: grid; }
+
+    .action-button {
+      min-height: 48px;
+      padding: 8px 12px;
+      border: 1.5px solid #16A34A;
+      border-radius: 13px;
+      background: #FFFFFF;
+      color: #15803D;
+      font: 800 14px "Vazirmatn", sans-serif;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(22, 163, 74, 0.18);
+      transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
+    }
+
+    .action-button.primary {
+      background: #16A34A;
+      color: #FFFFFF;
+    }
+
+    .action-button:active {
+      transform: scale(0.97);
+      background: #15803D;
+      color: #FFFFFF;
+    }
+
+    .message {
+      min-height: 24px;
+      margin: 9px 2px 0;
+      color: #DC2626;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .qr-result {
+      display: none;
+      width: fit-content;
+      max-width: 100%;
+      margin: 18px auto 0;
+      padding: 14px;
+      border: 1px solid #E5E7EB;
+      border-radius: 16px;
+      background: #FFFFFF;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    .qr-result.visible { display: block; }
+
+    #qrcode {
+      display: grid;
+      place-items: center;
+      min-width: 220px;
+      min-height: 220px;
+    }
+
+    #qrcode img, #qrcode canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    @media (max-width: 420px) {
+      .sms-qr { margin-top: 96px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .text-field, .create-button, .action-button { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <button class="back-button" type="button" aria-label="بازگشت به گزینه‌های QR ساز" onclick="window.location.href='./qr.html'">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000FF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 15v3.586a1 1 0 0 1 -1.707 .707l-6.586 -6.586a1 1 0 0 1 0 -1.414l6.586 -6.586a1 1 0 0 1 1.707 .707v3.586h3v6h-3" />
+      <path d="M21 15v-6" />
+      <path d="M18 15v-6" />
+    </svg>
+  </button>
+
+  <main class="sms-qr">
+    <form id="sms-form" novalidate>
+      <h1 class="form-heading">اطلاعات پیامک را وارد کنید.</h1>
+
+      <div class="field-group">
+        <label class="field-label" for="phone-input">شماره تلفن گیرنده</label>
+        <input
+          class="text-field"
+          id="phone-input"
+          type="tel"
+          aria-label="شماره تلفن گیرنده"
+          placeholder="+989121234567"
+          autocomplete="tel"
+          inputmode="tel"
+          dir="ltr"
+          maxlength="24"
+          required
+        >
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="sms-input">متن پیامک (اختیاری)</label>
+        <textarea
+          class="text-field"
+          id="sms-input"
+          aria-label="متن پیامک"
+          placeholder="متن پیام خود را بنویسید..."
+          rows="4"
+        ></textarea>
+        <p class="field-note">با اسکن QR، برنامهٔ پیامک با شمارهٔ گیرنده و متن واردشده باز می‌شود.</p>
+      </div>
+
+      <button class="create-button" id="create-button" type="submit">ساخت</button>
+
+      <div class="result-actions" id="result-actions">
+        <button class="action-button" id="share-button" type="button">اشتراک‌گذاری</button>
+        <button class="action-button primary" id="save-button" type="button">ذخیره</button>
+      </div>
+
+      <p class="message" id="message" role="status" aria-live="polite"></p>
+    </form>
+
+    <section class="qr-result" id="qr-result" aria-label="کد QR پیامک ساخته‌شده">
+      <div id="qrcode"></div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    const form = document.getElementById("sms-form");
+    const phoneInput = document.getElementById("phone-input");
+    const smsInput = document.getElementById("sms-input");
+    const message = document.getElementById("message");
+    const result = document.getElementById("qr-result");
+    const qrContainer = document.getElementById("qrcode");
+    const createButton = document.getElementById("create-button");
+    const actions = document.getElementById("result-actions");
+    const shareButton = document.getElementById("share-button");
+    const saveButton = document.getElementById("save-button");
+
+    function toLatinDigits(value) {
+      const digits = {
+        "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4",
+        "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9",
+        "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
+        "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9"
+      };
+      return value.replace(/[۰-۹٠-٩]/g, (digit) => digits[digit]);
+    }
+
+    function normalizePhone(value) {
+      let phone = toLatinDigits(value).trim().replace(/[\s().-]/g, "");
+      if (phone.startsWith("00")) phone = "+" + phone.slice(2);
+      return phone;
+    }
+
+    function getBaseQrCanvas() {
+      return new Promise((resolve, reject) => {
+        const canvas = qrContainer.querySelector("canvas");
+        if (canvas) {
+          resolve(canvas);
+          return;
+        }
+
+        const image = qrContainer.querySelector("img");
+        if (!image) {
+          reject(new Error("QR image is not ready"));
+          return;
+        }
+
+        const drawImage = () => {
+          const width = image.naturalWidth || image.width;
+          const height = image.naturalHeight || image.height;
+          if (!width || !height) {
+            reject(new Error("QR image has no dimensions"));
+            return;
+          }
+          const canvasFromImage = document.createElement("canvas");
+          canvasFromImage.width = width;
+          canvasFromImage.height = height;
+          const context = canvasFromImage.getContext("2d");
+          if (!context) {
+            reject(new Error("Canvas is not available"));
+            return;
+          }
+          context.drawImage(image, 0, 0, width, height);
+          resolve(canvasFromImage);
+        };
+
+        if (image.complete && (image.naturalWidth || image.width)) drawImage();
+        else {
+          image.addEventListener("load", drawImage, { once: true });
+          image.addEventListener("error", () => reject(new Error("QR image could not load")), { once: true });
+        }
+      });
+    }
+
+    async function getPaddedQrBlob() {
+      const qrCanvas = await getBaseQrCanvas();
+      const padding = Math.round(qrCanvas.width * 0.22);
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = qrCanvas.width + padding * 2;
+      exportCanvas.height = qrCanvas.height + padding * 2;
+
+      const context = exportCanvas.getContext("2d");
+      if (!context) throw new Error("Canvas is not available");
+
+      context.fillStyle = "#FFFFFF";
+      context.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+      context.drawImage(qrCanvas, padding, padding);
+
+      return new Promise((resolve, reject) => {
+        exportCanvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error("Could not export padded QR image"));
+        }, "image/png");
+      });
+    }
+
+    function resetResult() {
+      createButton.style.display = "block";
+      actions.classList.remove("visible");
+      result.classList.remove("visible");
+      qrContainer.replaceChildren();
+      message.textContent = "";
+      message.style.color = "#DC2626";
+    }
+
+    phoneInput.addEventListener("input", resetResult);
+    smsInput.addEventListener("input", resetResult);
+
+    shareButton.addEventListener("click", async () => {
+      try {
+        const blob = await getPaddedQrBlob();
+        const file = new File([blob], "charket-sms-qr.png", { type: "image/png" });
+
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: "QR پیامک" });
+        } else {
+          message.style.color = "#DC2626";
+          message.textContent = "اشتراک‌گذاری مستقیم تصویر در این مرورگر پشتیبانی نمی‌شود. از دکمه ذخیره استفاده کنید.";
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          message.style.color = "#DC2626";
+          message.textContent = "اشتراک‌گذاری کد QR انجام نشد.";
+        }
+      }
+    });
+
+    saveButton.addEventListener("click", async () => {
+      try {
+        const blob = await getPaddedQrBlob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "charket-sms-qr.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        message.style.color = "#15803D";
+        message.textContent = "تصویر QR دانلود شد؛ پوشه دانلودها را بررسی کنید.";
+      } catch (error) {
+        message.style.color = "#DC2626";
+        message.textContent = "ذخیره تصویر QR انجام نشد.";
+      }
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const phone = normalizePhone(phoneInput.value);
+      const smsBody = smsInput.value.trim();
+
+      if (!phone) {
+        message.style.color = "#DC2626";
+        message.textContent = "شماره تلفن گیرنده را وارد کنید.";
+        phoneInput.focus();
+        return;
+      }
+
+      if (!/^\+?\d{7,15}$/.test(phone)) {
+        message.style.color = "#DC2626";
+        message.textContent = "شماره تلفن معتبر نیست؛ آن را با ۷ تا ۱۵ رقم وارد کنید.";
+        phoneInput.focus();
+        return;
+      }
+
+      if (typeof QRCode === "undefined") {
+        message.style.color = "#DC2626";
+        message.textContent = "ساخت QR در دسترس نیست؛ اتصال اینترنت را بررسی کنید.";
+        return;
+      }
+
+      const smsData = "sms:" + phone + (smsBody ? "?body=" + encodeURIComponent(smsBody) : "");
+
+      qrContainer.replaceChildren();
+      message.textContent = "";
+      message.style.color = "#DC2626";
+
+      try {
+        new QRCode(qrContainer, {
+          text: smsData,
+          width: 220,
+          height: 220,
+          colorDark: "#111827",
+          colorLight: "#FFFFFF",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+
+        result.classList.add("visible");
+        createButton.style.display = "none";
+        actions.classList.add("visible");
+      } catch (error) {
+        result.classList.remove("visible");
+        actions.classList.remove("visible");
+        createButton.style.display = "block";
+        message.style.color = "#DC2626";
+        message.textContent = "امکان ساخت QR برای اطلاعات واردشده وجود ندارد.";
+      }
+    });
+  </script>
+</body>
+</html>
