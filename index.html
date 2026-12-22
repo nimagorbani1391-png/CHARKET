@@ -231,7 +231,7 @@
       color: #2563EB;
     }
 
-    .scanner-card { position: relative; }
+    .scanner-card { position: relative; text-decoration: none; cursor: pointer; }\n    .scanner-card:focus-visible { outline: 2px solid #2563EB; outline-offset: 3px; }
 
     .scanner-card-icon {
       position: absolute;
@@ -394,24 +394,24 @@
         </svg>
         <span>QR ساز</span>
       </a>
-      <div class="empty-card scanner-card" aria-label="اسکنر QR">
+      <a class="empty-card scanner-card" href="./scanner.html" aria-label="اسکنر QR">
         <svg class="scanner-card-icon" xmlns="http://www.w3.org/2000/svg"
-           viewBox="0 0 28 28" fill="none" stroke="#2563EB"
-           stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
-           aria-hidden="true">
-        <rect x="3.5" y="3.5" width="6" height="6" rx="1"/>
-        <rect x="5.3" y="5.3" width="2.4" height="2.4" rx=".3"/>
-        <rect x="13" y="3.5" width="6" height="6" rx="1"/>
-        <rect x="14.8" y="5.3" width="2.4" height="2.4" rx=".3"/>
-        <rect x="3.5" y="13" width="6" height="6" rx="1"/>
-        <rect x="5.3" y="14.8" width="2.4" height="2.4" rx=".3"/>
-        <path d="M12 13h2v2h-2z M16 12h2v2h-2z M12 17h2v2h-2z M15 16h2v2h-2z"
-              fill="#2563EB" stroke="none"/>
-        <circle cx="19" cy="19" r="4.1" fill="#FFFFFF"/>
-        <path d="m22 22 3.6 3.6"/>
-      </svg>
+             viewBox="0 0 28 28" fill="none" stroke="#2563EB"
+             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+          <rect x="3.5" y="3.5" width="6" height="6" rx="1"/>
+          <rect x="5.3" y="5.3" width="2.4" height="2.4" rx=".3"/>
+          <rect x="13" y="3.5" width="6" height="6" rx="1"/>
+          <rect x="14.8" y="5.3" width="2.4" height="2.4" rx=".3"/>
+          <rect x="3.5" y="13" width="6" height="6" rx="1"/>
+          <rect x="5.3" y="14.8" width="2.4" height="2.4" rx=".3"/>
+          <path d="M12 13h2v2h-2z M16 12h2v2h-2z M12 17h2v2h-2z M15 16h2v2h-2z"
+                fill="#2563EB" stroke="none"/>
+          <circle cx="19" cy="19" r="4.1" fill="#FFFFFF"/>
+          <path d="m22 22 3.6 3.6"/>
+        </svg>
         <span>اسکنر QR</span>
-      </div>
+      </a>
       <div class="empty-card photo-card">
         <svg class="photo-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
