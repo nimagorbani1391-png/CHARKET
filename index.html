@@ -133,6 +133,61 @@
     body.dark-mode .right-icons .theme-toggle svg.sun-icon { display: none; }
     body.dark-mode .right-icons .theme-toggle svg.moon-icon { display: block; }
 
+    .search-wrap {
+      width: 100%;
+      max-width: 680px;
+      margin: 22px auto 0;
+    }
+
+    .search-bar {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+      border: 1px solid #E5E7EB;
+      border-radius: 17px;
+      background: #FFFFFF;
+      box-shadow: 0 5px 18px rgba(0, 0, 0, 0.045);
+      transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+    }
+
+    .search-bar:focus-within {
+      border-color: #16A34A;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.10);
+    }
+
+    .search-bar svg {
+      flex: 0 0 21px;
+      width: 21px;
+      height: 21px;
+      color: #16A34A;
+    }
+
+    .search-bar input {
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #202020;
+      font: 400 15px "Vazirmatn", sans-serif;
+      text-align: right;
+    }
+
+    .search-bar input::placeholder { color: #9CA3AF; opacity: 1; }
+
+    body.dark-mode .search-bar {
+      border-color: #374151;
+      background: #1F2937;
+      box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+    }
+
+    body.dark-mode .search-bar input { color: #F3F4F6; }
+    body.dark-mode .search-bar input::placeholder { color: #9CA3AF; }
+
     @media (prefers-reduced-motion: reduce) {
       body { transition: none; }
     }
@@ -179,6 +234,16 @@
       </button>
     </div>
   </header>
+
+  <main class="search-wrap">
+    <label class="search-bar" role="search">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2" />
+        <path d="M16 16L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <input type="search" aria-label="جستجو" placeholder="جستجو در چارکت..." autocomplete="off">
+    </label>
+  </main>
 
   <script>
     const themeToggle = document.getElementById("theme-toggle");
