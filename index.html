@@ -69,6 +69,24 @@
       color: #16A34A;
     }
 
+    .right-icons {
+      position: absolute;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: #16A34A;
+    }
+
+    .right-icons svg {
+      display: block;
+      width: 25px;
+      height: 25px;
+      color: inherit;
+    }
+
     @media (max-width: 380px) {
       .glass-bar { min-height: 78px; }
     }
@@ -81,6 +99,16 @@
     <svg class="menu-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="منو">
       <path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
     </svg>
+    <div class="right-icons" aria-label="ابزارهای کاربری">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="حساب کاربری">
+        <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="2" />
+        <path d="M5 20C5.7 16.7 8.3 15 12 15C15.7 15 18.3 16.7 19 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="تغییر حالت روشن و تاریک">
+        <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 2V4M12 20V22M4.93 4.93L6.34 6.34M17.66 17.66L19.07 19.07M2 12H4M20 12H22M4.93 19.07L6.34 17.66M17.66 6.34L19.07 4.93" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
   </header>
 </body>
 </html>
