@@ -294,10 +294,10 @@
     function normalizePhone(value) {
       let phone = toLatinDigits(value)
         // Remove invisible direction marks sometimes included in copied RTL text.
-        .replace(/[\\u200B-\\u200F\\u202A-\\u202E\\u2066-\\u2069\\uFEFF]/g, "")
+        .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "")
         .trim()
         // Remove visual separators, but preserve other characters for validation.
-        .replace(/[\\s().\\-‐‑‒–—−]/g, "");
+        .replace(/[\s().\-‐‑‒–—−]/g, "");
 
       // Convert the international dialing prefix 00 to its global + form.
       if (phone.startsWith("00")) phone = "+" + phone.slice(2);
@@ -306,10 +306,10 @@
 
     function isValidPhone(phone) {
       // International numbers: leading +, non-zero first digit, up to 15 digits.
-      if (/^\\+[1-9]\\d{1,14}$/.test(phone)) return true;
+      if (/^\+[1-9]\d{1,14}$/.test(phone)) return true;
 
       // National/local dial strings: do not guess a country code for the user.
-      return /^\\d{3,32}$/.test(phone);
+      return /^\d{3,32}$/.test(phone);
     }
 
     function getBaseQrCanvas() {
