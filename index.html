@@ -128,9 +128,10 @@
       border-radius: 6px;
     }
 
-    .theme-toggle .moon-icon { display: none; }
-    body.dark-mode .theme-toggle .sun-icon { display: none; }
-    body.dark-mode .theme-toggle .moon-icon { display: block; }
+    .right-icons .theme-toggle svg.sun-icon { display: block; }
+    .right-icons .theme-toggle svg.moon-icon { display: none; }
+    body.dark-mode .right-icons .theme-toggle svg.sun-icon { display: none; }
+    body.dark-mode .right-icons .theme-toggle svg.moon-icon { display: block; }
 
     @media (prefers-reduced-motion: reduce) {
       body { transition: none; }
