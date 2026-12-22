@@ -478,6 +478,7 @@
     const context = canvas.getContext("2d", { willReadFrequently: true });
 
     let cameraStream = null;
+    let cameraStarting = false;
     let scanActive = false;
     let scanBusy = false;
     let lastScanAt = 0;
@@ -649,7 +650,7 @@
     }
 
     async function startCamera(deviceId) {
-      if (scanActive) return;
+      if (scanActive || cameraStarting) return;
       hideResult();
 
       if (!window.isSecureContext && location.hostname !== "localhost") {
@@ -661,6 +662,7 @@
         return;
       }
 
+      cameraStarting = true;
       startButton.disabled = true;
       setStatus("در حال آماده‌سازی دوربین…", "working");
 
@@ -707,6 +709,17 @@
 
         video.srcObject = cameraStream;
         await video.play();
+        cameraStarting = false;
+
+        const activeTrack = cameraStream.getVideoTracks()[0];
+        if (activeTrack && typeof activeTrack.addEventListener === "function") {
+          activeTrack.addEventListener("ended", function () {
+            if (scanActive) {
+              releaseCamera();
+              setStatus("اتصال دوربین قطع شد. برای ادامه دوباره دوربین را فعال کنید.", "error");
+            }
+          }, { once: true });
+        }
 
         scanActive = true;
         scanBusy = false;
@@ -722,6 +735,7 @@
         await refreshCameraList();
         requestAnimationFrame(scanFrame);
       } catch (error) {
+        cameraStarting = false;
         releaseCamera();
         if (error && error.name === "NotAllowedError") {
           setStatus("اجازهٔ دوربین داده نشد. دسترسی دوربین را در تنظیمات مرورگر فعال کنید.", "error");
