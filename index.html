@@ -65,12 +65,24 @@
         2px 2px 0 rgba(64, 56, 47, 0.72);
     }
     .brand span { color: #172A46; }
-    .brand span:nth-child(6) {
-      color: #168CFF;
-      text-shadow:
-        0 0 1px rgba(22, 140, 255, 0.25),
-        1px 1px 0 #10243D,
-        2px 2px 0 rgba(16, 36, 61, 0.72);
+    .brand .brand-e {
+      width: 0.72em;
+      height: 0.72em;
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: stretch;
+      margin: 0 0.035em;
+      transform: translateY(0.015em);
+      filter: drop-shadow(1px 1px 0 #10243D) drop-shadow(2px 2px 0 rgba(16, 36, 61, 0.72));
+    }
+    .brand .brand-e i {
+      display: block;
+      width: 100%;
+      height: 0.16em;
+      min-height: 4px;
+      border-radius: 0.08em;
+      background: #168CFF;
     }
     @media (max-width: 380px) {
       .glass-bar { min-height: 78px; }
@@ -80,7 +92,7 @@
 </head>
 <body>
   <header class="glass-bar" aria-label="نوار بالای صفحه">
-    <h1 class="brand" aria-label="CHARKET"><span>C</span><span>H</span><span>A</span><span>R</span><span>K</span><span>E</span><span>T</span></h1>
+    <h1 class="brand" aria-label="CHARKET"><span>C</span><span>H</span><span>A</span><span>R</span><span>K</span><span class="brand-e" aria-hidden="true"><i></i><i></i><i></i></span><span>T</span></h1>
   </header>
 </body>
 </html>
