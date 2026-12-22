@@ -80,6 +80,45 @@
       outline-offset: 3px;
     }
 
+    .result-actions {
+      display: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .result-actions.visible { display: grid; }
+
+    .action-button {
+      min-height: 48px;
+      padding: 8px 12px;
+      border: 1.5px solid #16A34A;
+      border-radius: 13px;
+      background: #FFFFFF;
+      color: #15803D;
+      font: 800 14px "Vazirmatn", sans-serif;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(22, 163, 74, 0.18);
+      transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
+    }
+
+    .action-button.primary {
+      background: #16A34A;
+      color: #FFFFFF;
+    }
+
+    .action-button:active {
+      transform: scale(0.97);
+      background: #15803D;
+      color: #FFFFFF;
+    }
+
+    .action-button:focus-visible {
+      outline: 2px solid #16A34A;
+      outline-offset: 3px;
+    }
+
     .message {
       min-height: 24px;
       margin: 9px 2px 0;
@@ -121,7 +160,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .text-field, .create-button { transition: none; }
+      .text-field, .create-button, .action-button { transition: none; }
     }
   </style>
 </head>
@@ -136,7 +175,11 @@
         autocomplete="off"
         spellcheck="false"
       ></textarea>
-      <button class="create-button" type="submit">ساخت</button>
+      <button class="create-button" id="create-button" type="submit">ساخت</button>
+      <div class="result-actions" id="result-actions">
+        <button class="action-button" id="share-button" type="button">اشتراک‌گذاری</button>
+        <button class="action-button primary" id="save-button" type="button">ذخیره</button>
+      </div>
       <p class="message" id="message" role="status" aria-live="polite"></p>
     </form>
     <section class="qr-result" id="qr-result" aria-label="کد QR ساخته‌شده">
@@ -151,6 +194,67 @@
     const message = document.getElementById("message");
     const result = document.getElementById("qr-result");
     const qrContainer = document.getElementById("qrcode");
+    const createButton = document.getElementById("create-button");
+    const actions = document.getElementById("result-actions");
+    const shareButton = document.getElementById("share-button");
+    const saveButton = document.getElementById("save-button");
+
+    function getQrBlob() {
+      return new Promise((resolve, reject) => {
+        const canvas = qrContainer.querySelector("canvas");
+        if (!canvas) {
+          reject(new Error("QR image is not ready"));
+          return;
+        }
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error("Could not export QR image"));
+        }, "image/png");
+      });
+    }
+
+    input.addEventListener("input", () => {
+      createButton.style.display = "block";
+      actions.classList.remove("visible");
+      result.classList.remove("visible");
+      qrContainer.replaceChildren();
+      message.textContent = "";
+    });
+
+    shareButton.addEventListener("click", async () => {
+      try {
+        const blob = await getQrBlob();
+        const file = new File([blob], "charket-qr.png", { type: "image/png" });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: "کد QR" });
+        } else {
+          message.textContent = "اشتراک‌گذاری مستقیم تصویر در این مرورگر پشتیبانی نمی‌شود. از دکمه ذخیره استفاده کنید.";
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          message.textContent = "اشتراک‌گذاری کد QR انجام نشد.";
+        }
+      }
+    });
+
+    saveButton.addEventListener("click", async () => {
+      try {
+        const blob = await getQrBlob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "charket-qr.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        message.style.color = "#15803D";
+        message.textContent = "تصویر QR دانلود شد؛ پوشه دانلودها را بررسی کنید.";
+      } catch (error) {
+        message.style.color = "#DC2626";
+        message.textContent = "ذخیره تصویر QR انجام نشد.";
+      }
+    });
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -158,19 +262,24 @@
 
       if (!value) {
         result.classList.remove("visible");
+        actions.classList.remove("visible");
+        createButton.style.display = "block";
         qrContainer.replaceChildren();
+        message.style.color = "#DC2626";
         message.textContent = "ابتدا متن موردنظر را وارد کنید.";
         input.focus();
         return;
       }
 
       if (typeof QRCode === "undefined") {
+        message.style.color = "#DC2626";
         message.textContent = "ساخت QR در دسترس نیست؛ اتصال اینترنت را بررسی کنید.";
         return;
       }
 
       qrContainer.replaceChildren();
       message.textContent = "";
+      message.style.color = "#DC2626";
 
       try {
         new QRCode(qrContainer, {
@@ -182,8 +291,13 @@
           correctLevel: QRCode.CorrectLevel.H
         });
         result.classList.add("visible");
+        createButton.style.display = "none";
+        actions.classList.add("visible");
       } catch (error) {
         result.classList.remove("visible");
+        actions.classList.remove("visible");
+        createButton.style.display = "block";
+        message.style.color = "#DC2626";
         message.textContent = "متن واردشده بیش از حد طولانی است یا امکان ساخت QR وجود ندارد.";
       }
     });
