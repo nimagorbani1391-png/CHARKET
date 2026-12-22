@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>باز کردن شماره تلفن | CHARKET</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background: #FFFFFF;
+      color: #202020;
+      font-family: "Vazirmatn", sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    main {
+      width: min(420px, 100%);
+      text-align: center;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.8;
+    }
+    p {
+      margin: 0;
+      color: #6B7280;
+      font-size: 13px;
+      line-height: 2;
+    }
+    .phone-number {
+      display: inline-block;
+      margin-top: 14px;
+      color: #202020;
+      font-size: 20px;
+      font-weight: 800;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    #open-phone {
+      display: block;
+      width: 100%;
+      min-height: 52px;
+      margin-top: 25px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 14px;
+      background: #16A34A;
+      color: #FFFFFF;
+      font: 800 15px "Vazirmatn", sans-serif;
+      text-decoration: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: rgba(22, 163, 74, 0.18);
+      touch-action: manipulation;
+    }
+    #status {
+      margin-top: 12px;
+      font-size: 12px;
+    }
+    #status.error { color: #DC2626; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>در حال باز کردن برنامه تماس...</h1>
+    <p id="status" role="status" aria-live="polite">شماره برای تماس آماده شده است.</p>
+    <div class="phone-number" id="phone-number" dir="ltr"></div>
+    <a id="open-phone" href="#" hidden>باز کردن در برنامه تلفن</a>
+  </main>
+  <script>
+    (() => {
+      const status = document.getElementById("status");
+      const phoneNumber = document.getElementById("phone-number");
+      const openButton = document.getElementById("open-phone");
+      const params = new URLSearchParams(window.location.hash.slice(1));
+      const phone = (params.get("phone") || "").trim();
+
+      const valid = /^\\+[1-9]\\d{1,14}$/.test(phone) || /^\\d{3,32}$/.test(phone);
+      if (!valid) {
+        status.textContent = "شماره تلفن معتبر نیست. لطفاً QR را دوباره بسازید.";
+        status.classList.add("error");
+        return;
+      }
+
+      const telUri = "tel:" + phone;
+      phoneNumber.textContent = phone;
+      openButton.href = telUri;
+      openButton.hidden = false;
+
+      // Try the native dialer. If the browser blocks automatic handoff,
+      // the visible link remains available for a user-initiated tap.
+      window.setTimeout(() => {
+        window.location.href = telUri;
+      }, 250);
+    })();
+  </script>
+</body>
+</html>
