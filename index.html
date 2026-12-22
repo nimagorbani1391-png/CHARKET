@@ -257,6 +257,16 @@
       height: 23px;
     }
 
+    .age-card { position: relative; }
+
+    .age-card-icon {
+      position: absolute;
+      top: 11px;
+      right: 11px;
+      width: 23px;
+      height: 23px;
+    }
+
     .empty-card {
       min-width: 0;
       height: 126px;
@@ -414,7 +424,20 @@
         </svg>
         <span>قیمت ارز و طلا</span>
       </div>
-      <div class="empty-card">محاسبه گر سن</div>
+      <div class="empty-card age-card">
+        <svg class="age-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+          <path d="M4 5a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -14" />
+          <path d="M8 8a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1v1a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1l0 -1" />
+          <path d="M8 14l0 .01" />
+          <path d="M12 14l0 .01" />
+          <path d="M16 14l0 .01" />
+          <path d="M8 17l0 .01" />
+          <path d="M12 17l0 .01" />
+          <path d="M16 17l0 .01" />
+        </svg>
+        <span>محاسبه گر سن</span>
+      </div>
     </section>
   </main>
 
