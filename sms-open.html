@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>باز کردن پیامک | CHARKET</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background: #FFFFFF;
+      color: #202020;
+      font-family: Tahoma, Arial, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    main {
+      width: min(420px, 100%);
+      text-align: center;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+    p {
+      margin: 0;
+      color: #6B7280;
+      font-size: 14px;
+      line-height: 2;
+    }
+    #open-sms {
+      display: none;
+      width: 100%;
+      min-height: 52px;
+      margin-top: 24px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 14px;
+      background: #16A34A;
+      color: #FFFFFF;
+      font: 700 16px Tahoma, Arial, sans-serif;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    #status.error { color: #DC2626; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>در حال باز کردن پیام‌نگار...</h1>
+    <p id="status" role="status" aria-live="polite">شماره و متن پیام در حال آماده‌سازی است.</p>
+    <a id="open-sms">باز کردن پیامک</a>
+  </main>
+  <script>
+    (() => {
+      const status = document.getElementById("status");
+      const openButton = document.getElementById("open-sms");
+      const params = new URLSearchParams(window.location.hash.slice(1));
+      const phone = (params.get("phone") || "").trim();
+      const body = params.get("body") || "";
+      const normalizedPhone = phone.replace(/[\s().-]/g, "");
+
+      if (!/^\+?\d{7,15}$/.test(normalizedPhone)) {
+        status.textContent = "اطلاعات شماره تلفن معتبر نیست. لطفاً QR را دوباره بسازید.";
+        status.classList.add("error");
+        return;
+      }
+
+      const smsUri = "sms:" + normalizedPhone +
+        (body ? "?body=" + encodeURIComponent(body) : "");
+
+      openButton.href = smsUri;
+
+      // Attempt to open the phone's default messaging app immediately.
+      window.location.href = smsUri;
+
+      // If the browser blocks automatic app opening, provide a direct user action.
+      window.setTimeout(() => {
+        status.textContent = "اگر پیام‌نگار خودکار باز نشد، دکمهٔ زیر را لمس کنید.";
+        openButton.style.display = "block";
+      }, 1100);
+    })();
+  </script>
+</body>
+</html>
