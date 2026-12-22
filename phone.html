@@ -238,14 +238,18 @@
         id="phone-input"
         type="tel"
         aria-label="شماره تلفن"
+        aria-describedby="phone-help message"
+        aria-errormessage="message"
         placeholder="09123456789 یا +989123456789"
         autocomplete="tel"
+        autocapitalize="off"
+        spellcheck="false"
         inputmode="tel"
         dir="ltr"
-        maxlength="24"
+        maxlength="48"
         required
       >
-      <p class="field-note">با اسکن QR، شماره برای تماس در برنامه تلفن گوشی باز می‌شود؛ تماس با تأیید خودتان انجام خواهد شد.</p>
+      <p class="field-note" id="phone-help">با اسکن QR، شماره در برنامه تلفن باز می‌شود و برقراری تماس نیاز به تأیید شما دارد. برای استفاده از کشورهای دیگر، کد کشور را با + وارد کنید.</p>
 
       <button class="create-button" id="create-button" type="submit">ساخت</button>
 
@@ -281,13 +285,31 @@
         "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
         "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9"
       };
-      return value.replace(/[۰-۹٠-٩]/g, (digit) => digits[digit]);
+
+      return String(value ?? "")
+        .normalize("NFKC")
+        .replace(/[۰-۹٠-٩]/g, (digit) => digits[digit]);
     }
 
     function normalizePhone(value) {
-      let phone = toLatinDigits(value).trim().replace(/[\s().-]/g, "");
+      let phone = toLatinDigits(value)
+        // Remove invisible direction marks sometimes included in copied RTL text.
+        .replace(/[\\u200B-\\u200F\\u202A-\\u202E\\u2066-\\u2069\\uFEFF]/g, "")
+        .trim()
+        // Remove visual separators, but preserve other characters for validation.
+        .replace(/[\\s().\\-‐‑‒–—−]/g, "");
+
+      // Convert the international dialing prefix 00 to its global + form.
       if (phone.startsWith("00")) phone = "+" + phone.slice(2);
       return phone;
+    }
+
+    function isValidPhone(phone) {
+      // International numbers: leading +, non-zero first digit, up to 15 digits.
+      if (/^\\+[1-9]\\d{1,14}$/.test(phone)) return true;
+
+      // National/local dial strings: do not guess a country code for the user.
+      return /^\\d{3,32}$/.test(phone);
     }
 
     function getBaseQrCanvas() {
@@ -360,19 +382,22 @@
       qrContainer.replaceChildren();
       message.textContent = "";
       message.style.color = "#DC2626";
+      phoneInput.setAttribute("aria-invalid", "false");
     }
 
     phoneInput.addEventListener("input", resetResult);
 
     shareButton.addEventListener("click", async () => {
+      message.textContent = "";
+      message.style.color = "#DC2626";
+
       try {
         const blob = await getPaddedQrBlob();
         const file = new File([blob], "charket-phone-qr.png", { type: "image/png" });
 
-        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        if (navigator.share && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], title: "QR شماره تلفن" });
         } else {
-          message.style.color = "#DC2626";
           message.textContent = "اشتراک‌گذاری مستقیم تصویر در این مرورگر پشتیبانی نمی‌شود. از دکمه ذخیره استفاده کنید.";
         }
       } catch (error) {
@@ -393,7 +418,7 @@
         document.body.appendChild(link);
         link.click();
         link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
         message.style.color = "#15803D";
         message.textContent = "تصویر QR دانلود شد؛ پوشه دانلودها را بررسی کنید.";
       } catch (error) {
@@ -406,31 +431,32 @@
       event.preventDefault();
 
       const phone = normalizePhone(phoneInput.value);
+      message.textContent = "";
+      message.style.color = "#DC2626";
 
       if (!phone) {
-        message.style.color = "#DC2626";
+        phoneInput.setAttribute("aria-invalid", "true");
         message.textContent = "شماره تلفن را وارد کنید.";
         phoneInput.focus();
         return;
       }
 
-      if (!/^\+?\d{7,15}$/.test(phone)) {
-        message.style.color = "#DC2626";
-        message.textContent = "شماره تلفن معتبر نیست؛ آن را با ۷ تا ۱۵ رقم وارد کنید.";
+      if (!isValidPhone(phone)) {
+        phoneInput.setAttribute("aria-invalid", "true");
+        message.textContent = "قالب شماره درست نیست. شماره بین‌المللی را با + و حداکثر ۱۵ رقم وارد کنید؛ برای شماره محلی فقط رقم بنویسید.";
         phoneInput.focus();
         return;
       }
 
-      if (typeof QRCode === "undefined") {
-        message.style.color = "#DC2626";
-        message.textContent = "ساخت QR در دسترس نیست؛ اتصال اینترنت را بررسی کنید.";
+      phoneInput.setAttribute("aria-invalid", "false");
+
+      if (typeof QRCode === "undefined" || !QRCode.CorrectLevel) {
+        message.textContent = "کتابخانه ساخت QR بارگذاری نشده است. اتصال اینترنت را بررسی و دوباره تلاش کنید.";
         return;
       }
 
       const phoneData = "tel:" + phone;
       qrContainer.replaceChildren();
-      message.textContent = "";
-      message.style.color = "#DC2626";
 
       try {
         new QRCode(qrContainer, {
@@ -442,15 +468,20 @@
           correctLevel: QRCode.CorrectLevel.H
         });
 
+        if (!qrContainer.querySelector("canvas, img")) {
+          throw new Error("QR renderer returned no image.");
+        }
+
         result.classList.add("visible");
         createButton.style.display = "none";
         actions.classList.add("visible");
       } catch (error) {
+        qrContainer.replaceChildren();
         result.classList.remove("visible");
         actions.classList.remove("visible");
         createButton.style.display = "block";
         message.style.color = "#DC2626";
-        message.textContent = "امکان ساخت QR برای شماره واردشده وجود ندارد.";
+        message.textContent = "ساخت کد QR ناموفق بود. شماره را بررسی و دوباره تلاش کنید.";
       }
     });
   </script>
