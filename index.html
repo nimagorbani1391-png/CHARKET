@@ -242,6 +242,8 @@
     }
 
     .translate-card, .currency-card { position: relative; }
+    .translate-card { text-decoration: none; cursor: pointer; }
+    .translate-card:focus-visible { outline: 2px solid #16A34A; outline-offset: 3px; }
 
     .translate-card-icon, .currency-card-icon {
       position: absolute;
@@ -395,7 +397,7 @@
         <span>فشرده ساز عکس</span>
       </div>
 
-      <div class="empty-card translate-card">
+      <a class="empty-card translate-card" href="./translate.html" aria-label="ترجمه">
         <svg class="translate-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M9 6.371c0 4.418 -2.239 6.629 -5 6.629" />
@@ -406,7 +408,7 @@
           <path d="M6.694 3l.793 .582" />
         </svg>
         <span>ترجمه</span>
-      </div>
+      </a>
       <div class="empty-card currency-card">
         <svg class="currency-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
