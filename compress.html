@@ -361,7 +361,7 @@
       </svg>
       تصویرها روی دستگاه خودت پردازش می‌شوند و به سرور ارسال نمی‌شوند.
     </p>
-    <p class="method-note">در PNG از بهینه‌سازی فشرده‌سازیِ بدون افت استفاده می‌شود. در JPG و WebP دادهٔ تصویری دوباره‌سازی نمی‌شود؛ فقط داده‌های جانبی غیرضروری حذف می‌شوند و اطلاعات EXIF و پروفایل رنگ حفظ می‌شوند. اگر کاهش حجمِ بدون افت ممکن نباشد، فایل اصلی نگه داشته می‌شود.</p>
+    <p class="method-note">در PNG از بهینه‌سازی lossless استفاده می‌شود؛ در JPG کدگذاری با روش lossless بهینه می‌شود و داده‌های EXIF و پروفایل رنگ حفظ می‌شوند؛ در WebP فقط دادهٔ جانبی XMP حذف می‌شود. اگر خروجی کوچک‌تر نشود، فایل اصلی نگه داشته می‌شود.</p>
   </main>
 
   <script>
@@ -440,11 +440,19 @@
     async function chooseFile(file) {
       if (!file) return;
       clearResult();
+      selectedFile = null;
+      selectedFormat = "";
+      revokeObjectUrl(previewUrl);
+      previewUrl = "";
+      imagePreview.removeAttribute("src");
+      selectedCard.hidden = true;
+      dropZone.hidden = false;
+      actions.hidden = true;
+      compressButton.disabled = true;
 
       if (file.size > MAX_FILE_SIZE) {
         setStatus("حجم فایل بیشتر از ۵۰ مگابایت است.", "error");
         actions.hidden = false;
-        selectedCard.hidden = true;
         return;
       }
 
@@ -452,7 +460,6 @@
       if (!format) {
         setStatus("این فرمت پشتیبانی نمی‌شود. یک تصویر PNG، JPG یا WebP انتخاب کن.", "error");
         actions.hidden = false;
-        selectedCard.hidden = true;
         return;
       }
 
@@ -506,60 +513,6 @@
         if (bytes[start + index] !== text.charCodeAt(index)) return false;
       }
       return true;
-    }
-
-    function stripJpegAncillaryData(input) {
-      if (input.length < 4 || input[0] !== 255 || input[1] !== 216) return input;
-      const parts = [input.slice(0, 2)];
-      let offset = 2;
-      let changed = false;
-
-      while (offset < input.length) {
-        const markerStart = offset;
-        if (input[offset] !== 255) return input;
-        while (offset < input.length && input[offset] === 255) offset += 1;
-        if (offset >= input.length) return input;
-
-        const marker = input[offset];
-        offset += 1;
-
-        if (marker === 218) {
-          parts.push(input.slice(markerStart));
-          return changed ? joinParts(parts) : input;
-        }
-
-        if (marker === 217) {
-          parts.push(input.slice(markerStart, offset));
-          return changed ? joinParts(parts) : input;
-        }
-
-        if (marker === 1 || (marker >= 208 && marker <= 215)) {
-          parts.push(input.slice(markerStart, offset));
-          continue;
-        }
-
-        if (offset + 2 > input.length) return input;
-        const segmentLength = (input[offset] << 8) | input[offset + 1];
-        if (segmentLength < 2) return input;
-        const segmentEnd = offset + segmentLength;
-        if (segmentEnd > input.length) return input;
-
-        const payloadStart = offset + 2;
-        const isComment = marker === 254;
-        const isXmp = marker === 225 && (
-          startsWithAscii(input, payloadStart, segmentEnd, "http://ns.adobe.com/xap/1.0/") ||
-          startsWithAscii(input, payloadStart, segmentEnd, "http://ns.adobe.com/xmp/extension/")
-        );
-
-        if (isComment || isXmp) {
-          changed = true;
-        } else {
-          parts.push(input.slice(markerStart, segmentEnd));
-        }
-        offset = segmentEnd;
-      }
-
-      return changed ? joinParts(parts) : input;
     }
 
     function stripWebpXmp(input) {
@@ -642,6 +595,46 @@
       });
     }
 
+    // JPEG coefficients are preserved by jpegtran; only entropy coding is optimized.
+    function optimizeJpegInWorker(file) {
+      const workerSource = [
+        "importScripts('https://cdn.jsdelivr.net/gh/LI-NA/mozjpeg.js@master/demo/js/jpegtran.min.js');",
+        "self.onmessage = function(event) {",
+        "  try {",
+        "    const input = new Uint8Array(event.data);",
+        "    const result = jpegtran(input, ['-optimize', '-progressive', '-copy', 'all']);",
+        "    if (!result || !result.data || result.data instanceof Error) throw new Error('بهینه‌سازی lossless فایل JPG انجام نشد.');",
+        "    const output = result.data;",
+        "    const exact = output.buffer.slice(output.byteOffset, output.byteOffset + output.byteLength);",
+        "    self.postMessage({ ok: true, buffer: exact }, [exact]);",
+        "  } catch (error) {",
+        "    self.postMessage({ ok: false, message: error && error.message ? error.message : 'بهینه‌سازی JPG انجام نشد.' });",
+        "  }",
+        "};"
+      ].join('\n');
+
+      const workerUrl = URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" }));
+      const worker = new Worker(workerUrl);
+      return file.arrayBuffer().then(buffer => new Promise((resolve, reject) => {
+        worker.onmessage = event => {
+          worker.terminate();
+          URL.revokeObjectURL(workerUrl);
+          if (event.data && event.data.ok) resolve(new Uint8Array(event.data.buffer));
+          else reject(new Error(event.data && event.data.message ? event.data.message : "بهینه‌سازی JPG انجام نشد."));
+        };
+        worker.onerror = () => {
+          worker.terminate();
+          URL.revokeObjectURL(workerUrl);
+          reject(new Error("بارگذاری بهینه‌ساز JPG ممکن نشد. اتصال اینترنت را بررسی کن."));
+        };
+        worker.postMessage(buffer, [buffer]);
+      })).catch(error => {
+        worker.terminate();
+        URL.revokeObjectURL(workerUrl);
+        throw error;
+      });
+    }
+
     function extensionForFormat(format, originalName) {
       if (format === "png") return ".png";
       if (format === "webp") return ".webp";
@@ -698,9 +691,11 @@
             throw new Error("ابعاد این PNG برای پردازش امن در مرورگر بیش از حد بزرگ است.");
           }
           outputBytes = await optimizePngInWorker(selectedFile);
+        } else if (selectedFormat === "jpeg") {
+          outputBytes = await optimizeJpegInWorker(selectedFile);
         } else {
           const input = new Uint8Array(await selectedFile.arrayBuffer());
-          outputBytes = selectedFormat === "jpeg" ? stripJpegAncillaryData(input) : stripWebpXmp(input);
+          outputBytes = stripWebpXmp(input);
         }
 
         const mime = selectedFormat === "png" ? "image/png" : selectedFormat === "jpeg" ? "image/jpeg" : "image/webp";
