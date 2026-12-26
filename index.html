@@ -264,6 +264,22 @@
     }
 
     .unit-card, .password-card, .file-format-card { position: relative; }
+    .password-card {
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .password-card:focus-visible {
+      outline: 2px solid #16A34A;
+      outline-offset: 3px;
+    }
+    @media (hover: hover) {
+      .password-card:hover {
+        transform: translateY(-2px);
+        border-color: #16A34A;
+        box-shadow: 0 8px 18px rgba(22,163,74,.10);
+      }
+    }
 
     .unit-card-icon, .password-card-icon, .file-format-card-icon {
       position: absolute;
@@ -444,7 +460,7 @@
         </svg>
         <span>تبدیل واحد</span>
       </div>
-      <div class="empty-card password-card">
+      <a class="empty-card password-card" href="./password.html" aria-label="تولید رمز عبور">
         <svg class="password-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M11.5 21h-4.5a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2" />
@@ -454,7 +470,7 @@
           <path d="M17 17l-2 2l2 2" />
         </svg>
         <span>تولید رمز عبور</span>
-      </div>
+      </a>
       <div class="empty-card file-format-card">
         <svg class="file-format-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
