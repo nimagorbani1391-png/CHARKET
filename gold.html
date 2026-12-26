@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F8FAFC">
+  <meta name="description" content="مشاهده قیمت لحظه‌ای طلا، سکه و انس جهانی با امکان نمایش تومان و ریال">
+  <title>قیمت طلا | ابزار باکس هوشمند</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --green: #16A34A;
+      --green-dark: #15803D;
+      --ink: #17211B;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --surface: #F8FAFC;
+      --white: #FFFFFF;
+      --soft-green: #F0FDF4;
+      --red: #DC2626;
+      --gold: #B7791F;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: "Vazirmatn", sans-serif;
+      font-weight: 700;
+      -webkit-tap-highlight-color: rgba(22,163,74,.12);
+    }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: max(72px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+    }
+    button, a { font: inherit; }
+    button { touch-action: manipulation; }
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 3px;
+    }
+    .back-link {
+      position: fixed;
+      z-index: 3;
+      top: max(12px, env(safe-area-inset-top));
+      left: 16px;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      color: var(--green);
+      text-decoration: none;
+      transition: transform .2s ease, background .2s ease;
+    }
+    .back-link svg { width: 26px; height: 26px; }
+    .back-link:active { transform: translateX(-3px) scale(.96); }
+    .page {
+      width: min(100%, 760px);
+      margin: 8px auto 0;
+      animation: pageEnter .45s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .heading { margin: 0 0 20px; text-align: center; }
+    h1 { margin: 0; font-size: clamp(23px, 5vw, 29px); line-height: 1.5; font-weight: 900; }
+    .subtitle { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.9; font-weight: 600; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--white);
+      box-shadow: 0 5px 18px rgba(15,23,42,.035);
+    }
+    .unit-picker {
+      display: inline-flex;
+      flex: 0 0 auto;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid #E5EDE7;
+      border-radius: 12px;
+      background: #F8FAFC;
+    }
+    .unit-button {
+      min-width: 62px;
+      min-height: 36px;
+      padding: 5px 12px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: #64748B;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+    }
+    .unit-button[aria-pressed="true"] {
+      background: var(--green);
+      color: white;
+      box-shadow: 0 3px 8px rgba(22,163,74,.17);
+    }
+    .refresh-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 42px;
+      padding: 8px 13px;
+      border: 1px solid #BBF7D0;
+      border-radius: 11px;
+      background: var(--soft-green);
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, opacity .18s ease;
+    }
+    .refresh-button svg { width: 17px; height: 17px; }
+    .refresh-button:active { transform: scale(.97); }
+    .refresh-button:disabled { opacity: .6; cursor: wait; }
+    .status {
+      min-height: 24px;
+      margin: 0 4px 12px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.9;
+    }
+    .status[data-state="error"] { color: var(--red); }
+    .status[data-state="success"] { color: var(--green-dark); }
+    .featured {
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 14px;
+      padding: 20px;
+      border: 1px solid #DCEFE1;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #FFFFFF 0%, #F2FBF4 100%);
+      box-shadow: 0 8px 24px rgba(15,23,42,.045);
+      animation: cardEnter .4s ease both;
+    }
+    .featured::before {
+      position: absolute;
+      top: -46px;
+      left: -34px;
+      width: 150px;
+      height: 150px;
+      border: 22px solid rgba(22,163,74,.045);
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+    .featured .item-head { position: relative; }
+    .featured .item-name { font-size: 15px; }
+    .featured .price-value { font-size: clamp(27px, 7vw, 37px); color: var(--green-dark); }
+    .featured .price-unit { font-size: 12px; }
+    .featured-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 13px;
+      color: var(--green-dark);
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .featured-label svg { width: 16px; height: 16px; }
+    .item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .item-name {
+      min-width: 0;
+      margin: 0;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .change-badge {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      background: #F1F5F9;
+      color: #64748B;
+      font-size: 10px;
+      font-weight: 900;
+      direction: ltr;
+      white-space: nowrap;
+    }
+    .change-badge.positive { background: #ECFDF3; color: #15803D; }
+    .change-badge.negative { background: #FEF2F2; color: #B91C1C; }
+    .price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; }
+    .price-value {
+      color: #17211B;
+      font-size: clamp(20px, 4.7vw, 25px);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .price-unit { color: var(--muted); font-size: 11px; font-weight: 800; }
+    .item-date {
+      display: block;
+      margin-top: 12px;
+      color: #94A3B8;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.8;
+    }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 20px 2px 11px;
+    }
+    .section-heading h2 { margin: 0; font-size: 14px; font-weight: 900; }
+    .section-heading span { color: var(--muted); font-size: 10px; font-weight: 700; }
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 11px;
+    }
+    .price-card {
+      min-width: 0;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: var(--white);
+      box-shadow: 0 5px 18px rgba(15,23,42,.03);
+      animation: cardEnter .38s ease both;
+    }
+    .price-card .item-head { align-items: flex-start; margin-bottom: 13px; }
+    .price-card .item-name { line-height: 1.8; }
+    .price-card .price-value { font-size: clamp(17px, 3.8vw, 22px); }
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 24px 16px;
+      border: 1px dashed #CBD5E1;
+      border-radius: 16px;
+      background: #FFFFFF;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+    .source-note {
+      margin: 18px 4px 0;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 2;
+      text-align: center;
+    }
+    .source-note a { color: var(--green-dark); text-decoration: none; font-weight: 900; }
+    .source-note a:hover { text-decoration: underline; }
+    @keyframes pageEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes cardEnter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 520px) {
+      body { padding-right: 13px; padding-left: 13px; }
+      .toolbar { padding: 10px; }
+      .refresh-button { padding: 8px 10px; }
+      .featured { padding: 17px; }
+      .price-card { padding: 13px 11px; }
+      .items-grid { gap: 9px; }
+    }
+    @media (max-width: 350px) {
+      .items-grid { grid-template-columns: 1fr; }
+      .toolbar { align-items: stretch; flex-direction: column; }
+      .unit-picker { justify-content: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="back-link" href="./index.html" aria-label="بازگشت به صفحه اصلی">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </a>
+
+  <main class="page">
+    <header class="heading">
+      <h1>قیمت طلا و سکه</h1>
+      <p class="subtitle">آخرین قیمت‌های ثبت‌شده بازار، با نمایش تومان یا ریال</p>
+    </header>
+
+    <section class="toolbar" aria-label="تنظیمات نمایش قیمت">
+      <div class="unit-picker" role="group" aria-label="واحد نمایش">
+        <button class="unit-button" id="toman-button" type="button" aria-pressed="true">تومان</button>
+        <button class="unit-button" id="rial-button" type="button" aria-pressed="false">ریال</button>
+      </div>
+      <button class="refresh-button" id="refresh-button" type="button">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M20 7V3M20 7H16M20 7A8 8 0 1 0 21 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span id="refresh-label">به‌روزرسانی</span>
+      </button>
+    </section>
+
+    <p class="status" id="status" role="status" aria-live="polite" data-state="loading">در حال دریافت قیمت‌ها…</p>
+
+    <section id="featured-area" aria-label="قیمت اصلی طلا"></section>
+
+    <div class="section-heading">
+      <h2>قیمت‌های دیگر</h2>
+      <span id="item-count">—</span>
+    </div>
+    <section class="items-grid" id="items-grid" aria-live="polite" aria-label="فهرست قیمت طلا و سکه">
+      <div class="empty-state">در حال دریافت اطلاعات بازار…</div>
+    </section>
+
+    <p class="source-note" id="source-note">
+      منبع داده: <a href="https://ibahoosham.ir/arzprice/w-api/category/gold" target="_blank" rel="noopener noreferrer">API قیمت طلا در ایباهوشم</a>.
+      قیمت انس جهانی با واحد اصلی دلار نمایش داده می‌شود.
+    </p>
+  </main>
+
+  <script>
+    "use strict";
+
+    const API_URL = "https://ibahoosham.ir/arzprice/w-api/category/gold";
+    const REFRESH_INTERVAL = 60_000;
+    const state = {
+      unit: "toman",
+      items: [],
+      loading: false,
+      lastFetchedAt: null
+    };
+
+    const statusEl = document.getElementById("status");
+    const featuredArea = document.getElementById("featured-area");
+    const itemsGrid = document.getElementById("items-grid");
+    const itemCount = document.getElementById("item-count");
+    const refreshButton = document.getElementById("refresh-button");
+    const refreshLabel = document.getElementById("refresh-label");
+    const tomanButton = document.getElementById("toman-button");
+    const rialButton = document.getElementById("rial-button");
+
+    const persianNumber = new Intl.NumberFormat("fa-IR", {
+      maximumFractionDigits: 2
+    });
+    const usdNumber = new Intl.NumberFormat("fa-IR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    const percentNumber = new Intl.NumberFormat("fa-IR", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    });
+    const dateFormatter = new Intl.DateTimeFormat("fa-IR", {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: "Asia/Tehran"
+    });
+
+    function setStatus(message, stateName = "normal") {
+      statusEl.textContent = message;
+      statusEl.dataset.state = stateName;
+    }
+
+    function makeElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function getValidDate(value) {
+      if (!value) return null;
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    function formatDate(value) {
+      const date = getValidDate(value);
+      return date ? dateFormatter.format(date) : "زمان ثبت نشده";
+    }
+
+    function formatPrice(item) {
+      const amount = Number(item.price);
+      const sourceUnit = String(item.unit || "").toLowerCase();
+
+      if (sourceUnit === "rial" || sourceUnit === "irr") {
+        const displayAmount = state.unit === "toman" ? amount / 10 : amount;
+        return {
+          value: persianNumber.format(displayAmount),
+          unit: state.unit === "toman" ? "تومان" : "ریال"
+        };
+      }
+
+      if (sourceUnit === "usd" || sourceUnit === "dollar") {
+        return { value: usdNumber.format(amount), unit: "دلار" };
+      }
+
+      return {
+        value: persianNumber.format(amount),
+        unit: sourceUnit ? sourceUnit.toUpperCase() : "واحد نامشخص"
+      };
+    }
+
+    function formatChange(value) {
+      const change = Number(value);
+      if (!Number.isFinite(change)) return { text: "بدون داده", className: "" };
+      const sign = change > 0 ? "+" : "";
+      return {
+        text: sign + percentNumber.format(change) + "٪",
+        className: change > 0 ? "positive" : change < 0 ? "negative" : ""
+      };
+    }
+
+    function createPriceCard(item, featured = false) {
+      const article = makeElement("article", featured ? "featured" : "price-card");
+      if (featured) {
+        const label = makeElement("div", "featured-label");
+        label.textContent = "قیمت شاخص";
+        article.append(label);
+      }
+
+      const header = makeElement("div", "item-head");
+      const heading = makeElement("h2", "item-name", item.name || item.symbol || "قیمت طلا");
+      const change = formatChange(item.changePercent);
+      const badge = makeElement("span", "change-badge" + (change.className ? " " + change.className : ""), change.text);
+      badge.setAttribute("aria-label", "درصد تغییر");
+      header.append(heading, badge);
+
+      const price = formatPrice(item);
+      const priceRow = makeElement("div", "price-row");
+      priceRow.append(
+        makeElement("strong", "price-value", price.value),
+        makeElement("span", "price-unit", price.unit)
+      );
+
+      const timestamp = makeElement("time", "item-date", "آخرین زمان ثبت در منبع: " + formatDate(item.timestamp));
+      const parsedDate = getValidDate(item.timestamp);
+      if (parsedDate) timestamp.dateTime = parsedDate.toISOString();
+
+      article.append(header, priceRow, timestamp);
+      return article;
+    }
+
+    function renderPrices() {
+      const items = state.items.slice();
+      const featuredIndex = items.findIndex((item) => {
+        const text = [item.name, item.symbol, item.slug].filter(Boolean).join(" ");
+        return /18\s*عیار|عیار\s*18|18-karat|18k/i.test(text);
+      });
+      const mainItem = featuredIndex >= 0 ? items[featuredIndex] : items.find((item) => {
+        const unit = String(item.unit || "").toLowerCase();
+        return unit === "rial" || unit === "irr";
+      });
+      const remaining = mainItem ? items.filter((item) => item !== mainItem) : items;
+
+      featuredArea.replaceChildren();
+      if (mainItem) featuredArea.append(createPriceCard(mainItem, true));
+      else featuredArea.append(makeElement("div", "empty-state", "قیمت شاخص در پاسخ سرویس پیدا نشد."));
+
+      itemsGrid.replaceChildren();
+      if (remaining.length) {
+        remaining.forEach((item) => itemsGrid.append(createPriceCard(item)));
+      } else {
+        itemsGrid.append(makeElement("div", "empty-state", "مورد دیگری برای نمایش وجود ندارد."));
+      }
+
+      itemCount.textContent = persianNumber.format(items.length) + " مورد";
+      const timestamps = items
+        .map((item) => getValidDate(item.timestamp))
+        .filter(Boolean)
+        .sort((a, b) => b.getTime() - a.getTime());
+      const newest = timestamps[0];
+      const fetchedText = state.lastFetchedAt
+        ? " • دریافت اطلاعات: " + dateFormatter.format(state.lastFetchedAt)
+        : "";
+      const newestText = newest
+        ? "آخرین زمان ثبت‌شده در منبع: " + dateFormatter.format(newest) + fetchedText
+        : "زمان ثبت اطلاعات در منبع مشخص نیست." + fetchedText;
+      setStatus(newestText, "success");
+    }
+
+    async function fetchPrices() {
+      if (state.loading) return;
+      state.loading = true;
+      refreshButton.disabled = true;
+      refreshLabel.textContent = "در حال دریافت…";
+      if (!state.items.length) setStatus("در حال دریافت قیمت‌ها…", "loading");
+
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "GET",
+          headers: { "Accept": "application/json" },
+          cache: "no-store",
+          signal: controller.signal
+        });
+
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+
+        const data = await response.json();
+        if (!data || data.ok !== true || !Array.isArray(data.items)) {
+          throw new Error("ساختار پاسخ سرویس معتبر نیست.");
+        }
+
+        const validItems = data.items.filter((item) =>
+          item &&
+          Number.isFinite(Number(item.price)) &&
+          Number(item.price) >= 0 &&
+          (item.name || item.symbol)
+        );
+
+        if (!validItems.length) {
+          throw new Error("قیمت معتبری در پاسخ سرویس پیدا نشد.");
+        }
+
+        state.items = validItems;
+        state.lastFetchedAt = new Date();
+        renderPrices();
+      } catch (error) {
+        const message = error && error.name === "AbortError"
+          ? "زمان دریافت اطلاعات به پایان رسید."
+          : "دریافت قیمت‌ها ناموفق بود.";
+        if (state.items.length) {
+          setStatus(message + " آخرین اطلاعات دریافت‌شده همچنان نمایش داده می‌شود.", "error");
+        } else {
+          setStatus(
+            message + " ممکن است سرویس موقتاً در دسترس نباشد یا دسترسی مرورگر به API از طریق CORS محدود شده باشد.",
+            "error"
+          );
+          itemsGrid.replaceChildren(makeElement("div", "empty-state", "اتصال به منبع قیمت برقرار نشد. دکمه به‌روزرسانی را دوباره بزنید."));
+        }
+      } finally {
+        window.clearTimeout(timeoutId);
+        state.loading = false;
+        refreshButton.disabled = false;
+        refreshLabel.textContent = "به‌روزرسانی";
+      }
+    }
+
+    function setUnit(unit) {
+      state.unit = unit;
+      tomanButton.setAttribute("aria-pressed", String(unit === "toman"));
+      rialButton.setAttribute("aria-pressed", String(unit === "rial"));
+      if (state.items.length) renderPrices();
+    }
+
+    tomanButton.addEventListener("click", () => setUnit("toman"));
+    rialButton.addEventListener("click", () => setUnit("rial"));
+    refreshButton.addEventListener("click", fetchPrices);
+
+    fetchPrices();
+    window.setInterval(() => {
+      if (!document.hidden) fetchPrices();
+    }, REFRESH_INTERVAL);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && state.lastFetchedAt && Date.now() - state.lastFetchedAt.getTime() > REFRESH_INTERVAL) {
+        fetchPrices();
+      }
+    });
+  </script>
+</body>
+</html>

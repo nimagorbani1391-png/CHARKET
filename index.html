@@ -246,6 +246,11 @@
     }
 
     .translate-card, .currency-card { position: relative; }
+    .currency-card { text-decoration: none; cursor: pointer; transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+    .currency-card:focus-visible { outline: 2px solid #16A34A; outline-offset: 3px; }
+    @media (hover: hover) {
+      .currency-card:hover { transform: translateY(-2px); border-color: #16A34A; box-shadow: 0 8px 18px rgba(22,163,74,.10); }
+    }
     .translate-card { text-decoration: none; cursor: pointer; }
     .translate-card:focus-visible { outline: 2px solid #16A34A; outline-offset: 3px; }
 
@@ -456,7 +461,7 @@
         </svg>
         <span>ترجمه</span>
       </a>
-      <div class="empty-card currency-card">
+      <a class="empty-card currency-card" href="./gold.html" aria-label="قیمت طلا">
         <svg class="currency-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
@@ -464,8 +469,8 @@
           <path d="M12 7h-2.5a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3h-2.5" />
           <path d="M10 13v1m0 -8v1" />
         </svg>
-        <span>قیمت ارز و طلا</span>
-      </div>
+        <span>قیمت طلا</span>
+      </a>
       <a class="empty-card age-card" href="./age.html" aria-label="محاسبه‌گر سن">
         <svg class="age-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
