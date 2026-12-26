@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="ترجمهٔ متن میان زبان‌های مختلف در CHARKET">
+  <title>ترجمه | CHARKET</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --green: #16A34A;
+      --green-dark: #15803D;
+      --ink: #202020;
+      --muted: #6B7280;
+      --line: #E5E7EB;
+      --surface: #FFFFFF;
+      --soft: #F8FAFC;
+      --success: #15803D;
+      --danger: #B91C1C;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: "Vazirmatn", sans-serif;
+      -webkit-tap-highlight-color: rgba(22, 163, 74, .14);
+    }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: max(72px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
+    }
+    button, select, textarea { font: inherit; }
+    button { touch-action: manipulation; }
+    .back-button {
+      position: fixed;
+      z-index: 5;
+      top: max(12px, env(safe-area-inset-top));
+      left: 16px;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--green);
+      cursor: pointer;
+    }
+    .back-button svg { width: 27px; height: 27px; display: block; }
+    .back-button:focus-visible, button:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 3px;
+    }
+    .page { width: min(100%, 860px); margin: 0 auto; }
+    .page-heading { margin: 8px 0 24px; text-align: center; }
+    h1 { margin: 0; font-size: 26px; font-weight: 900; letter-spacing: -.3px; }
+    .subtitle { margin: 7px 0 0; color: var(--muted); font-size: 13px; font-weight: 500; }
+    .language-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+      align-items: end;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .language-field { display: grid; gap: 7px; min-width: 0; }
+    .language-field label { color: #4B5563; font-size: 12px; font-weight: 800; }
+    .language-select {
+      width: 100%;
+      min-width: 0;
+      height: 48px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+    .swap-button {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border: 1px solid #BBF7D0;
+      border-radius: 13px;
+      background: #F0FDF4;
+      color: var(--green-dark);
+      cursor: pointer;
+      transition: transform 150ms ease, background 150ms ease;
+    }
+    .swap-button:active { transform: scale(.95); }
+    .swap-button svg { width: 21px; height: 21px; }
+    .editor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+    .editor-card {
+      display: flex;
+      min-width: 0;
+      min-height: 290px;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #FFFFFF;
+      box-shadow: 0 5px 20px rgba(15, 23, 42, .035);
+    }
+    .editor-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .editor-heading strong { font-size: 13px; font-weight: 900; }
+    .char-count { color: #9CA3AF; font-size: 11px; direction: ltr; font-variant-numeric: tabular-nums; }
+    .text-input, .text-output {
+      width: 100%;
+      min-height: 236px;
+      flex: 1;
+      padding: 15px;
+      border: 0;
+      outline: 0;
+      background: #FFFFFF;
+      color: var(--ink);
+      font: 400 14px/2 "Vazirmatn", sans-serif;
+      text-align: start;
+      resize: vertical;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+    .text-input::placeholder { color: #9CA3AF; opacity: 1; }
+    .text-output { margin: 0; direction: auto; }
+    .text-output.is-empty { color: #9CA3AF; }
+    .editor-footer {
+      display: flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 8px 12px;
+      border-top: 1px solid #F1F5F9;
+    }
+    .tool-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: #4B5563;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tool-button:disabled { cursor: not-allowed; opacity: .45; }
+    .tool-button svg { width: 15px; height: 15px; }
+    .main-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .translate-button, .clear-button {
+      min-height: 50px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 140ms ease, background 140ms ease, opacity 140ms ease;
+    }
+    .translate-button { border: 1px solid var(--green); background: var(--green); color: #FFFFFF; }
+    .translate-button:hover { border-color: var(--green-dark); background: var(--green-dark); }
+    .clear-button { min-width: 102px; border: 1px solid var(--line); background: #FFFFFF; color: #4B5563; }
+    .translate-button:active, .clear-button:active { transform: scale(.985); }
+    .translate-button:disabled { cursor: not-allowed; opacity: .55; }
+    .translate-button svg { width: 19px; height: 19px; }
+    .status-line {
+      display: flex;
+      min-height: 42px;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 12px 2px 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.9;
+    }
+    .status-dot {
+      flex: 0 0 8px;
+      width: 8px;
+      height: 8px;
+      margin-top: 8px;
+      border-radius: 50%;
+      background: #9CA3AF;
+    }
+    .status-line[data-state="success"] { color: var(--success); }
+    .status-line[data-state="success"] .status-dot { background: var(--success); }
+    .status-line[data-state="error"] { color: var(--danger); }
+    .status-line[data-state="error"] .status-dot { background: var(--danger); }
+    .status-line[data-state="working"] .status-dot { background: var(--green); animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: .35; } }
+    .service-note {
+      margin: 16px 2px 0;
+      padding: 12px 14px;
+      border: 1px solid #E5E7EB;
+      border-radius: 13px;
+      background: var(--soft);
+      color: #6B7280;
+      font-size: 11px;
+      line-height: 2;
+    }
+    .service-note strong { color: #374151; font-weight: 900; }
+    [hidden] { display: none !important; }
+    @media (max-width: 620px) {
+      body { padding-right: 13px; padding-left: 13px; }
+      .page-heading { margin-bottom: 19px; }
+      .editor-grid { grid-template-columns: 1fr; gap: 12px; }
+      .editor-card { min-height: 210px; }
+      .text-input, .text-output { min-height: 160px; }
+      .language-bar { gap: 7px; grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr); }
+      .swap-button { width: 42px; height: 46px; }
+      .language-select { height: 46px; padding: 0 8px; font-size: 12px; }
+    }
+    @media (max-width: 360px) {
+      h1 { font-size: 23px; }
+      .main-actions { grid-template-columns: 1fr; }
+      .clear-button { min-height: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <button class="back-button" id="back-button" type="button" aria-label="بازگشت">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M15 18l-6-6 6-6"/><path d="M9 12h11"/>
+    </svg>
+  </button>
+
+  <main class="page">
+    <header class="page-heading">
+      <h1>ترجمه</h1>
+      <p class="subtitle">متن خود را وارد کنید و زبان مقصد را انتخاب کنید.</p>
+    </header>
+
+    <section class="language-bar" aria-label="انتخاب زبان‌ها">
+      <div class="language-field">
+        <label for="source-language">زبان مبدأ</label>
+        <select class="language-select" id="source-language">
+          <option value="Autodetect">تشخیص خودکار</option>
+          <option value="fa">فارسی</option>
+          <option value="en">انگلیسی</option>
+          <option value="ar">عربی</option>
+          <option value="tr">ترکی استانبولی</option>
+          <option value="de">آلمانی</option>
+          <option value="fr">فرانسوی</option>
+          <option value="es">اسپانیایی</option>
+          <option value="ru">روسی</option>
+          <option value="zh-CN">چینی ساده‌شده</option>
+          <option value="zh-TW">چینی سنتی</option>
+          <option value="ja">ژاپنی</option>
+          <option value="ko">کره‌ای</option>
+          <option value="it">ایتالیایی</option>
+          <option value="pt">پرتغالی</option>
+          <option value="hi">هندی</option>
+          <option value="ur">اردو</option>
+          <option value="nl">هلندی</option>
+          <option value="pl">لهستانی</option>
+          <option value="uk">اوکراینی</option>
+          <option value="el">یونانی</option>
+          <option value="he">عبری</option>
+          <option value="id">اندونزیایی</option>
+          <option value="vi">ویتنامی</option>
+          <option value="sv">سوئدی</option>
+          <option value="da">دانمارکی</option>
+          <option value="no">نروژی</option>
+          <option value="fi">فنلاندی</option>
+          <option value="cs">چکی</option>
+          <option value="ro">رومانیایی</option>
+          <option value="bn">بنگالی</option>
+          <option value="th">تایلندی</option>
+        </select>
+      </div>
+
+      <button class="swap-button" id="swap-button" type="button" aria-label="جابه‌جایی زبان‌ها" title="جابه‌جایی زبان‌ها">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7h15l-3-3M20 17H5l3 3"/>
+        </svg>
+      </button>
+
+      <div class="language-field">
+        <label for="target-language">زبان مقصد</label>
+        <select class="language-select" id="target-language">
+          <option value="fa" selected>فارسی</option>
+          <option value="en">انگلیسی</option>
+          <option value="ar">عربی</option>
+          <option value="tr">ترکی استانبولی</option>
+          <option value="de">آلمانی</option>
+          <option value="fr">فرانسوی</option>
+          <option value="es">اسپانیایی</option>
+          <option value="ru">روسی</option>
+          <option value="zh-CN">چینی ساده‌شده</option>
+          <option value="zh-TW">چینی سنتی</option>
+          <option value="ja">ژاپنی</option>
+          <option value="ko">کره‌ای</option>
+          <option value="it">ایتالیایی</option>
+          <option value="pt">پرتغالی</option>
+          <option value="hi">هندی</option>
+          <option value="ur">اردو</option>
+          <option value="nl">هلندی</option>
+          <option value="pl">لهستانی</option>
+          <option value="uk">اوکراینی</option>
+          <option value="el">یونانی</option>
+          <option value="he">عبری</option>
+          <option value="id">اندونزیایی</option>
+          <option value="vi">ویتنامی</option>
+          <option value="sv">سوئدی</option>
+          <option value="da">دانمارکی</option>
+          <option value="no">نروژی</option>
+          <option value="fi">فنلاندی</option>
+          <option value="cs">چکی</option>
+          <option value="ro">رومانیایی</option>
+          <option value="bn">بنگالی</option>
+          <option value="th">تایلندی</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="editor-grid" aria-label="متن ترجمه">
+      <article class="editor-card">
+        <div class="editor-heading">
+          <strong>متن ورودی</strong>
+          <span class="char-count" id="input-count">۰ نویسه</span>
+        </div>
+        <textarea class="text-input" id="source-text" dir="auto" maxlength="5000" placeholder="متن موردنظر برای ترجمه را اینجا بنویسید یا جای‌گذاری کنید." spellcheck="true"></textarea>
+        <div class="editor-footer">
+          <button class="tool-button" id="clear-input-button" type="button">
+            پاک کردن متن
+          </button>
+        </div>
+      </article>
+
+      <article class="editor-card">
+        <div class="editor-heading">
+          <strong>ترجمه</strong>
+          <span class="char-count" id="output-count">۰ نویسه</span>
+        </div>
+        <p class="text-output is-empty" id="translated-text" dir="auto" aria-live="polite">ترجمه در این قسمت نمایش داده می‌شود.</p>
+        <div class="editor-footer">
+          <button class="tool-button" id="copy-button" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+            </svg>
+            کپی ترجمه
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <div class="main-actions">
+      <button class="translate-button" id="translate-button" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 5h10M9 3v2c0 5-2 8-6 10M6 9c1 2 3 4 6 5M14 20l4-10 4 10M15.5 17h5"/>
+        </svg>
+        ترجمه کن
+      </button>
+      <button class="clear-button" id="clear-all-button" type="button">پاک کردن</button>
+    </div>
+
+    <div class="status-line" id="status-line" data-state="idle" role="status" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="status-text"></span>
+    </div>
+
+    <aside class="service-note">
+      <strong>موتور ترجمه: MyMemory</strong>
+      <br>
+      برای انجام ترجمه، متن واردشده به سرویس MyMemory فرستاده می‌شود. در حالت رایگان و بدون حساب، سهمیهٔ روزانه و محدودیت اندازهٔ هر درخواست وجود دارد.
+    </aside>
+  </main>
+
+  <script>
+    "use strict";
+
+    const sourceLanguage = document.getElementById("source-language");
+    const targetLanguage = document.getElementById("target-language");
+    const sourceText = document.getElementById("source-text");
+    const translatedText = document.getElementById("translated-text");
+    const inputCount = document.getElementById("input-count");
+    const outputCount = document.getElementById("output-count");
+    const translateButton = document.getElementById("translate-button");
+    const swapButton = document.getElementById("swap-button");
+    const copyButton = document.getElementById("copy-button");
+    const clearInputButton = document.getElementById("clear-input-button");
+    const clearAllButton = document.getElementById("clear-all-button");
+    const statusLine = document.getElementById("status-line");
+    const statusText = document.getElementById("status-text");
+
+    const API_URL = "https://api.mymemory.translated.net/get";
+    const MAX_REQUEST_BYTES = 420;
+    const MAX_INPUT_CHARACTERS = 5000;
+    let activeController = null;
+    let busy = false;
+    let lastTranslation = "";
+
+    function toPersianDigits(value) {
+      return String(value).replace(/[0-9]/g, function (digit) {
+        return "۰۱۲۳۴۵۶۷۸۹"[Number(digit)];
+      });
+    }
+
+    function updateCounts() {
+      const inputLength = Array.from(sourceText.value).length;
+      const outputLength = Array.from(lastTranslation).length;
+      inputCount.textContent = toPersianDigits(inputLength) + " نویسه";
+      outputCount.textContent = toPersianDigits(outputLength) + " نویسه";
+      translateButton.disabled = busy || !sourceText.value.trim();
+    }
+
+    function setStatus(message, state) {
+      statusText.textContent = message || "";
+      statusLine.dataset.state = state || "idle";
+    }
+
+    function setBusy(value) {
+      busy = value;
+      translateButton.disabled = busy || !sourceText.value.trim();
+      sourceLanguage.disabled = busy;
+      targetLanguage.disabled = busy;
+      swapButton.disabled = busy;
+      translateButton.textContent = busy ? "در حال ترجمه…" : "ترجمه کن";
+      if (!busy) updateCounts();
+    }
+
+    function utf8Length(value) {
+      return new TextEncoder().encode(value).length;
+    }
+
+    function splitLongText(value) {
+      const paragraphs = value.replace(/\r\n?/g, "\n").split(/\n{2,}/);
+      const allChunks = [];
+
+      paragraphs.forEach(function (paragraph, paragraphIndex) {
+        let remaining = paragraph.trim();
+        const chunks = [];
+
+        while (remaining) {
+          if (utf8Length(remaining) <= MAX_REQUEST_BYTES) {
+            chunks.push(remaining);
+            break;
+          }
+
+          let piece = "";
+          let lastBoundary = -1;
+          for (const character of Array.from(remaining)) {
+            if (utf8Length(piece + character) > MAX_REQUEST_BYTES) break;
+            piece += character;
+            if (/\s|[.!?؟۔,;:]/u.test(character)) lastBoundary = piece.length;
+          }
+
+          const cut = lastBoundary > piece.length * 0.55 ? lastBoundary : piece.length;
+          const part = remaining.slice(0, cut).trim();
+          if (!part) throw new Error("متن قابل تقسیم به بخش‌های ترجمه نیست.");
+          chunks.push(part);
+          remaining = remaining.slice(cut).trim();
+        }
+
+        allChunks.push({ chunks: chunks, paragraphIndex: paragraphIndex });
+      });
+
+      return allChunks;
+    }
+
+    function decodeApiText(value) {
+      const holder = document.createElement("textarea");
+      holder.innerHTML = String(value == null ? "" : value);
+      return holder.value;
+    }
+
+    async function requestTranslation(text, source, target, signal) {
+      const parameters = new URLSearchParams({
+        q: text,
+        langpair: source + "|" + target,
+        mt: "1"
+      });
+      const response = await fetch(API_URL + "?" + parameters.toString(), {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        signal: signal
+      });
+
+      let data;
+      try {
+        data = await response.json();
+      } catch (error) {
+        throw new Error("پاسخ سرویس ترجمه قابل خواندن نیست.");
+      }
+
+      if (!response.ok) {
+        throw new Error("ارتباط با سرویس ترجمه ناموفق بود. کد خطا: " + response.status);
+      }
+
+      if (data && data.quotaFinished) {
+        throw new Error("سهمیهٔ رایگان ترجمه به پایان رسیده است. بعداً دوباره امتحان کنید.");
+      }
+
+      if (!data || Number(data.responseStatus) !== 200) {
+        const detail = data && data.responseDetails;
+        throw new Error(detail || "سرویس نتوانست این متن را ترجمه کند.");
+      }
+
+      const result = decodeApiText(data.responseData && data.responseData.translatedText);
+      if (!result || !result.trim()) throw new Error("ترجمه‌ای از سرویس دریافت نشد.");
+      return result;
+    }
+
+    async function translate() {
+      const original = sourceText.value.trim();
+      if (!original || busy) return;
+
+      if (Array.from(original).length > MAX_INPUT_CHARACTERS) {
+        setStatus("متن ورودی بیش از حد مجاز است.", "error");
+        return;
+      }
+
+      if (sourceLanguage.value !== "Autodetect" && sourceLanguage.value === targetLanguage.value) {
+        setStatus("زبان مبدأ و مقصد باید متفاوت باشند.", "error");
+        return;
+      }
+
+      activeController = new AbortController();
+      const signal = activeController.signal;
+      const sourceCode = sourceLanguage.value;
+      const targetCode = targetLanguage.value;
+      setBusy(true);
+      translatedText.textContent = "";
+      translatedText.classList.remove("is-empty");
+      lastTranslation = "";
+      copyButton.disabled = true;
+      outputCount.textContent = "۰ نویسه";
+      setStatus("در حال آماده‌سازی متن…", "working");
+
+      try {
+        const paragraphGroups = splitLongText(original);
+        const totalChunks = paragraphGroups.reduce(function (sum, group) {
+          return sum + group.chunks.length;
+        }, 0);
+        const translatedGroups = [];
+        let completed = 0;
+
+        for (const group of paragraphGroups) {
+          const translatedParts = [];
+          for (const chunk of group.chunks) {
+            completed += 1;
+            setStatus("در حال ترجمه بخش " + toPersianDigits(completed) + " از " + toPersianDigits(totalChunks) + "…", "working");
+            const part = await requestTranslation(chunk, sourceCode, targetCode, signal);
+            translatedParts.push(part);
+          }
+          translatedGroups.push(translatedParts.join(" "));
+        }
+
+        lastTranslation = translatedGroups.join("\n\n");
+        translatedText.textContent = lastTranslation;
+        translatedText.dir = ["fa", "ar", "ur", "he"].includes(targetCode) ? "rtl" : "auto";
+        translatedText.classList.remove("is-empty");
+        copyButton.disabled = false;
+        updateCounts();
+        setStatus("ترجمه با موفقیت انجام شد.", "success");
+      } catch (error) {
+        if (error && error.name === "AbortError") {
+          setStatus("عملیات ترجمه لغو شد.", "idle");
+        } else {
+          setStatus(error && error.message ? error.message : "خطای نامشخص در ترجمه رخ داد.", "error");
+        }
+        if (!lastTranslation) {
+          translatedText.textContent = "ترجمه در این قسمت نمایش داده می‌شود.";
+          translatedText.classList.add("is-empty");
+        }
+      } finally {
+        setBusy(false);
+        activeController = null;
+      }
+    }
+
+    async function copyTranslation() {
+      if (!lastTranslation) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(lastTranslation);
+        } else {
+          const helper = document.createElement("textarea");
+          helper.value = lastTranslation;
+          helper.setAttribute("readonly", "");
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.appendChild(helper);
+          helper.select();
+          const copied = document.execCommand("copy");
+          helper.remove();
+          if (!copied) throw new Error("کپی انجام نشد.");
+        }
+        copyButton.textContent = "کپی شد";
+        window.setTimeout(function () { copyButton.textContent = "کپی ترجمه"; }, 1400);
+      } catch (error) {
+        setStatus("کپی خودکار انجام نشد. متن ترجمه را انتخاب و کپی کنید.", "error");
+      }
+    }
+
+    function clearTranslation() {
+      if (activeController) activeController.abort();
+      sourceText.value = "";
+      lastTranslation = "";
+      translatedText.textContent = "ترجمه در این قسمت نمایش داده می‌شود.";
+      translatedText.classList.add("is-empty");
+      translatedText.dir = "auto";
+      copyButton.disabled = true;
+      copyButton.textContent = "کپی ترجمه";
+      updateCounts();
+      setStatus("", "idle");
+    }
+
+    sourceText.addEventListener("input", function () {
+      updateCounts();
+      if (!busy) setStatus("", "idle");
+    });
+
+    translateButton.addEventListener("click", translate);
+    copyButton.addEventListener("click", copyTranslation);
+    clearInputButton.addEventListener("click", function () {
+      sourceText.value = "";
+      updateCounts();
+      sourceText.focus();
+      setStatus("", "idle");
+    });
+    clearAllButton.addEventListener("click", clearTranslation);
+
+    swapButton.addEventListener("click", function () {
+      if (busy) return;
+      if (sourceLanguage.value === "Autodetect") {
+        setStatus("برای جابه‌جایی، ابتدا زبان مبدأ را به‌صورت دستی انتخاب کنید.", "idle");
+        return;
+      }
+      const oldSource = sourceLanguage.value;
+      sourceLanguage.value = targetLanguage.value;
+      targetLanguage.value = oldSource;
+      if (lastTranslation) {
+        sourceText.value = lastTranslation;
+        lastTranslation = "";
+        translatedText.textContent = "ترجمه در این قسمت نمایش داده می‌شود.";
+        translatedText.classList.add("is-empty");
+        translatedText.dir = "auto";
+        copyButton.disabled = true;
+        updateCounts();
+      }
+      setStatus("", "idle");
+    });
+
+    document.getElementById("back-button").addEventListener("click", function () {
+      if (history.length > 1) history.back();
+      else location.href = "./index.html";
+    });
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden && activeController) activeController.abort();
+    });
+
+    updateCounts();
+  </script>
+</body>
+</html>
