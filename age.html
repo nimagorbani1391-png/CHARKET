@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F8FAFC">
+  <meta name="description" content="محاسبه دقیق سن با تاریخ تولد شمسی در ابزار باکس هوشمند">
+  <title>محاسبه‌گر سن | ابزار باکس هوشمند</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --green: #16A34A;
+      --green-dark: #15803D;
+      --ink: #17211B;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --surface: #F8FAFC;
+      --white: #FFFFFF;
+      --soft-green: #F0FDF4;
+      --danger: #DC2626;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: "Vazirmatn", sans-serif;
+      font-weight: 800;
+      -webkit-tap-highlight-color: rgba(22,163,74,.12);
+    }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: max(72px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+    }
+    button, select { font: inherit; }
+    button { touch-action: manipulation; }
+    .back-button {
+      position: fixed;
+      z-index: 3;
+      top: max(12px, env(safe-area-inset-top));
+      left: 16px;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--green);
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease;
+    }
+    .back-button svg { width: 26px; height: 26px; }
+    .back-button:active { transform: translateX(-3px) scale(.96); }
+    button:focus-visible, select:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 3px;
+    }
+    .page {
+      width: min(100%, 560px);
+      margin: 8px auto 0;
+      animation: pageEnter .55s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .heading { margin: 0 0 24px; text-align: center; }
+    h1 { margin: 0; font-size: 26px; line-height: 1.5; font-weight: 900; }
+    .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .panel {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--white);
+      box-shadow: 0 8px 26px rgba(15,23,42,.045);
+      animation: panelEnter .6s .08s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .form-area { padding: 20px; }
+    .section-label {
+      display: block;
+      margin-bottom: 12px;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .date-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 10px;
+    }
+    .field { min-width: 0; }
+    .field label {
+      display: block;
+      margin: 0 2px 7px;
+      color: #64748B;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .field select {
+      width: 100%;
+      min-width: 0;
+      height: 50px;
+      padding: 0 10px;
+      border: 1px solid #DCE5E0;
+      border-radius: 13px;
+      background: #FCFDFC;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .field select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(22,163,74,.08);
+      outline: 0;
+    }
+    .today-note {
+      margin: 14px 2px 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.9;
+    }
+    .actions { margin-top: 18px; }
+    .action-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 50px;
+      padding: 10px 16px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      background: var(--green);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 7px 16px rgba(22,163,74,.15);
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .action-button svg { width: 19px; height: 19px; flex: 0 0 auto; }
+    .action-button:active { transform: translateY(1px) scale(.985); }
+    .status {
+      min-height: 22px;
+      margin: 11px 3px 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.8;
+    }
+    .status[data-state="error"] { color: var(--danger); }
+    .status[data-state="success"] { color: var(--green-dark); }
+    .result-panel {
+      margin-top: 16px;
+      padding: 18px;
+      border: 1px solid #BBF7D0;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #FFFFFF 0%, #F7FEF8 100%);
+      animation: resultReveal .38s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .result-title {
+      margin: 0 0 14px;
+      color: #334155;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .age-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 9px;
+    }
+    .age-part {
+      min-width: 0;
+      padding: 13px 5px 11px;
+      border: 1px solid #DCFCE7;
+      border-radius: 13px;
+      background: #FFFFFF;
+      text-align: center;
+    }
+    .age-number {
+      display: block;
+      color: var(--green-dark);
+      font-size: clamp(23px, 6vw, 30px);
+      font-weight: 900;
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+    }
+    .age-unit {
+      display: block;
+      margin-top: 3px;
+      color: #64748B;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .total-days {
+      margin: 13px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid #E5F5E9;
+      color: #475569;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .total-days strong { color: var(--green-dark); font-weight: 900; }
+    .result-panel[hidden] { display: none; }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes panelEnter {
+      from { opacity: 0; transform: translateY(12px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes resultReveal {
+      from { opacity: .35; transform: translateY(8px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (hover: hover) {
+      .back-button:hover { background: var(--soft-green); }
+      .action-button:hover { background: var(--green-dark); box-shadow: 0 9px 20px rgba(22,163,74,.2); transform: translateY(-2px); }
+    }
+    @media (max-width: 380px) {
+      body { padding-right: 12px; padding-left: 12px; }
+      .form-area, .result-panel { padding: 15px; }
+      .date-grid { gap: 7px; }
+      .field select { padding: 0 6px; font-size: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="back-button" id="back-button" type="button" aria-label="بازگشت">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M15 18l-6-6 6-6"/><path d="M9 12h11"/>
+    </svg>
+  </button>
+
+  <main class="page">
+    <header class="heading">
+      <h1>محاسبه‌گر سن</h1>
+      <p class="subtitle">سن دقیق خود را با تاریخ تولد شمسی محاسبه کنید.</p>
+    </header>
+
+    <section class="panel" aria-label="محاسبه سن با تاریخ شمسی">
+      <form class="form-area" id="age-form" novalidate>
+        <span class="section-label">تاریخ تولد شمسی خود را وارد کنید</span>
+        <div class="date-grid">
+          <div class="field">
+            <label for="birth-year">سال</label>
+            <select id="birth-year" required>
+              <option value="">سال</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="birth-month">ماه</label>
+            <select id="birth-month" required>
+              <option value="">ماه</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="birth-day">روز</label>
+            <select id="birth-day" required>
+              <option value="">روز</option>
+            </select>
+          </div>
+        </div>
+        <p class="today-note" id="today-note"></p>
+        <div class="actions">
+          <button class="action-button" type="submit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/><path d="M11 8v6M8 11h6"/>
+            </svg>
+            محاسبه سن
+          </button>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="result-panel" id="result-panel" aria-live="polite" hidden>
+      <h2 class="result-title">سن شما</h2>
+      <div class="age-grid">
+        <div class="age-part"><strong class="age-number" id="age-years">۰</strong><span class="age-unit">سال</span></div>
+        <div class="age-part"><strong class="age-number" id="age-months">۰</strong><span class="age-unit">ماه</span></div>
+        <div class="age-part"><strong class="age-number" id="age-days">۰</strong><span class="age-unit">روز</span></div>
+      </div>
+      <p class="total-days">از روز تولد شما <strong id="total-days">۰</strong> روز گذشته است.</p>
+    </section>
+  </main>
+
+  <script>
+    const monthNames = [
+      "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+      "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"
+    ];
+    const formatter = new Intl.NumberFormat("fa-IR");
+    const yearSelect = document.getElementById("birth-year");
+    const monthSelect = document.getElementById("birth-month");
+    const daySelect = document.getElementById("birth-day");
+    const form = document.getElementById("age-form");
+    const statusBox = document.getElementById("status");
+    const resultPanel = document.getElementById("result-panel");
+
+    function div(a, b) { return Math.floor(a / b); }
+    function mod(a, b) { return a - Math.floor(a / b) * b; }
+
+    const jalaliBreaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+
+    function jalaliCalendar(year) {
+      let leapJ = -14;
+      let jp = jalaliBreaks[0];
+      let jump = 0;
+      let jm = 0;
+      let n = 0;
+      let i = 0;
+      if (year < jp || year >= jalaliBreaks[jalaliBreaks.length - 1]) {
+        throw new Error("سال خارج از محدوده تقویم است.");
+      }
+      for (i = 1; i < jalaliBreaks.length; i++) {
+        jm = jalaliBreaks[i];
+        jump = jm - jp;
+        if (year < jm) break;
+        leapJ += div(jump, 33) * 8 + div(mod(jump, 33), 4);
+        jp = jm;
+      }
+      n = year - jp;
+      leapJ += div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+      if (mod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+      const gy = year + 621;
+      const leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+      const march = 20 + leapJ - leapG;
+      if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+      let leap = mod(mod(n + 1, 33) - 1, 4);
+      if (leap === -1) leap = 4;
+      return { leap: leap, gy: gy, march: march };
+    }
+
+    function daysInJalaliMonth(year, month) {
+      if (month >= 1 && month <= 6) return 31;
+      if (month >= 7 && month <= 11) return 30;
+      if (month === 12) return jalaliCalendar(year).leap === 0 ? 30 : 29;
+      return 0;
+    }
+
+    function jalaliToDayNumber(year, month, day) {
+      const cal = jalaliCalendar(year);
+      const gregorianDay = Math.floor((cal.gy + Math.floor((3 - 8) / 6) + 100100) * 1461 / 4)
+        + Math.floor((153 * ((3 + 9) % 12) + 2) / 5) + cal.march - 34840408;
+      const g2d = gregorianDay - Math.floor(Math.floor((cal.gy + 100100 + Math.floor((3 - 8) / 6)) / 100) * 3 / 4) + 752;
+      return g2d + (month - 1) * 31 - div(month, 7) * (month - 7) + day - 1;
+    }
+
+    function getTodayJalali() {
+      const parts = new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn", {
+        timeZone: "Asia/Tehran",
+        year: "numeric",
+        month: "numeric",
+        day: "numeric"
+      }).formatToParts(new Date());
+      const values = {};
+      parts.forEach(function (part) {
+        if (part.type === "year" || part.type === "month" || part.type === "day") {
+          values[part.type] = Number(part.value);
+        }
+      });
+      if (!values.year || !values.month || !values.day) throw new Error("تقویم شمسی در این مرورگر در دسترس نیست.");
+      return { year: values.year, month: values.month, day: values.day };
+    }
+
+    function compareDates(a, b) {
+      if (a.year !== b.year) return a.year - b.year;
+      if (a.month !== b.month) return a.month - b.month;
+      return a.day - b.day;
+    }
+
+    function setStatus(message, state) {
+      statusBox.textContent = message;
+      statusBox.dataset.state = state || "";
+    }
+
+    function addOption(select, value, label) {
+      const option = document.createElement("option");
+      option.value = String(value);
+      option.textContent = label;
+      select.appendChild(option);
+    }
+
+    const today = getTodayJalali();
+    const todayFormatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+      timeZone: "Asia/Tehran",
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
+    document.getElementById("today-note").textContent = "تاریخ امروز: " + todayFormatter.format(new Date());
+
+    for (let year = today.year; year >= today.year - 120; year--) {
+      addOption(yearSelect, year, formatter.format(year));
+    }
+    monthNames.forEach(function (name, index) {
+      addOption(monthSelect, index + 1, name);
+    });
+
+    function refreshDays() {
+      const previousDay = daySelect.value;
+      const selectedMonth = Number(monthSelect.value);
+      const selectedYear = Number(yearSelect.value) || today.year;
+      const count = selectedMonth ? daysInJalaliMonth(selectedYear, selectedMonth) : 31;
+      daySelect.innerHTML = "";
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "روز";
+      daySelect.appendChild(placeholder);
+      for (let day = 1; day <= count; day++) {
+        addOption(daySelect, day, formatter.format(day));
+      }
+      if (previousDay && Number(previousDay) <= count) daySelect.value = previousDay;
+    }
+
+    monthSelect.addEventListener("change", refreshDays);
+    yearSelect.addEventListener("change", refreshDays);
+    refreshDays();
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      resultPanel.hidden = true;
+
+      const birth = {
+        year: Number(yearSelect.value),
+        month: Number(monthSelect.value),
+        day: Number(daySelect.value)
+      };
+
+      if (!birth.year || !birth.month || !birth.day) {
+        setStatus("لطفاً سال، ماه و روز تولد را کامل انتخاب کنید.", "error");
+        return;
+      }
+
+      if (birth.day > daysInJalaliMonth(birth.year, birth.month)) {
+        setStatus("این روز در ماه انتخاب‌شده وجود ندارد.", "error");
+        return;
+      }
+      if (compareDates(birth, today) > 0) {
+        setStatus("تاریخ تولد نمی‌تواند در آینده باشد.", "error");
+        return;
+      }
+
+      let years = today.year - birth.year;
+      let months = today.month - birth.month;
+      let days = today.day - birth.day;
+
+      if (days < 0) {
+        months -= 1;
+        let previousMonth = today.month - 1;
+        let previousYear = today.year;
+        if (previousMonth === 0) {
+          previousMonth = 12;
+          previousYear -= 1;
+        }
+        days += daysInJalaliMonth(previousYear, previousMonth);
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+
+      const livedDays = jalaliToDayNumber(today.year, today.month, today.day)
+        - jalaliToDayNumber(birth.year, birth.month, birth.day);
+
+      document.getElementById("age-years").textContent = formatter.format(years);
+      document.getElementById("age-months").textContent = formatter.format(months);
+      document.getElementById("age-days").textContent = formatter.format(days);
+      document.getElementById("total-days").textContent = formatter.format(livedDays);
+      resultPanel.hidden = false;
+      setStatus("سن شما بر اساس تقویم هجری شمسی محاسبه شد.", "success");
+    });
+
+    document.getElementById("back-button").addEventListener("click", function () {
+      if (window.history.length > 1) window.history.back();
+      else window.location.href = "./index.html";
+    });
+  </script>
+</body>
+</html>
