@@ -384,7 +384,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 5h10M9 3v2c0 5-2 8-6 10M6 9c1 2 3 4 6 5M14 20l4-10 4 10M15.5 17h5"/>
         </svg>
-        ترجمه کن
+        <span id="translate-button-label">ترجمه کن</span>
       </button>
       <button class="clear-button" id="clear-all-button" type="button">پاک کردن</button>
     </div>
@@ -411,6 +411,7 @@
     const inputCount = document.getElementById("input-count");
     const outputCount = document.getElementById("output-count");
     const translateButton = document.getElementById("translate-button");
+    const translateButtonLabel = document.getElementById("translate-button-label");
     const swapButton = document.getElementById("swap-button");
     const copyButton = document.getElementById("copy-button");
     const clearInputButton = document.getElementById("clear-input-button");
@@ -450,7 +451,7 @@
       sourceLanguage.disabled = busy;
       targetLanguage.disabled = busy;
       swapButton.disabled = busy;
-      translateButton.textContent = busy ? "در حال ترجمه…" : "ترجمه کن";
+      translateButtonLabel.textContent = busy ? "در حال ترجمه…" : "ترجمه کن";
       if (!busy) updateCounts();
     }
 
