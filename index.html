@@ -299,6 +299,7 @@
 
     .empty-card {
       min-width: 0;
+      overflow: hidden;
       height: 126px;
       display: flex;
       align-items: center;
@@ -320,6 +321,28 @@
     body.dark-mode .empty-card {
       background: #1F2937;
       color: #FFFFFF;
+    }
+
+    /* Keep touch feedback inside the rounded card and replace the browser's square tap flash. */
+    a.empty-card, a.empty-card * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a.empty-card {
+      transition: background-color 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        border-color 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 200ms ease;
+    }
+
+    a.empty-card:active {
+      background-color: #F0FDF4;
+      border-color: #16A34A;
+    }
+
+    body.dark-mode a.empty-card:active {
+      background-color: #183C28;
+      border-color: #4ADE80;
     }
 
     @media (max-width: 420px) {
