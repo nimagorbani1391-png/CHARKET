@@ -84,6 +84,64 @@
       visibility: visible;
       pointer-events: none;
     }
+
+    /* Subtle motion polish: keep the existing layout, colors and content. */
+    .back-button {
+      border-radius: 12px;
+      transition: transform 200ms cubic-bezier(.2,.8,.2,1), background-color 200ms ease;
+    }
+    .back-button:active { transform: scale(.92); background: rgba(0,0,255,.07); }
+    .qr-cards {
+      animation: qr-menu-enter 480ms cubic-bezier(.2,.7,.2,1) both;
+    }
+    .qr-card {
+      will-change: transform;
+      backface-visibility: hidden;
+      transition:
+        transform 220ms cubic-bezier(.2,.8,.2,1),
+        box-shadow 220ms ease,
+        border-color 220ms ease,
+        background-color 220ms ease;
+      animation: qr-card-enter 500ms cubic-bezier(.2,.7,.2,1) both;
+    }
+    .qr-card:nth-child(2) { animation-delay: 55ms; }
+    .qr-card:nth-child(3) { animation-delay: 110ms; }
+    .qr-card:nth-child(4) { animation-delay: 165ms; }
+    .qr-card:active {
+      transform: scale(.96);
+      box-shadow: 0 3px 9px rgba(22,163,74,.10);
+    }
+    .qr-card:focus-visible {
+      outline: 2px solid #16A34A;
+      outline-offset: 3px;
+    }
+    .qr-text-icon {
+      transition: transform 220ms cubic-bezier(.2,.8,.2,1);
+    }
+    @media (hover: hover) {
+      .qr-card:hover {
+        transform: translateY(-3px);
+        border-color: #15803D;
+        box-shadow: 0 9px 20px rgba(22,163,74,.12);
+      }
+      .qr-card:hover .qr-text-icon { transform: scale(1.08); }
+      .back-button:hover { background: rgba(0,0,255,.06); }
+    }
+    @keyframes qr-menu-enter {
+      from { opacity: 0; transform: translateY(9px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes qr-card-enter {
+      from { opacity: 0; transform: translateY(11px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .qr-cards, .qr-card, .back-button, .qr-text-icon {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
   </style>
 </head>
 <body>
