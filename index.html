@@ -231,7 +231,11 @@
       color: #2563EB;
     }
 
-    .photo-card { position: relative; }
+    .photo-card { position: relative; text-decoration: none; cursor: pointer; transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+    .photo-card:focus-visible { outline: 2px solid #16A34A; outline-offset: 3px; }
+    @media (hover: hover) {
+      .photo-card:hover { transform: translateY(-2px); border-color: #16A34A; box-shadow: 0 8px 18px rgba(22,163,74,.10); }
+    }
 
     .photo-card-icon {
       position: absolute;
@@ -406,7 +410,7 @@
         </svg>
         <span>QR ساز</span>
       </a>
-      <div class="empty-card photo-card">
+      <a class="empty-card photo-card" href="./compress.html" aria-label="فشرده ساز عکس">
         <svg class="photo-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M15 8h.01" />
@@ -415,7 +419,7 @@
           <path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3" />
         </svg>
         <span>فشرده ساز عکس</span>
-      </div>
+      </a>
 
       <a class="empty-card translate-card" href="./translate.html" aria-label="ترجمه">
         <svg class="translate-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

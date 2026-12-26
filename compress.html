@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F8FAFC">
+  <meta name="description" content="فشرده‌سازی و بهینه‌سازی تصاویر با حفظ کیفیت اصلی در ابزار باکس هوشمند">
+  <title>فشرده‌ساز عکس | ابزار باکس هوشمند</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --green: #16A34A;
+      --green-dark: #15803D;
+      --ink: #17211B;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --surface: #F8FAFC;
+      --white: #FFFFFF;
+      --soft-green: #F0FDF4;
+      --danger: #DC2626;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: "Vazirmatn", sans-serif;
+      font-weight: 800;
+      -webkit-tap-highlight-color: rgba(22,163,74,.12);
+    }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: max(72px, env(safe-area-inset-top)) 16px max(30px, env(safe-area-inset-bottom));
+    }
+    button, input { font: inherit; }
+    button { touch-action: manipulation; }
+    .back-button {
+      position: fixed;
+      z-index: 4;
+      top: max(12px, env(safe-area-inset-top));
+      left: 16px;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--green);
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease;
+    }
+    .back-button svg { width: 26px; height: 26px; }
+    .back-button:active { transform: translateX(-3px) scale(.96); }
+    button:focus-visible, a:focus-visible, .drop-zone:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 3px;
+    }
+    .page {
+      width: min(100%, 570px);
+      margin: 8px auto 0;
+      animation: pageEnter .55s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .heading { margin: 0 0 23px; text-align: center; }
+    h1 { margin: 0; font-size: 26px; line-height: 1.5; font-weight: 900; }
+    .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; line-height: 1.9; }
+    .panel {
+      overflow: hidden;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--white);
+      box-shadow: 0 8px 26px rgba(15,23,42,.045);
+      animation: panelEnter .6s .08s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .drop-zone {
+      display: flex;
+      min-height: 225px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 16px;
+      border: 1.5px dashed #86D6A3;
+      border-radius: 16px;
+      background: #FBFEFC;
+      text-align: center;
+      transition: border-color .2s ease, background .2s ease, transform .2s ease;
+    }
+    .drop-zone.is-dragging {
+      border-color: var(--green);
+      background: var(--soft-green);
+      transform: scale(.995);
+    }
+    .upload-icon {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      place-items: center;
+      margin-bottom: 12px;
+      border-radius: 18px;
+      background: var(--soft-green);
+      color: var(--green);
+    }
+    .upload-icon svg { width: 30px; height: 30px; }
+    .drop-title { margin: 0; font-size: 15px; font-weight: 900; }
+    .drop-hint { margin: 7px 0 15px; color: var(--muted); font-size: 11px; font-weight: 700; line-height: 1.9; }
+    .primary-button, .secondary-button, .download-button {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+    .primary-button, .download-button {
+      background: var(--green);
+      color: #FFFFFF;
+      box-shadow: 0 7px 16px rgba(22,163,74,.15);
+    }
+    .primary-button:hover:not(:disabled), .download-button:hover {
+      background: var(--green-dark);
+      box-shadow: 0 9px 20px rgba(22,163,74,.2);
+      transform: translateY(-1px);
+    }
+    .secondary-button {
+      min-height: 40px;
+      padding: 8px 12px;
+      border-color: #BBF7D0;
+      background: var(--soft-green);
+      color: var(--green-dark);
+    }
+    .secondary-button:hover { border-color: #86EFAC; background: #DCFCE7; }
+    .primary-button:active:not(:disabled), .secondary-button:active, .download-button:active {
+      transform: translateY(1px) scale(.98);
+    }
+    .primary-button:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+    .button-icon { width: 18px; height: 18px; flex: 0 0 auto; }
+    .file-input { display: none; }
+    .selected-card {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-top: 16px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #FFFFFF;
+      animation: reveal .32s ease both;
+    }
+    .preview {
+      display: block;
+      width: 86px;
+      height: 86px;
+      flex: 0 0 86px;
+      border-radius: 11px;
+      background: #F1F5F9;
+      object-fit: contain;
+    }
+    .file-details { min-width: 0; flex: 1; }
+    .file-name {
+      overflow: hidden;
+      margin: 0 0 5px;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      direction: ltr;
+      text-align: right;
+    }
+    .file-meta { margin: 0 0 8px; color: var(--muted); font-size: 10px; font-weight: 700; line-height: 1.8; }
+    .change-button { min-height: 34px; padding: 5px 9px; font-size: 10px; }
+    .actions { margin-top: 15px; }
+    .compress-button { width: 100%; min-height: 50px; font-size: 13px; }
+    .status {
+      min-height: 24px;
+      margin: 10px 3px 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.9;
+    }
+    .status[data-state="success"] { color: var(--green-dark); }
+    .status[data-state="error"] { color: var(--danger); }
+    .result {
+      margin-top: 17px;
+      padding-top: 17px;
+      border-top: 1px solid #EEF2F6;
+      animation: reveal .35s ease both;
+    }
+    .result-title { margin: 0 0 12px; font-size: 14px; font-weight: 900; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 9px;
+    }
+    .stat {
+      min-width: 0;
+      padding: 12px 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+    .stat-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 10px; font-weight: 700; }
+    .stat-value { display: block; overflow: hidden; color: var(--ink); font-size: 14px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+    .result-actions { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 9px; margin-top: 13px; }
+    .download-button { min-width: 0; min-height: 48px; }
+    .privacy-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 16px 3px 0;
+      color: #64748B;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 2;
+    }
+    .privacy-note svg { width: 17px; height: 17px; flex: 0 0 auto; margin-top: 2px; color: var(--green); }
+    .method-note {
+      margin: 13px 3px 0;
+      color: #64748B;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 2;
+    }
+    [hidden] { display: none !important; }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes panelEnter {
+      from { opacity: 0; transform: translateY(12px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes reveal {
+      from { opacity: .35; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (hover: hover) {
+      .back-button:hover { background: var(--soft-green); }
+      .secondary-button:hover { transform: translateY(-1px); }
+    }
+    @media (max-width: 390px) {
+      body { padding-right: 12px; padding-left: 12px; }
+      .panel { padding: 13px; }
+      .selected-card { gap: 10px; padding: 9px; }
+      .preview { width: 72px; height: 72px; flex-basis: 72px; }
+      .file-name { font-size: 11px; }
+      .result-actions { grid-template-columns: 1fr; }
+      .secondary-button { min-height: 42px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="back-button" id="back-button" type="button" aria-label="بازگشت">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M15 18l-6-6 6-6"/><path d="M9 12h11"/>
+    </svg>
+  </button>
+
+  <main class="page">
+    <header class="heading">
+      <h1>فشرده‌ساز عکس</h1>
+      <p class="subtitle">حجم تصویر را تا جای ممکن کم کن؛ بدون کاهش کیفیت و تغییر ابعاد.</p>
+    </header>
+
+    <section class="panel" aria-label="ابزار فشرده‌سازی عکس">
+      <section class="drop-zone" id="drop-zone" tabindex="0" aria-label="محل انتخاب یا رها کردن تصویر">
+        <div class="upload-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 16V4"/><path d="M7 9l5-5l5 5"/><path d="M4 16.5v2A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-2"/>
+          </svg>
+        </div>
+        <p class="drop-title">تصویر را اینجا رها کن</p>
+        <p class="drop-hint">یا از دستگاهت یک عکس انتخاب کن<br>فرمت‌های PNG، JPG و WebP · حداکثر ۵۰ مگابایت</p>
+        <button class="primary-button" id="choose-button" type="button">
+          <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 16V4"/><path d="M7 9l5-5l5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+          </svg>
+          انتخاب عکس
+        </button>
+      </section>
+
+      <input class="file-input" id="file-input" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
+
+      <section class="selected-card" id="selected-card" hidden>
+        <img class="preview" id="image-preview" alt="پیش‌نمایش تصویر انتخاب‌شده">
+        <div class="file-details">
+          <p class="file-name" id="file-name"></p>
+          <p class="file-meta" id="file-meta"></p>
+          <button class="secondary-button change-button" id="change-button" type="button">انتخاب تصویر دیگر</button>
+        </div>
+      </section>
+
+      <div class="actions" id="actions" hidden>
+        <button class="primary-button compress-button" id="compress-button" type="button">
+          <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h16M7 4v6M17 4v6M5 13h14M8 13v7M16 13v7"/>
+          </svg>
+          فشرده‌سازی بدون افت کیفیت
+        </button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+
+      <section class="result" id="result" hidden aria-live="polite">
+        <h2 class="result-title">نتیجهٔ فشرده‌سازی</h2>
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-label">حجم اولیه</span>
+            <strong class="stat-value" id="original-size">—</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">حجم نهایی</span>
+            <strong class="stat-value" id="final-size">—</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">کاهش حجم</span>
+            <strong class="stat-value" id="saved-size">—</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">درصد کاهش</span>
+            <strong class="stat-value" id="saved-percent">—</strong>
+          </div>
+        </div>
+        <p class="status" id="result-message"></p>
+        <div class="result-actions">
+          <a class="download-button" id="download-button" href="#" download>
+            <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v12"/><path d="M7 11l5 5l5-5"/><path d="M4 20h16"/>
+            </svg>
+            دانلود تصویر بهینه‌شده
+          </a>
+          <button class="secondary-button" id="reset-button" type="button">تصویر جدید</button>
+        </div>
+      </section>
+    </section>
+
+    <p class="privacy-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>
+      </svg>
+      تصویرها روی دستگاه خودت پردازش می‌شوند و به سرور ارسال نمی‌شوند.
+    </p>
+    <p class="method-note">در PNG از بهینه‌سازی فشرده‌سازیِ بدون افت استفاده می‌شود. در JPG و WebP دادهٔ تصویری دوباره‌سازی نمی‌شود؛ فقط داده‌های جانبی غیرضروری حذف می‌شوند و اطلاعات EXIF و پروفایل رنگ حفظ می‌شوند. اگر کاهش حجمِ بدون افت ممکن نباشد، فایل اصلی نگه داشته می‌شود.</p>
+  </main>
+
+  <script>
+    "use strict";
+
+    const fileInput = document.getElementById("file-input");
+    const dropZone = document.getElementById("drop-zone");
+    const chooseButton = document.getElementById("choose-button");
+    const changeButton = document.getElementById("change-button");
+    const selectedCard = document.getElementById("selected-card");
+    const imagePreview = document.getElementById("image-preview");
+    const fileName = document.getElementById("file-name");
+    const fileMeta = document.getElementById("file-meta");
+    const actions = document.getElementById("actions");
+    const compressButton = document.getElementById("compress-button");
+    const status = document.getElementById("status");
+    const result = document.getElementById("result");
+    const downloadButton = document.getElementById("download-button");
+    const resultMessage = document.getElementById("result-message");
+
+    const MAX_FILE_SIZE = 50 * 1024 * 1024;
+    const MAX_PNG_PIXELS = 50000000;
+    let selectedFile = null;
+    let selectedFormat = "";
+    let previewUrl = "";
+    let resultUrl = "";
+    let isProcessing = false;
+
+    const numberFormatter = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 2 });
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return numberFormatter.format(bytes) + " بایت";
+      if (bytes < 1024 * 1024) return numberFormatter.format(bytes / 1024) + " کیلوبایت";
+      return numberFormatter.format(bytes / (1024 * 1024)) + " مگابایت";
+    }
+
+    function readAscii(bytes, start, length) {
+      let value = "";
+      for (let index = start; index < start + length; index += 1) {
+        value += String.fromCharCode(bytes[index]);
+      }
+      return value;
+    }
+
+    async function detectFormat(file) {
+      const header = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+      if (header.length >= 8 &&
+          header[0] === 137 && header[1] === 80 && header[2] === 78 &&
+          header[3] === 71 && header[4] === 13 && header[5] === 10 &&
+          header[6] === 26 && header[7] === 10) return "png";
+      if (header.length >= 3 && header[0] === 255 && header[1] === 216 && header[2] === 255) return "jpeg";
+      if (header.length >= 12 && readAscii(header, 0, 4) === "RIFF" && readAscii(header, 8, 4) === "WEBP") return "webp";
+      return "";
+    }
+
+    function setStatus(message, state) {
+      status.textContent = message;
+      status.dataset.state = state || "idle";
+    }
+
+    function revokeObjectUrl(url) {
+      if (url) URL.revokeObjectURL(url);
+    }
+
+    function clearResult() {
+      revokeObjectUrl(resultUrl);
+      resultUrl = "";
+      downloadButton.removeAttribute("href");
+      result.hidden = true;
+    }
+
+    function openFilePicker() {
+      if (!isProcessing) fileInput.click();
+    }
+
+    async function chooseFile(file) {
+      if (!file) return;
+      clearResult();
+
+      if (file.size > MAX_FILE_SIZE) {
+        setStatus("حجم فایل بیشتر از ۵۰ مگابایت است.", "error");
+        actions.hidden = false;
+        selectedCard.hidden = true;
+        return;
+      }
+
+      const format = await detectFormat(file);
+      if (!format) {
+        setStatus("این فرمت پشتیبانی نمی‌شود. یک تصویر PNG، JPG یا WebP انتخاب کن.", "error");
+        actions.hidden = false;
+        selectedCard.hidden = true;
+        return;
+      }
+
+      selectedFile = file;
+      selectedFormat = format;
+      revokeObjectUrl(previewUrl);
+      previewUrl = URL.createObjectURL(file);
+      imagePreview.src = previewUrl;
+      fileName.textContent = file.name;
+      fileName.title = file.name;
+
+      try {
+        const dimensions = await readImageDimensions(previewUrl);
+        fileMeta.textContent = dimensions.width + " × " + dimensions.height + " پیکسل · " + format.toUpperCase() + " · " + formatBytes(file.size);
+      } catch (error) {
+        fileMeta.textContent = format.toUpperCase() + " · " + formatBytes(file.size);
+      }
+
+      dropZone.hidden = true;
+      selectedCard.hidden = false;
+      actions.hidden = false;
+      compressButton.disabled = false;
+      compressButton.textContent = "فشرده‌سازی بدون افت کیفیت";
+      setStatus("تصویر آمادهٔ بهینه‌سازی است.", "idle");
+    }
+
+    function readImageDimensions(url) {
+      return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+        image.onerror = () => reject(new Error("تصویر قابل خواندن نیست."));
+        image.src = url;
+      });
+    }
+
+    function joinParts(parts) {
+      let totalLength = 0;
+      for (const part of parts) totalLength += part.length;
+      const output = new Uint8Array(totalLength);
+      let offset = 0;
+      for (const part of parts) {
+        output.set(part, offset);
+        offset += part.length;
+      }
+      return output;
+    }
+
+    function startsWithAscii(bytes, start, end, text) {
+      if (end - start < text.length) return false;
+      for (let index = 0; index < text.length; index += 1) {
+        if (bytes[start + index] !== text.charCodeAt(index)) return false;
+      }
+      return true;
+    }
+
+    function stripJpegAncillaryData(input) {
+      if (input.length < 4 || input[0] !== 255 || input[1] !== 216) return input;
+      const parts = [input.slice(0, 2)];
+      let offset = 2;
+      let changed = false;
+
+      while (offset < input.length) {
+        const markerStart = offset;
+        if (input[offset] !== 255) return input;
+        while (offset < input.length && input[offset] === 255) offset += 1;
+        if (offset >= input.length) return input;
+
+        const marker = input[offset];
+        offset += 1;
+
+        if (marker === 218) {
+          parts.push(input.slice(markerStart));
+          return changed ? joinParts(parts) : input;
+        }
+
+        if (marker === 217) {
+          parts.push(input.slice(markerStart, offset));
+          return changed ? joinParts(parts) : input;
+        }
+
+        if (marker === 1 || (marker >= 208 && marker <= 215)) {
+          parts.push(input.slice(markerStart, offset));
+          continue;
+        }
+
+        if (offset + 2 > input.length) return input;
+        const segmentLength = (input[offset] << 8) | input[offset + 1];
+        if (segmentLength < 2) return input;
+        const segmentEnd = offset + segmentLength;
+        if (segmentEnd > input.length) return input;
+
+        const payloadStart = offset + 2;
+        const isComment = marker === 254;
+        const isXmp = marker === 225 && (
+          startsWithAscii(input, payloadStart, segmentEnd, "http://ns.adobe.com/xap/1.0/") ||
+          startsWithAscii(input, payloadStart, segmentEnd, "http://ns.adobe.com/xmp/extension/")
+        );
+
+        if (isComment || isXmp) {
+          changed = true;
+        } else {
+          parts.push(input.slice(markerStart, segmentEnd));
+        }
+        offset = segmentEnd;
+      }
+
+      return changed ? joinParts(parts) : input;
+    }
+
+    function stripWebpXmp(input) {
+      if (input.length < 20 || readAscii(input, 0, 4) !== "RIFF" || readAscii(input, 8, 4) !== "WEBP") return input;
+      const view = new DataView(input.buffer, input.byteOffset, input.byteLength);
+      const declaredLength = view.getUint32(4, true) + 8;
+      if (declaredLength > input.length || declaredLength < 12) return input;
+
+      const parts = [input.slice(0, 12)];
+      let offset = 12;
+      let removedXmp = false;
+      let hasExtendedHeader = false;
+
+      while (offset + 8 <= declaredLength) {
+        const chunkStart = offset;
+        const chunkType = readAscii(input, offset, 4);
+        const chunkSize = view.getUint32(offset + 4, true);
+        const dataStart = offset + 8;
+        const chunkEnd = dataStart + chunkSize + (chunkSize % 2);
+        if (chunkEnd > declaredLength) return input;
+
+        if (chunkType === "XMP ") {
+          removedXmp = true;
+        } else {
+          const chunk = input.slice(chunkStart, chunkEnd);
+          if (chunkType === "VP8X") {
+            if (chunkSize < 10) return input;
+            hasExtendedHeader = true;
+            if (removedXmp) chunk[8] &= 251;
+          }
+          parts.push(chunk);
+        }
+        offset = chunkEnd;
+      }
+
+      if (!removedXmp || !hasExtendedHeader || offset !== declaredLength) return input;
+
+      const output = joinParts(parts);
+      const outputView = new DataView(output.buffer, output.byteOffset, output.byteLength);
+      outputView.setUint32(4, output.length - 8, true);
+      const vp8xOffset = 12;
+      if (readAscii(output, vp8xOffset, 4) === "VP8X") output[vp8xOffset + 8] &= 251;
+      return output;
+    }
+
+    function optimizePngInWorker(file) {
+      const workerSource = [
+        "self.onmessage = async function(event) {",
+        "  try {",
+        "    const codec = await import('https://cdn.jsdelivr.net/npm/oxipng-ts@0.3.0/+esm');",
+        "    const input = new Uint8Array(event.data);",
+        "    const output = await codec.oxipng(input, codec.Options.maxCompression());",
+        "    const exact = output.buffer.slice(output.byteOffset, output.byteOffset + output.byteLength);",
+        "    self.postMessage({ ok: true, buffer: exact }, [exact]);",
+        "  } catch (error) {",
+        "    self.postMessage({ ok: false, message: error && error.message ? error.message : 'بهینه‌سازی PNG انجام نشد.' });",
+        "  }",
+        "};"
+      ].join("\n");
+
+      const workerUrl = URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" }));
+      const worker = new Worker(workerUrl);
+      return file.arrayBuffer().then(buffer => new Promise((resolve, reject) => {
+        worker.onmessage = event => {
+          worker.terminate();
+          URL.revokeObjectURL(workerUrl);
+          if (event.data && event.data.ok) resolve(new Uint8Array(event.data.buffer));
+          else reject(new Error(event.data && event.data.message ? event.data.message : "بهینه‌سازی PNG انجام نشد."));
+        };
+        worker.onerror = () => {
+          worker.terminate();
+          URL.revokeObjectURL(workerUrl);
+          reject(new Error("بارگذاری بهینه‌ساز PNG ممکن نشد. اتصال اینترنت را بررسی کن."));
+        };
+        worker.postMessage(buffer, [buffer]);
+      })).catch(error => {
+        worker.terminate();
+        URL.revokeObjectURL(workerUrl);
+        throw error;
+      });
+    }
+
+    function extensionForFormat(format, originalName) {
+      if (format === "png") return ".png";
+      if (format === "webp") return ".webp";
+      return /\.jpeg$/i.test(originalName) ? ".jpeg" : ".jpg";
+    }
+
+    function makeDownloadName(name, format) {
+      const base = name.replace(/\.[^.]+$/, "") || "image";
+      return base + "-optimized" + extensionForFormat(format, name);
+    }
+
+    function displayResult(originalFile, outputBlob, isSmaller) {
+      clearResult();
+      const finalBlob = isSmaller ? outputBlob : originalFile;
+      resultUrl = URL.createObjectURL(finalBlob);
+      downloadButton.href = resultUrl;
+      downloadButton.download = makeDownloadName(originalFile.name, selectedFormat);
+
+      const saved = Math.max(0, originalFile.size - finalBlob.size);
+      const percentage = originalFile.size > 0 ? (saved / originalFile.size) * 100 : 0;
+      document.getElementById("original-size").textContent = formatBytes(originalFile.size);
+      document.getElementById("final-size").textContent = formatBytes(finalBlob.size);
+      document.getElementById("saved-size").textContent = saved > 0 ? formatBytes(saved) : "۰ بایت";
+      document.getElementById("saved-percent").textContent = numberFormatter.format(percentage) + "٪";
+
+      if (isSmaller) {
+        resultMessage.textContent = "حجم تصویر کاهش پیدا کرد و داده‌های تصویری بدون افت کیفیت حفظ شدند.";
+        resultMessage.dataset.state = "success";
+      } else {
+        resultMessage.textContent = "این تصویر با روش بدون افت، کوچک‌تر نشد؛ نسخهٔ اصلی برای دانلود نگه داشته شد.";
+        resultMessage.dataset.state = "idle";
+      }
+
+      result.hidden = false;
+    }
+
+    async function compressSelectedFile() {
+      if (!selectedFile || !selectedFormat || isProcessing) return;
+
+      isProcessing = true;
+      compressButton.disabled = true;
+      compressButton.textContent = "در حال فشرده‌سازی...";
+      setStatus("در حال بهینه‌سازی تصویر روی دستگاه شما...", "idle");
+      clearResult();
+
+      try {
+        let outputBytes;
+
+        if (selectedFormat === "png") {
+          const header = new Uint8Array(await selectedFile.slice(0, 24).arrayBuffer());
+          const width = ((header[16] << 24) | (header[17] << 16) | (header[18] << 8) | header[19]) >>> 0;
+          const height = ((header[20] << 24) | (header[21] << 16) | (header[22] << 8) | header[23]) >>> 0;
+          if (!width || !height || width * height > MAX_PNG_PIXELS) {
+            throw new Error("ابعاد این PNG برای پردازش امن در مرورگر بیش از حد بزرگ است.");
+          }
+          outputBytes = await optimizePngInWorker(selectedFile);
+        } else {
+          const input = new Uint8Array(await selectedFile.arrayBuffer());
+          outputBytes = selectedFormat === "jpeg" ? stripJpegAncillaryData(input) : stripWebpXmp(input);
+        }
+
+        const mime = selectedFormat === "png" ? "image/png" : selectedFormat === "jpeg" ? "image/jpeg" : "image/webp";
+        const outputBlob = new Blob([outputBytes], { type: mime });
+        const isSmaller = outputBlob.size < selectedFile.size;
+        displayResult(selectedFile, outputBlob, isSmaller);
+        setStatus(isSmaller ? "بهینه‌سازی با موفقیت انجام شد." : "نسخهٔ اصلی حفظ شد؛ کاهش حجمِ بدون افت ممکن نبود.", isSmaller ? "success" : "idle");
+      } catch (error) {
+        const message = error && error.message ? error.message : "فشرده‌سازی انجام نشد.";
+        setStatus(message, "error");
+      } finally {
+        isProcessing = false;
+        compressButton.disabled = false;
+        compressButton.textContent = "فشرده‌سازی دوباره";
+      }
+    }
+
+    chooseButton.addEventListener("click", openFilePicker);
+    changeButton.addEventListener("click", openFilePicker);
+    fileInput.addEventListener("change", async event => {
+      const file = event.target.files && event.target.files[0];
+      await chooseFile(file);
+      fileInput.value = "";
+    });
+    compressButton.addEventListener("click", compressSelectedFile);
+
+    dropZone.addEventListener("click", event => {
+      if (event.target.closest("button")) return;
+      openFilePicker();
+    });
+    dropZone.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openFilePicker();
+      }
+    });
+    ["dragenter", "dragover"].forEach(eventName => {
+      dropZone.addEventListener(eventName, event => {
+        event.preventDefault();
+        dropZone.classList.add("is-dragging");
+      });
+    });
+    ["dragleave", "drop"].forEach(eventName => {
+      dropZone.addEventListener(eventName, event => {
+        event.preventDefault();
+        dropZone.classList.remove("is-dragging");
+      });
+    });
+    dropZone.addEventListener("drop", async event => {
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      await chooseFile(file);
+    });
+
+    document.getElementById("reset-button").addEventListener("click", () => {
+      selectedFile = null;
+      selectedFormat = "";
+      clearResult();
+      revokeObjectUrl(previewUrl);
+      previewUrl = "";
+      imagePreview.removeAttribute("src");
+      selectedCard.hidden = true;
+      actions.hidden = true;
+      dropZone.hidden = false;
+      setStatus("", "idle");
+      compressButton.disabled = false;
+      fileInput.value = "";
+    });
+
+    document.getElementById("back-button").addEventListener("click", () => {
+      if (history.length > 1) history.back();
+      else location.href = "./index.html";
+    });
+
+    window.addEventListener("pagehide", () => {
+      revokeObjectUrl(previewUrl);
+      revokeObjectUrl(resultUrl);
+    });
+  </script>
+</body>
+</html>
