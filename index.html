@@ -253,7 +253,11 @@
       height: 23px;
     }
 
-    .age-card { position: relative; }
+    .age-card { position: relative; text-decoration: none; cursor: pointer; transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+    .age-card:focus-visible { outline: 2px solid #16A34A; outline-offset: 3px; }
+    @media (hover: hover) {
+      .age-card:hover { transform: translateY(-2px); border-color: #16A34A; box-shadow: 0 8px 18px rgba(22,163,74,.10); }
+    }
 
     .age-card-icon, .unit-card-icon {
       position: absolute;
@@ -435,7 +439,7 @@
         </svg>
         <span>قیمت ارز و طلا</span>
       </div>
-      <div class="empty-card age-card">
+      <a class="empty-card age-card" href="./age.html" aria-label="محاسبه‌گر سن">
         <svg class="age-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M4 5a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -14" />
@@ -448,7 +452,7 @@
           <path d="M16 17l0 .01" />
         </svg>
         <span>محاسبه گر سن</span>
-      </div>
+      </a>
 
       <div class="empty-card unit-card">
         <svg class="unit-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
