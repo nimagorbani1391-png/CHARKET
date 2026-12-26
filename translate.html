@@ -460,7 +460,10 @@
     }
 
     function splitLongText(value) {
-      const paragraphs = value.replace(/\r\n?/g, "\n").split(/\n{2,}/);
+      const paragraphs = value.replace(/\r\n?/g, "\n").split(/\n{2,}/); 
+        .filter(function (paragraph) {
+          return paragraph.trim().length > 0;
+        });
       const allChunks = [];
 
       paragraphs.forEach(function (paragraph, paragraphIndex) {
