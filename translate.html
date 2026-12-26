@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="#F8FAFC">
   <meta name="description" content="ترجمهٔ متن میان زبان‌های مختلف در CHARKET">
   <title>ترجمه | CHARKET</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,13 +14,16 @@
       color-scheme: light;
       --green: #16A34A;
       --green-dark: #15803D;
-      --ink: #202020;
-      --muted: #6B7280;
-      --line: #E5E7EB;
-      --surface: #FFFFFF;
-      --soft: #F8FAFC;
+      --ink: #17211B;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --surface: #F8FAFC;
+      --soft: #F1F5F9;
       --success: #15803D;
-      --danger: #B91C1C;
+      --danger: #DC2626;
+      --danger-dark: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-line: #FECACA;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -231,6 +234,112 @@
       line-height: 2;
     }
     .service-note strong { color: #374151; font-weight: 900; }
+
+    /* Motion, typography and color refinement */
+    html, body { background: var(--surface); }
+    .page { animation: pageEnter .62s cubic-bezier(.2,.7,.2,1) both; }
+    .page * { font-weight: 700; }
+    .subtitle { color: #64748B; }
+    .language-bar { animation: softEnter .58s .08s cubic-bezier(.2,.7,.2,1) both; }
+    .language-select {
+      border-color: #DCE5E0;
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .language-select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(22,163,74,.10);
+    }
+    .swap-button {
+      transition: transform .24s cubic-bezier(.2,.8,.2,1), background .2s ease, box-shadow .2s ease;
+    }
+    .editor-card {
+      border-color: #E2E8F0;
+      box-shadow: 0 8px 26px rgba(15,23,42,.045);
+      transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease;
+      animation: cardEnter .62s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .editor-card:nth-child(2) { animation-delay: .12s; }
+    .editor-card:focus-within {
+      border-color: rgba(22,163,74,.55);
+      box-shadow: 0 0 0 4px rgba(22,163,74,.08), 0 12px 30px rgba(15,23,42,.06);
+    }
+    .editor-heading { background: #FCFDFC; }
+    .char-count { color: #64748B; font-weight: 800; }
+    .text-input, .text-output {
+      font-weight: 700;
+      color: #17211B;
+    }
+    .text-input::placeholder { color: #94A3B8; font-weight: 700; }
+    .text-output.is-empty { color: #94A3B8; font-weight: 700; }
+    .text-output.is-updated { animation: resultReveal .48s cubic-bezier(.2,.75,.25,1) both; }
+    .tool-button {
+      transition: transform .18s ease, color .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    #clear-input-button {
+      color: var(--danger-dark);
+      border-color: var(--danger-line);
+      background: var(--danger-soft);
+    }
+    #clear-input-button:hover {
+      color: #991B1B;
+      border-color: #FCA5A5;
+      background: #FEE2E2;
+    }
+    .translate-button {
+      box-shadow: 0 7px 16px rgba(22,163,74,.16);
+      transition: transform .2s ease, background .2s ease, box-shadow .2s ease, opacity .2s ease;
+    }
+    .clear-button {
+      min-width: 108px;
+      border: 1px solid var(--danger);
+      background: var(--danger);
+      color: #FFFFFF;
+      box-shadow: 0 7px 16px rgba(220,38,38,.14);
+    }
+    .clear-button:hover {
+      border-color: var(--danger-dark);
+      background: var(--danger-dark);
+      box-shadow: 0 8px 18px rgba(185,28,28,.2);
+    }
+    .translate-button:active, .clear-button:active { transform: translateY(1px) scale(.98); }
+    .status-line { font-weight: 700; }
+    .service-note {
+      border-color: #E2E8F0;
+      background: #F1F5F9;
+      color: #64748B;
+      font-weight: 700;
+      animation: softEnter .58s .2s ease both;
+    }
+    .service-note strong { color: #334155; }
+    .back-button { transition: transform .2s ease, background .2s ease, color .2s ease; }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes softEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(14px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes resultReveal {
+      from { opacity: .35; transform: translateY(7px); filter: blur(2px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    @media (hover: hover) {
+      .editor-card:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(15,23,42,.075); }
+      .swap-button:hover { transform: rotate(180deg); background: #DCFCE7; box-shadow: 0 5px 14px rgba(22,163,74,.12); }
+      .tool-button:not(:disabled):hover { transform: translateY(-1px); }
+      .translate-button:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(22,163,74,.22); }
+      .back-button:hover { background: #F0FDF4; transform: translateX(-2px); }
+    }
+    @media (max-width: 620px) {
+      .editor-card:hover { transform: none; }
+      .clear-button { min-width: 0; }
+    }
+
     [hidden] { display: none !important; }
     @media (max-width: 620px) {
       body { padding-right: 13px; padding-left: 13px; }
@@ -589,6 +698,9 @@
         translatedText.textContent = lastTranslation;
         translatedText.dir = ["fa", "ar", "ur", "he"].includes(targetCode) ? "rtl" : "auto";
         translatedText.classList.remove("is-empty");
+        translatedText.classList.remove("is-updated");
+        void translatedText.offsetWidth;
+        translatedText.classList.add("is-updated");
         copyButton.disabled = false;
         updateCounts();
         setStatus("ترجمه با موفقیت انجام شد.", "success");
