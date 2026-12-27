@@ -668,6 +668,20 @@
       color: #0000FF;
     }
 
+    .painting-card {
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .painting-card:focus-visible { outline: 2px solid #16A34A; outline-offset: 3px; }
+    @media (hover: hover) {
+      .painting-card:hover {
+        transform: translateY(-2px);
+        border-color: #16A34A;
+        box-shadow: 0 8px 18px rgba(22,163,74,.10);
+      }
+    }
+
     .painting-card-icon {
       position: absolute;
       top: 11px;
@@ -1004,7 +1018,7 @@
         </svg>
         <span>فلزیاب</span>
       </a>
-      <div class="empty-card painting-card" data-category="image" aria-label="نقاشی">
+      <a class="empty-card painting-card" data-category="image" href="./paint.html" aria-label="نقاشی">
         <svg class="painting-card-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0000FF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25" />
@@ -1013,7 +1027,7 @@
           <path d="M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
         </svg>
         <span>نقاشی</span>
-      </div>
+      </a>
       <div class="empty-card pdf-card" data-category="file" aria-label="پی دی اف ساز">
         <svg class="pdf-card-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0000FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
