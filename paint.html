@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F4F7FC">
+  <meta name="description" content="ابزار نقاشی آنلاین؛ طراحی با انگشت یا ماوس و ذخیره تصویر">
+  <title>نقاشی | ابزار باکس هوشمند</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #F4F7FC;
+      --surface: #FFFFFF;
+      --ink: #17233B;
+      --muted: #71809A;
+      --line: #E3E9F3;
+      --blue: #2862E8;
+      --blue-dark: #1D4FC5;
+      --red: #D9485B;
+      --shadow: 0 16px 42px rgba(30, 56, 105, .075);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html {
+      min-height: 100%;
+      background: var(--page);
+      scroll-behavior: smooth;
+    }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: max(68px, calc(env(safe-area-inset-top) + 56px)) 16px max(24px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 8% 4%, rgba(76, 130, 244, .09), transparent 23rem),
+        var(--page);
+      color: var(--ink);
+      font-family: "Vazirmatn", sans-serif;
+      font-weight: 800;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input { font: inherit; }
+    button { touch-action: manipulation; }
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(40, 98, 232, .30);
+      outline-offset: 3px;
+    }
+
+    .fixed-back-button {
+      position: fixed;
+      z-index: 10;
+      top: max(12px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: #0000FF;
+      text-decoration: none;
+      transition: transform .18s ease, background .18s ease;
+    }
+    .fixed-back-button svg { display: block; width: 28px; height: 28px; }
+    .fixed-back-button:active { transform: scale(.92); background: rgba(40,98,232,.08); }
+
+    .page {
+      width: min(100%, 920px);
+      margin: 7px auto 0;
+      animation: pageEnter .42s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .heading { margin: 0 0 18px; text-align: center; }
+    h1 {
+      margin: 0;
+      color: var(--ink);
+      font-size: clamp(23px, 6vw, 28px);
+      font-weight: 900;
+      line-height: 1.5;
+    }
+
+    .editor {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .canvas-wrap {
+      position: relative;
+      height: clamp(380px, 65vh, 650px);
+      min-height: 360px;
+      overflow: hidden;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--line);
+    }
+    #drawing-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #FFFFFF;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .toolbar {
+      display: grid;
+      gap: 16px;
+      padding: 16px;
+    }
+    .toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .palette {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .color-button {
+      position: relative;
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      padding: 0;
+      border: 1px solid rgba(23,35,59,.13);
+      border-radius: 50%;
+      background: var(--swatch);
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease;
+    }
+    .color-button[aria-pressed="true"] {
+      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--blue);
+      transform: scale(.94);
+    }
+    .color-button:active { transform: scale(.88); }
+    .color-button[data-color="#FFFFFF"] { background: #FFFFFF; }
+    .custom-color {
+      position: relative;
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      overflow: hidden;
+      border: 1.5px dashed #9AA8BC;
+      border-radius: 50%;
+      background: conic-gradient(#EF4444, #EAB308, #22C55E, #3B82F6, #A855F7, #EF4444);
+      cursor: pointer;
+    }
+    .custom-color span {
+      display: grid;
+      width: 20px;
+      height: 20px;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 50%;
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .custom-color input {
+      position: absolute;
+      inset: -5px;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .tool-controls, .action-controls, .size-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tool-button, .icon-button {
+      display: inline-flex;
+      min-width: 42px;
+      height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #FFFFFF;
+      color: #53627B;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: border-color .17s ease, background .17s ease, color .17s ease, transform .17s ease;
+    }
+    .tool-button svg, .icon-button svg, .save-button svg { width: 19px; height: 19px; flex: 0 0 auto; }
+    .tool-button[aria-pressed="true"] {
+      border-color: #B9CCFA;
+      background: #EEF4FF;
+      color: var(--blue-dark);
+    }
+    .tool-button:active, .icon-button:active, .save-button:active { transform: scale(.96); }
+    .icon-button { width: 42px; padding: 0; }
+    .icon-button:disabled { opacity: .38; cursor: not-allowed; transform: none; }
+    .icon-button.danger { color: var(--red); }
+    .save-button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 15px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #3473F5, #2459D7);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(40,98,232,.16);
+      transition: transform .17s ease, box-shadow .17s ease;
+    }
+    .save-button:active { transform: scale(.97); }
+
+    .toolbar-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 13px;
+      flex-wrap: wrap;
+      padding-top: 13px;
+      border-top: 1px solid #EEF1F6;
+    }
+    .size-control {
+      flex: 1 1 210px;
+      min-width: 190px;
+      gap: 10px;
+      color: #53627B;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .size-control input {
+      flex: 1;
+      min-width: 70px;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+    .size-value {
+      min-width: 36px;
+      color: var(--blue-dark);
+      text-align: left;
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+    }
+    .action-controls { flex-wrap: wrap; }
+    .status {
+      min-height: 0;
+      margin: 0;
+      color: #16834A;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.8;
+    }
+    .status:not(:empty) { padding: 0 4px 2px; }
+
+    @media (hover: hover) {
+      .tool-button:hover, .icon-button:not(:disabled):hover {
+        border-color: #B9CCFA;
+        background: #F7F9FF;
+      }
+      .save-button:hover {
+        box-shadow: 0 9px 18px rgba(40,98,232,.22);
+        transform: translateY(-1px);
+      }
+    }
+    @media (max-width: 560px) {
+      body { padding-right: 10px; padding-left: 10px; }
+      .heading { margin-bottom: 14px; }
+      .editor { border-radius: 18px; }
+      .canvas-wrap { height: min(58vh, 590px); min-height: 350px; }
+      .toolbar { gap: 13px; padding: 13px 11px; }
+      .toolbar-top { justify-content: center; }
+      .palette { justify-content: center; gap: 10px; }
+      .color-button { width: 29px; height: 29px; }
+      .toolbar-bottom { justify-content: center; gap: 12px; }
+      .size-control { flex-basis: 100%; }
+      .action-controls { width: 100%; justify-content: center; }
+      .save-button { flex: 1 1 auto; }
+    }
+    @media (max-width: 360px) {
+      .tool-controls { width: 100%; justify-content: center; }
+      .toolbar-top { gap: 13px; }
+      .action-controls { gap: 6px; }
+      .icon-button { width: 39px; min-width: 39px; height: 40px; }
+      .save-button { min-height: 40px; padding: 0 10px; }
+    }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="fixed-back-button" href="./index.html" aria-label="بازگشت به صفحه اصلی">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="icon icon-tabler icons-tabler-filled icon-tabler-arrow-big-left-lines" aria-hidden="true">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M9.586 4l-6.586 6.586a2 2 0 0 0 0 2.828l6.586 6.586a2 2 0 0 0 2.18 .434l.145 -.068a2 2 0 0 0 1.089 -1.78v-2.586h2a1 1 0 0 0 1 -1v-6l-.007 -.117a1 1 0 0 0 -.993 -.883l-2 -.001v-2.585a2 2 0 0 0 -3.414 -1.414z" />
+      <path d="M21 8a1 1 0 0 1 .993 .883l.007 .117v6a1 1 0 0 1 -1.993 .117l-.007 -.117v-6a1 1 0 0 1 1 -1z" />
+      <path d="M18 8a1 1 0 0 1 .993 .883l.007 .117v6a1 1 0 0 1 -1.993 .117l-.007 -.117v-6a1 1 0 0 1 1 -1z" />
+    </svg>
+  </a>
+
+  <main class="page">
+    <header class="heading">
+      <h1>نقاشی</h1>
+    </header>
+
+    <section class="editor" aria-label="محیط نقاشی">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <canvas id="drawing-canvas" aria-label="بوم سفید نقاشی؛ با انگشت یا ماوس روی آن بکشید" tabindex="0"></canvas>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-top">
+          <div class="palette" role="group" aria-label="انتخاب رنگ">
+            <button class="color-button" type="button" data-color="#202020" style="--swatch:#202020" aria-label="مشکی" aria-pressed="true"></button>
+            <button class="color-button" type="button" data-color="#0000FF" style="--swatch:#0000FF" aria-label="آبی" aria-pressed="false"></button>
+            <button class="color-button" type="button" data-color="#E53935" style="--swatch:#E53935" aria-label="قرمز" aria-pressed="false"></button>
+            <button class="color-button" type="button" data-color="#16A34A" style="--swatch:#16A34A" aria-label="سبز" aria-pressed="false"></button>
+            <button class="color-button" type="button" data-color="#F59E0B" style="--swatch:#F59E0B" aria-label="نارنجی" aria-pressed="false"></button>
+            <button class="color-button" type="button" data-color="#8B5CF6" style="--swatch:#8B5CF6" aria-label="بنفش" aria-pressed="false"></button>
+            <label class="custom-color" title="انتخاب رنگ دلخواه" aria-label="انتخاب رنگ دلخواه">
+              <span>+</span>
+              <input id="custom-color" type="color" value="#202020" aria-label="انتخاب رنگ دلخواه">
+            </label>
+          </div>
+
+          <div class="tool-controls" role="group" aria-label="ابزار نقاشی">
+            <button class="tool-button" id="brush-button" type="button" aria-pressed="true" aria-label="قلم‌مو">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m14 6 4 4M4 20c4.5-.5 6.5-2.5 8-6l7-7a2.1 2.1 0 0 0-3-3l-7 7C5.5 12.5 4.5 15.5 4 20Z"/>
+              </svg>
+              قلم
+            </button>
+            <button class="tool-button" id="eraser-button" type="button" aria-pressed="false" aria-label="پاک‌کن">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m7 16 8.8-11.2a2 2 0 0 1 2.8-.3l2.2 1.8a2 2 0 0 1 .3 2.8L12.5 20H8l-4.5-3.5a2 2 0 0 1-.3-2.8L7 9"/>
+                <path d="m11 10 7 5"/>
+              </svg>
+              پاک‌کن
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar-bottom">
+          <label class="size-control" for="brush-size">
+            <span>ضخامت قلم</span>
+            <input id="brush-size" type="range" min="2" max="28" value="6">
+            <span class="size-value" id="size-value">۶ px</span>
+          </label>
+
+          <div class="action-controls" role="group" aria-label="عملیات بوم">
+            <button class="icon-button" id="undo-button" type="button" aria-label="بازگشت" title="بازگشت" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 14 4 9l5-5"/>
+                <path d="M4 9h9a7 7 0 0 1 0 14h-2"/>
+              </svg>
+            </button>
+            <button class="icon-button" id="redo-button" type="button" aria-label="انجام دوباره" title="انجام دوباره" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 14 5-5-5-5"/>
+                <path d="M20 9h-9a7 7 0 0 0 0 14h2"/>
+              </svg>
+            </button>
+            <button class="icon-button danger" id="clear-button" type="button" aria-label="پاک کردن بوم" title="پاک کردن بوم">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/>
+              </svg>
+            </button>
+            <button class="save-button" id="save-button" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m-5-5 5 5 5-5"/>
+                <path d="M5 17v3h14v-3"/>
+              </svg>
+              ذخیره تصویر
+            </button>
+          </div>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("drawing-canvas");
+    const canvasWrap = document.getElementById("canvas-wrap");
+    const context = canvas.getContext("2d", { alpha: false });
+    const colorButtons = Array.from(document.querySelectorAll(".color-button"));
+    const customColor = document.getElementById("custom-color");
+    const brushButton = document.getElementById("brush-button");
+    const eraserButton = document.getElementById("eraser-button");
+    const sizeInput = document.getElementById("brush-size");
+    const sizeValue = document.getElementById("size-value");
+    const undoButton = document.getElementById("undo-button");
+    const redoButton = document.getElementById("redo-button");
+    const clearButton = document.getElementById("clear-button");
+    const saveButton = document.getElementById("save-button");
+    const statusBox = document.getElementById("status");
+    const numberFormatter = new Intl.NumberFormat("fa-IR");
+
+    let selectedColor = "#202020";
+    let selectedTool = "brush";
+    let strokes = [];
+    let undoStack = [];
+    let redoStack = [];
+    let activeStroke = null;
+    let activePointerId = null;
+    let logicalWidth = 0;
+    let logicalHeight = 0;
+    let pixelRatio = 1;
+
+    function updateHistoryButtons() {
+      undoButton.disabled = undoStack.length === 0;
+      redoButton.disabled = redoStack.length === 0;
+    }
+
+    function setStatus(message) {
+      statusBox.textContent = message || "";
+    }
+
+    function drawStroke(target, stroke, width, height) {
+      if (!stroke || stroke.points.length === 0) return;
+      const color = stroke.tool === "eraser" ? "#FFFFFF" : stroke.color;
+      target.strokeStyle = color;
+      target.fillStyle = color;
+      target.lineWidth = stroke.size;
+      target.lineCap = "round";
+      target.lineJoin = "round";
+
+      const first = stroke.points[0];
+      const firstX = first.x * width;
+      const firstY = first.y * height;
+
+      if (stroke.points.length === 1) {
+        target.beginPath();
+        target.arc(firstX, firstY, stroke.size / 2, 0, Math.PI * 2);
+        target.fill();
+        return;
+      }
+
+      target.beginPath();
+      target.moveTo(firstX, firstY);
+      for (let index = 1; index < stroke.points.length; index += 1) {
+        const point = stroke.points[index];
+        target.lineTo(point.x * width, point.y * height);
+      }
+      target.stroke();
+    }
+
+    function renderCanvas() {
+      if (!logicalWidth || !logicalHeight) return;
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      context.fillStyle = "#FFFFFF";
+      context.fillRect(0, 0, logicalWidth, logicalHeight);
+      strokes.forEach((stroke) => drawStroke(context, stroke, logicalWidth, logicalHeight));
+      if (activeStroke) drawStroke(context, activeStroke, logicalWidth, logicalHeight);
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nextRatio = Math.min(window.devicePixelRatio || 1, 2);
+      const nextWidth = Math.round(rect.width * nextRatio);
+      const nextHeight = Math.round(rect.height * nextRatio);
+      if (canvas.width === nextWidth && canvas.height === nextHeight) return;
+      logicalWidth = rect.width;
+      logicalHeight = rect.height;
+      pixelRatio = nextRatio;
+      canvas.width = nextWidth;
+      canvas.height = nextHeight;
+      renderCanvas();
+    }
+
+    function setTool(tool) {
+      selectedTool = tool;
+      const isBrush = tool === "brush";
+      brushButton.setAttribute("aria-pressed", String(isBrush));
+      eraserButton.setAttribute("aria-pressed", String(!isBrush));
+      canvas.style.cursor = isBrush ? "crosshair" : "cell";
+    }
+
+    function selectColor(color, sourceButton) {
+      selectedColor = color;
+      colorButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button === sourceButton));
+      });
+      setTool("brush");
+      setStatus("");
+    }
+
+    colorButtons.forEach((button) => {
+      button.addEventListener("click", () => selectColor(button.dataset.color, button));
+    });
+
+    customColor.addEventListener("input", () => {
+      selectColor(customColor.value, null);
+      colorButtons.forEach((button) => button.setAttribute("aria-pressed", "false"));
+      setStatus("");
+    });
+
+    brushButton.addEventListener("click", () => setTool("brush"));
+    eraserButton.addEventListener("click", () => setTool("eraser"));
+
+    sizeInput.addEventListener("input", () => {
+      sizeValue.textContent = numberFormatter.format(Number(sizeInput.value)) + " px";
+    });
+
+    function getPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
+        y: Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
+      };
+    }
+
+    function drawLiveSegment(previousPoint, nextPoint) {
+      const color = activeStroke.tool === "eraser" ? "#FFFFFF" : activeStroke.color;
+      context.strokeStyle = color;
+      context.fillStyle = color;
+      context.lineWidth = activeStroke.size;
+      context.lineCap = "round";
+      context.lineJoin = "round";
+
+      if (!previousPoint) {
+        context.beginPath();
+        context.arc(nextPoint.x * logicalWidth, nextPoint.y * logicalHeight, activeStroke.size / 2, 0, Math.PI * 2);
+        context.fill();
+        return;
+      }
+
+      context.beginPath();
+      context.moveTo(previousPoint.x * logicalWidth, previousPoint.y * logicalHeight);
+      context.lineTo(nextPoint.x * logicalWidth, nextPoint.y * logicalHeight);
+      context.stroke();
+    }
+
+    canvas.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+      event.preventDefault();
+      setStatus("");
+      activePointerId = event.pointerId;
+      activeStroke = {
+        color: selectedColor,
+        tool: selectedTool,
+        size: Number(sizeInput.value),
+        points: [getPoint(event)]
+      };
+      try { canvas.setPointerCapture(event.pointerId); } catch (error) {}
+      drawLiveSegment(null, activeStroke.points[0]);
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      if (!activeStroke || event.pointerId !== activePointerId) return;
+      event.preventDefault();
+      const point = getPoint(event);
+      const previous = activeStroke.points[activeStroke.points.length - 1];
+      activeStroke.points.push(point);
+      drawLiveSegment(previous, point);
+    });
+
+    function finishStroke(event) {
+      if (!activeStroke || (event && event.pointerId !== activePointerId)) return;
+      strokes.push(activeStroke);
+      undoStack.push({ type: "add", stroke: activeStroke });
+      if (undoStack.length > 100) undoStack.shift();
+      redoStack = [];
+      activeStroke = null;
+      activePointerId = null;
+      updateHistoryButtons();
+    }
+
+    canvas.addEventListener("pointerup", finishStroke);
+    canvas.addEventListener("pointercancel", finishStroke);
+
+    function undo() {
+      if (!undoStack.length || activeStroke) return;
+      const action = undoStack.pop();
+      if (action.type === "add") {
+        const index = strokes.lastIndexOf(action.stroke);
+        if (index !== -1) strokes.splice(index, 1);
+      } else if (action.type === "clear") {
+        strokes = action.previous.slice();
+      }
+      redoStack.push(action);
+      renderCanvas();
+      updateHistoryButtons();
+      setStatus("");
+    }
+
+    function redo() {
+      if (!redoStack.length || activeStroke) return;
+      const action = redoStack.pop();
+      if (action.type === "add") {
+        strokes.push(action.stroke);
+      } else if (action.type === "clear") {
+        strokes = [];
+      }
+      undoStack.push(action);
+      renderCanvas();
+      updateHistoryButtons();
+      setStatus("");
+    }
+
+    undoButton.addEventListener("click", undo);
+    redoButton.addEventListener("click", redo);
+
+    clearButton.addEventListener("click", () => {
+      if (activeStroke) {
+        activeStroke = null;
+        activePointerId = null;
+      }
+      if (!strokes.length) return;
+      undoStack.push({ type: "clear", previous: strokes.slice() });
+      if (undoStack.length > 100) undoStack.shift();
+      strokes = [];
+      redoStack = [];
+      renderCanvas();
+      updateHistoryButtons();
+      setStatus("بوم پاک شد.");
+    });
+
+    saveButton.addEventListener("click", () => {
+      if (activeStroke) finishStroke();
+      try {
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            setStatus("ذخیره تصویر انجام نشد؛ دوباره تلاش کنید.");
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "naghashi.png";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+          setStatus("تصویر با فرمت PNG ذخیره شد.");
+        }, "image/png");
+      } catch (error) {
+        setStatus("مرورگر نتوانست تصویر را ذخیره کند.");
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      const target = event.target;
+      const isTyping = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+      if (isTyping || !(event.ctrlKey || event.metaKey)) return;
+      const key = event.key.toLowerCase();
+      if (key === "z" && !event.shiftKey) {
+        event.preventDefault();
+        undo();
+      } else if (key === "y" || (key === "z" && event.shiftKey)) {
+        event.preventDefault();
+        redo();
+      }
+    });
+
+    if ("ResizeObserver" in window) {
+      const observer = new ResizeObserver(resizeCanvas);
+      observer.observe(canvasWrap);
+    } else {
+      window.addEventListener("resize", resizeCanvas);
+    }
+    resizeCanvas();
+    updateHistoryButtons();
+  </script>
+</body>
+</html>
