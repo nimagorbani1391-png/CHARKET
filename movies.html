@@ -5,53 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FFFFFF">
   <title>فیلم | ابزار باکس هوشمند</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     html, body { width: 100%; min-height: 100%; margin: 0; }
     body {
       min-height: 100vh;
       min-height: 100svh;
-      padding: 104px 4% calc(112px + env(safe-area-inset-bottom));
       background: #FFFFFF;
-      color: #202020;
-      font-family: "Vazirmatn", sans-serif;
-    }
-    .top-bar {
-      position: fixed;
-      z-index: 1000;
-      top: 0;
-      left: 4%;
-      right: 4%;
-      min-height: 78px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid rgba(22,163,74,.48);
-      border-top: 0;
-      border-radius: 0 0 22px 22px;
-      background: rgba(255,255,255,.78);
-      -webkit-backdrop-filter: blur(20px) saturate(170%);
-      backdrop-filter: blur(20px) saturate(170%);
-      box-shadow: 0 8px 28px rgba(15,23,42,.07);
-    }
-    .brand {
-      color: #202020;
-      font-size: clamp(18px, 4.8vw, 25px);
-      font-weight: 900;
-      text-decoration: none;
-    }
-    .page-content {
-      width: 100%;
-      max-width: 760px;
-      margin: 0 auto;
-    }
-    .page-content h1 {
-      margin: 8px 0 22px;
-      font-size: clamp(22px, 5vw, 28px);
-      font-weight: 900;
+      font-family: sans-serif;
     }
     .mobile-bottom-nav {
       position: fixed;
@@ -74,7 +35,6 @@
       backdrop-filter: blur(32px) saturate(190%);
       box-shadow: 0 10px 34px rgba(15,23,42,.13), inset 0 1px 0 rgba(255,255,255,.78), inset 0 -1px 0 rgba(59,130,246,.10);
     }
-
     .mobile-bottom-nav::before {
       content: "";
       position: absolute;
@@ -84,11 +44,7 @@
       pointer-events: none;
       background: linear-gradient(135deg, rgba(255,255,255,.58), rgba(255,255,255,.10) 48%, rgba(59,130,246,.08));
     }
-
-    .mobile-bottom-nav > * {
-      position: relative;
-      z-index: 1;
-    }
+    .mobile-bottom-nav > * { position: relative; z-index: 1; }
     .bottom-nav-item {
       min-width: 0;
       min-height: 60px;
@@ -99,6 +55,7 @@
       gap: 3px;
       border-radius: 19px;
       color: #64748B;
+      font-family: "Vazirmatn", sans-serif;
       font-size: 12px;
       font-weight: 900;
       text-decoration: none;
@@ -124,17 +81,13 @@
       .mobile-bottom-nav { display: none; }
     }
     @media (max-width: 380px) {
-      .top-bar { min-height: 72px; }
-      body { padding-top: 94px; }
       .mobile-bottom-nav { width: calc(100vw - 22px); }
     }
     @media (prefers-reduced-motion: reduce) {
       .bottom-nav-item { transition: none; }
     }
     @media (prefers-color-scheme: dark) {
-      body { background: #111827; color: #F3F4F6; }
-      .top-bar { background: rgba(31,41,55,.82); border-color: rgba(74,222,128,.25); }
-      .brand { color: #F3F4F6; }
+      body { background: #111827; }
       .mobile-bottom-nav {
         background: rgba(17,24,39,.48);
         border-color: rgba(96,165,250,.52);
@@ -149,14 +102,6 @@
   </style>
 </head>
 <body>
-  <header class="top-bar">
-    <a class="brand" href="./index.html">ابزار باکس هوشمند</a>
-  </header>
-
-  <main class="page-content">
-    <h1>فیلم</h1>
-  </main>
-
   <nav class="mobile-bottom-nav" aria-label="پیمایش اصلی">
     <a class="bottom-nav-item" href="./index.html">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
