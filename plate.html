@@ -23,10 +23,11 @@
     .panel{overflow:hidden;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 8px 26px rgba(15,23,42,.045)}
     .form-area{padding:20px}
     .section-label{display:block;margin-bottom:14px;color:#475569;font-size:13px;font-weight:900}
-    .plate-grid{display:grid;grid-template-columns:1fr .85fr 1.15fr 1fr;gap:8px;direction:rtl;align-items:end}
+    .plate-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;direction:rtl;align-items:end}
     .field{min-width:0}.field label{display:block;margin:0 2px 7px;color:var(--muted);font-size:11px;font-weight:800;white-space:nowrap}
     .field input,.field select{display:block;width:100%;min-width:0;height:52px;padding:0 7px;border:1px solid #DCE5E0;border-radius:12px;background:#FCFDFC;color:var(--ink);font-size:17px;font-weight:900;text-align:center;outline:0;transition:border-color .18s,box-shadow .18s}
     .field input:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,0,255,.08)}
+    .field input[aria-invalid=true],.field select[aria-invalid=true]{border-color:var(--red);background:#FFFafa;box-shadow:0 0 0 3px rgba(220,38,38,.07)}
     .field select{font-size:15px;appearance:auto}
     .plate-preview{display:flex;align-items:center;justify-content:center;gap:6px;margin:17px auto 0;width:min(100%,290px);height:66px;padding:7px 10px;border:2px solid #202020;border-radius:8px;background:#fff;color:#111;direction:ltr}
     .plate-preview .iran{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 7px;border-right:1px solid #CBD5E1;font-size:10px;font-weight:900}
@@ -38,20 +39,19 @@
     .action-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:51px;padding:10px 16px;border:0;border-radius:13px;background:var(--blue);color:#fff;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 7px 16px rgba(0,0,255,.14);transition:transform .18s,box-shadow .18s}
     .action-button svg{width:19px;height:19px}.action-button:active{transform:scale(.985)}
     .status{min-height:22px;margin:11px 3px 0;color:var(--muted);font-size:11px;font-weight:700;line-height:1.9}
-    .status[data-state=error]{color:var(--red)}
+    .status[data-state=error]{color:var(--red)}.status[data-state=success]{color:var(--green)}
     .result{margin-top:15px;padding:18px;border:1px solid #C7D2FE;border-radius:17px;background:linear-gradient(145deg,#fff,#F7F7FF);animation:reveal .32s ease both}
-    .result[hidden]{display:none}
+    .result[hidden],[hidden]{display:none!important}
     .result h2{margin:0 0 14px;text-align:center;font-size:14px;font-weight:900}
     .result-main{padding:14px 10px;border:1px solid #E0E7FF;border-radius:13px;background:#fff;text-align:center}
     .result-city{display:block;color:#1111B8;font-size:25px;font-weight:900;line-height:1.5}
     .result-province{display:block;margin-top:3px;color:#475569;font-size:13px;font-weight:800}
-    .result-detail{margin:12px 0 0;color:#64748B;font-size:11px;font-weight:700;line-height:2;text-align:center}
+    .result-detail{margin:12px 0 0;color:#64748B;font-size:11px;font-weight:700;line-height:2;text-align:center}.result-detail:empty{display:none}
     .result.note{border-color:#FDE68A;background:#FFFBEB}
     .result.note .result-city{color:#92400E;font-size:18px}
-    .source-note{margin:13px 3px 0;color:#64748B;font-size:10px;font-weight:700;line-height:2}
     @keyframes enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
     @keyframes reveal{from{opacity:.3;transform:translateY(7px)}to{opacity:1;transform:none}}
-    @media(max-width:390px){body{padding-right:11px;padding-left:11px}.form-area{padding:14px}.plate-grid{gap:6px}.field input,.field select{height:48px;padding:0 4px;font-size:15px}.field select{font-size:13px}.plate-preview{height:60px}.plate-preview .pnum,.plate-preview .pletter,.plate-preview .serial{font-size:18px}}
+    @media(max-width:440px){body{padding-right:11px;padding-left:11px}.form-area{padding:15px}.plate-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 9px}.field input,.field select{height:49px;padding:0 7px;font-size:16px}.field select{font-size:15px}.plate-preview{height:60px;gap:4px;padding:6px}.plate-preview .pnum,.plate-preview .pletter,.plate-preview .serial{font-size:18px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
 </head>
@@ -88,10 +88,18 @@
     
   </main>
   <script>
-    const provinces={
-      "10":"تهران (شهر تهران)","11":"تهران (شهر تهران)","20":"تهران (شهر تهران)","22":"تهران (شهر تهران)","33":"تهران (شهر تهران)","40":"تهران (شهر تهران)","44":"تهران (شهر تهران)","50":"تهران (شهر تهران)","55":"تهران (شهر تهران)","60":"تهران (شهر تهران)","66":"تهران (شهر تهران)","70":"تهران (شهر تهران)","77":"تهران (شهر تهران)","80":"تهران (شهر تهران)","88":"تهران (شهر تهران)","90":"تهران (شهر تهران)","99":"تهران (شهر تهران)",
-      "21":"تهران / البرز","30":"تهران / البرز","38":"تهران / البرز","68":"البرز","78":"تهران / البرز",
-      "12":"خراسان رضوی","32":"خراسان رضوی / شمالی / جنوبی (کد مشترک تاریخی)","36":"خراسان رضوی","42":"خراسان رضوی / شمالی / جنوبی (کد مشترک تاریخی)","74":"خراسان رضوی",
+    "use strict";
+
+    // کدهای معتبر پلاک شخصی؛ کدهای تخصیص‌نیافته عمداً در این فهرست نیستند.
+    const provinces = Object.freeze({
+      "10":"تهران","11":"تهران","20":"تهران","22":"تهران","33":"تهران",
+      "40":"تهران","44":"تهران","50":"تهران","55":"تهران","60":"تهران",
+      "66":"تهران","77":"تهران","88":"تهران","99":"تهران",
+      "21":"تهران / البرز","30":"تهران / البرز","38":"تهران / البرز",
+      "68":"تهران / البرز","78":"تهران / البرز",
+      "12":"خراسان رضوی","32":"خراسان رضوی / شمالی / جنوبی (کد تاریخی مشترک)",
+      "36":"خراسان رضوی","42":"خراسان رضوی / شمالی / جنوبی (کد تاریخی مشترک)",
+      "74":"خراسان رضوی",
       "13":"اصفهان","23":"اصفهان","43":"اصفهان","53":"اصفهان","67":"اصفهان",
       "14":"خوزستان","24":"خوزستان","34":"خوزستان",
       "15":"آذربایجان شرقی","25":"آذربایجان شرقی","35":"آذربایجان شرقی",
@@ -101,58 +109,195 @@
       "46":"گیلان","56":"گیلان","76":"گیلان","47":"مرکزی","57":"مرکزی",
       "48":"بوشهر","58":"بوشهر","49":"کهگیلویه و بویراحمد",
       "51":"کردستان","61":"کردستان","52":"خراسان جنوبی",
-      "54":"یزد","64":"یزد / خراسان جنوبی (طبس؛ کد تاریخی)","63":"فارس","73":"فارس","83":"فارس","93":"فارس",
-      "59":"گلستان","69":"گلستان","62":"مازندران","72":"مازندران","82":"مازندران","92":"مازندران",
-      "71":"چهارمحال و بختیاری","81":"چهارمحال و بختیاری","84":"هرمزگان","94":"هرمزگان",
-      "85":"سیستان و بلوچستان","95":"سیستان و بلوچستان","86":"سمنان","96":"سمنان",
-      "87":"زنجان","97":"زنجان","89":"قزوین","79":"قزوین","91":"اردبیل","98":"ایلام"
-    };
-    const county={
-      "17":{"ب":"ارومیه","ج":"ارومیه","د":"ارومیه","س":"ارومیه","ص":"ارومیه","ط":"ارومیه","ق":"ارومیه","ل":"ارومیه","م":"ارومیه / خوی (نیازمند تطبیق سری)","ن":"ارومیه","و":"ارومیه","ه":"ارومیه","ی":"ارومیه"},
+      "54":"یزد","64":"یزد (کد تاریخی طبس)",
+      "63":"فارس","73":"فارس","83":"فارس","93":"فارس",
+      "59":"گلستان","69":"گلستان",
+      "62":"مازندران","72":"مازندران","82":"مازندران","92":"مازندران",
+      "71":"چهارمحال و بختیاری","81":"چهارمحال و بختیاری",
+      "84":"هرمزگان","94":"هرمزگان",
+      "85":"سیستان و بلوچستان","95":"سیستان و بلوچستان",
+      "86":"سمنان","96":"سمنان","87":"زنجان","97":"زنجان",
+      "89":"قزوین","79":"قزوین","91":"اردبیل","98":"ایلام"
+    });
+
+    // فقط تخصیص‌هایی که برای آن‌ها دادهٔ شهرستانی در جدول بررسی‌شده وجود دارد.
+    // نبودن یک ترکیب در این جدول به معنی نامعتبر بودن پلاک نیست؛ فقط شهر اعلام نمی‌شود.
+    const counties = Object.freeze({
+      "17":{"ب":"ارومیه","ج":"ارومیه","د":"ارومیه","س":"ارومیه","ص":"ارومیه","ط":"ارومیه","ق":"ارومیه","ل":"ارومیه","م":"ارومیه / خوی","ن":"ارومیه","و":"ارومیه","ه":"ارومیه","ی":"ارومیه"},
       "27":{"ب":"خوی و چایپاره","ج":"مهاباد","د":"ماکو، پلدشت و شوط","س":"سلماس","ص":"نقده","ط":"میاندوآب","ق":"تکاب","ل":"شاهین‌دژ","م":"سردشت","ن":"بوکان","و":"پیرانشهر","ه":"چالدران","ی":"اشنویه"},
       "37":{"ب":"خوی و چایپاره","ج":"میاندوآب","د":"نقده","س":"سلماس","ص":"مهاباد","ط":"بوکان","ق":"سلماس","ل":"ماکو، پلدشت و شوط","م":"خوی و چایپاره","ن":"میاندوآب"},
       "25":{"ب":"مراغه","ج":"مرند","د":"میانه","س":"اهر و هوراند","ص":"سراب","ط":"جلفا","ق":"هشترود","ل":"بناب","م":"بستان‌آباد","ن":"شبستر","و":"کلیبر و خداآفرین","ه":"هریس","ی":"آذرشهر"},
       "23":{"ب":"کاشان","ج":"نجف‌آباد","د":"شهرضا","س":"خمینی‌شهر","ص":"گلپایگان","ط":"نطنز","ق":"اردستان","ل":"خوانسار","م":"نائین و خوروبیابانک","ن":"سمیرم","و":"فریدون‌شهر","ه":"فلاورجان","ی":"لنجان"},
-      "24":{"ب":"آبادان","ج":"خرمشهر","د":"دزفول","س":"بهبهان و آغاجاری","ص":"مسجدسلیمان و اندیکا","ط":"ماهشهر","ق":"دشت آزادگان و هویزه","ل":"رامهرمز، رامشیر و هفتکل","م":"اندیمشک","ن":"شوشتر و گتوند","و":"شوش","ه":"شادگان / ماهشهر (وابسته به بازه سری)","ی":"ایذه"},
+      "24":{"ب":"آبادان","ج":"خرمشهر","د":"دزفول","س":"بهبهان و آغاجاری","ص":"مسجدسلیمان و اندیکا","ط":"ماهشهر","ق":"دشت آزادگان و هویزه","ل":"رامهرمز، رامشیر و هفتکل","م":"اندیمشک","ن":"شوشتر و گتوند","و":"شوش","ی":"ایذه"},
       "28":{"ب":"نهاوند","ج":"ملایر","د":"تویسرکان","س":"کبودرآهنگ","ص":"رزن و قروه درجزین","ط":"بهار","ق":"اسدآباد","ل":"ملایر","م":"نهاوند","ن":"ملایر"},
       "29":{"ب":"اسلام‌آباد غرب و دالاهو","ج":"گیلان غرب","د":"سرپل ذهاب","س":"پاوه","ص":"کنگاور","ط":"قصرشیرین","ق":"صحنه","ل":"جوانرود و روانسر","م":"صحنه","ن":"هرسین","و":"ثلاث باباجانی","ه":"اسلام‌آباد غرب و دالاهو"},
-      "34":{"ب":"باغ‌ملک","ج":"امیدیه","د":"هندیجان / خرمشهر (وابسته به بازه سری)","س":"لالی / اندیمشک (وابسته به بازه سری)","ص":"دزفول","ط":"ماهشهر","ق":"آبادان","ن":"بهبهان و آغاجاری","و":"دزفول","ه":"شوشتر و گتوند","ی":"اهواز"},
-      "35":{"ب":"اسکو","ج":"ورزقان / بناب (وابسته به بازه سری)","د":"عجب‌شیر / بناب (وابسته به بازه سری)","س":"چار‌اویماق / تبریز (وابسته به بازه سری)","ص":"ملکان","ط":"مرند","ق":"مراغه","ل":"تبریز","م":"تبریز","ن":"میانه","و":"اهر و هوراند","ه":"تبریز","ی":"تبریز"},
-      "43":{"ب":"فریدن، بوئین‌میاندشت و چادگان","ج":"مبارکه","د":"شاهین‌شهر و میمه و برخوار","س":"آران و بیدگل","ص":"تیران و کرون / نجف‌آباد (وابسته به بازه سری)","ط":"مبارکه","ق":"دهاقان","ل":"شاهین‌شهر و میمه و برخوار","م":"نجف‌آباد","ن":"خمینی‌شهر","و":"کاشان","ه":"لنجان","ی":"فلاورجان"},
-      "41":{"ب":"بروجرد","ج":"الیگودرز","د":"دورود","س":"کوهدشت و رومشکان","ص":"دلفان","ط":"ازنا","ق":"پل‌دختر","ل":"سلسله","م":"بروجرد","ن":"بروجرد","و":"دورود / کوهدشت / رومشکان"},
+      "34":{"ب":"باغ‌ملک","ج":"امیدیه","ص":"دزفول","ط":"ماهشهر","ق":"آبادان","ن":"بهبهان و آغاجاری","و":"دزفول","ه":"شوشتر و گتوند","ی":"اهواز"},
+      "35":{"ب":"اسکو","ص":"ملکان","ط":"مرند","ق":"مراغه","ل":"تبریز","م":"تبریز","ن":"میانه","و":"اهر و هوراند","ه":"تبریز","ی":"تبریز"},
+      "43":{"ب":"فریدن، بوئین‌میاندشت و چادگان","ج":"مبارکه","د":"شاهین‌شهر و میمه و برخوار","س":"آران و بیدگل","ط":"مبارکه","ق":"دهاقان","ل":"شاهین‌شهر و میمه و برخوار","م":"نجف‌آباد","ن":"خمینی‌شهر","و":"کاشان","ه":"لنجان","ی":"فلاورجان"},
+      "41":{"ب":"بروجرد","ج":"الیگودرز","د":"دورود","س":"کوهدشت و رومشکان","ص":"دلفان","ط":"ازنا","ق":"پل‌دختر","ل":"سلسله","م":"بروجرد","ن":"بروجرد","و":"دورود، کوهدشت و رومشکان"},
       "56":{"ب":"بندر انزلی","ج":"لاهیجان","د":"آستارا","س":"تالش","ص":"رودسر","ط":"رودبار","ق":"صومعه‌سرا","ل":"فومن","م":"لنگرود","ن":"رضوانشهر","و":"املش","ه":"ماسال","ی":"شفت"},
       "57":{"ب":"ساوه","ج":"خمین","د":"محلات","س":"تفرش و فراهان","ص":"دلیجان","ط":"آشتیان","ق":"شازند","ل":"زرندیه","م":"خمین","ن":"کمیجان","و":"ساوه","ه":"ساوه"}
-    };
-    const digits="۰۱۲۳۴۵۶۷۸۹";
-    const normalize=s=>String(s||"").replace(/[۰-۹]/g,d=>String(digits.indexOf(d))).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/\s/g,"");
-    const fa=n=>new Intl.NumberFormat("fa-IR").format(n);
-    const ids=["serial-prefix","plate-letter","serial-suffix","region-code"];
-    const fields=ids.map(id=>document.getElementById(id));
-    const status=document.getElementById("status"),result=document.getElementById("result");
-    const preview=[["preview-prefix",0],["preview-letter",1],["preview-suffix",2],["preview-region",3]];
-    fields.forEach((field,i)=>field.addEventListener("input",()=>{
-      if(field.tagName==="INPUT")field.value=normalize(field.value).replace(/[^0-9]/g,"").slice(0,i===2?3:2);
-      document.getElementById(preview[i][0]).textContent=field.value?field.value.replace(/[0-9]/g,d=>digits[Number(d)]):["ــ","ـ","ـــ","ــ"][i];
-    }));
-    document.getElementById("plate-form").addEventListener("submit",event=>{
-      event.preventDefault();result.hidden=true;status.dataset.state="";
-      const [prefix,letter,serial,region]=fields.map(f=>f.value.trim());
-      if(!/^\d{2}$/.test(prefix)||!letter||!/^\d{3}$/.test(serial)||!/^\d{2}$/.test(region)){
-        status.textContent="لطفاً هر چهار بخش پلاک را کامل و درست وارد کنید.";status.dataset.state="error";return;
+    });
+
+    const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+    const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+    const normalizeDigits = value => String(value ?? "")
+      .replace(/[۰-۹]/g, digit => String(persianDigits.indexOf(digit)))
+      .replace(/[٠-٩]/g, digit => String(arabicDigits.indexOf(digit)))
+      .replace(/[\u200c\u200f\u202a-\u202e\s٬،,.-]/g, "");
+    const toPersianDigits = value => String(value).replace(/[0-9]/g, digit => persianDigits[Number(digit)]);
+
+    const fieldIds = ["serial-prefix", "plate-letter", "serial-suffix", "region-code"];
+    const fields = fieldIds.map(id => document.getElementById(id));
+    const form = document.getElementById("plate-form");
+    const status = document.getElementById("status");
+    const result = document.getElementById("result");
+    const cityNode = document.getElementById("city");
+    const provinceNode = document.getElementById("province");
+    const detailNode = document.getElementById("detail");
+    const previewIds = ["preview-prefix", "preview-letter", "preview-suffix", "preview-region"];
+    const emptyPreview = ["ــ", "ـ", "ـــ", "ــ"];
+
+    function clearMessages() {
+      status.textContent = "";
+      status.dataset.state = "";
+      result.hidden = true;
+      result.classList.remove("note");
+      fields.forEach(field => field.setAttribute("aria-invalid", "false"));
+    }
+
+    function setError(message, field) {
+      status.textContent = message;
+      status.dataset.state = "error";
+      result.hidden = true;
+      fields.forEach(item => item.setAttribute("aria-invalid", String(item === field)));
+      if (field) field.focus();
+    }
+
+    function updatePreview(index) {
+      const field = fields[index];
+      const preview = document.getElementById(previewIds[index]);
+      if (field.tagName === "INPUT") {
+        const maxLength = index === 2 ? 3 : 2;
+        field.value = normalizeDigits(field.value).replace(/[^0-9]/g, "").slice(0, maxLength);
       }
-      const provinceName=provinces[region];
-      if(!provinceName){status.textContent="کد منطقه در فهرست کدهای شناخته‌شده پیدا نشد.";status.dataset.state="error";return;}
-      const city=county[region]?.[letter];
-      const cityNode=document.getElementById("city"),provinceNode=document.getElementById("province"),detail=document.getElementById("detail");
-      result.classList.toggle("note",!city||city.includes("وابسته به بازه")||city.includes("نیازمند تطبیق"));
-      if(city&&!city.includes("وابسته به بازه")&&!city.includes("نیازمند تطبیق")){
-        cityNode.textContent=city;provinceNode.textContent=provinceName;detail.textContent="";
-        status.textContent="نتیجه بر اساس کد منطقه و حرف پلاک نمایش داده شد.";
-      }else{
-        cityNode.textContent="استان: "+provinceName;provinceNode.textContent="شهرستان دقیق با دادهٔ فعلی قابل تأیید نیست.";detail.textContent=city||"برای این ترکیب، جدول شهرستانی قابل اتکایی در دادهٔ فعلی موجود نیست. برای جلوگیری از اعلام اشتباه، نام شهر حدس زده نمی‌شود.";
-        status.textContent="استان شناسایی شد؛ تعیین شهرستان قطعی نیست.";
+      preview.textContent = field.value ? toPersianDigits(field.value) : emptyPreview[index];
+      clearMessages();
+    }
+
+    fields.forEach((field, index) => {
+      field.addEventListener("input", () => updatePreview(index));
+      if (field.tagName === "SELECT") {
+        field.addEventListener("change", () => updatePreview(index));
       }
-      result.hidden=false;result.scrollIntoView({behavior:"smooth",block:"nearest"});
+    });
+
+    function resolveCounty(region, letter, prefix) {
+      // کد ۲۴، حرف «ه»: تفکیک بر اساس دو رقم نخست شمارهٔ سری
+      if (region === "24" && letter === "ه") {
+        return prefix <= 53
+          ? { name: "شادگان", shared: false, rangeBased: true }
+          : { name: "شادگان و ماهشهر", shared: true, rangeBased: true };
+      }
+
+      // کد ۳۴: د (هندیجان/خرمشهر) و س (لالی/اندیمشک)
+      if (region === "34" && letter === "د") {
+        return prefix <= 26
+          ? { name: "هندیجان", shared: false, rangeBased: true }
+          : { name: "هندیجان و خرمشهر", shared: true, rangeBased: true };
+      }
+      if (region === "34" && letter === "س") {
+        return prefix <= 16
+          ? { name: "لالی", shared: false, rangeBased: true }
+          : { name: "لالی و اندیمشک", shared: true, rangeBased: true };
+      }
+
+      // کد ۳۵: تخصیص بعضی حروف با بازهٔ شمارهٔ سری تغییر می‌کند.
+      if (region === "35" && letter === "ج") {
+        return prefix <= 27
+          ? { name: "ورزقان", shared: false, rangeBased: true }
+          : { name: "ورزقان و بناب", shared: true, rangeBased: true };
+      }
+      if (region === "35" && letter === "د") {
+        return prefix <= 46
+          ? { name: "عجب‌شیر", shared: false, rangeBased: true }
+          : { name: "عجب‌شیر و بناب", shared: true, rangeBased: true };
+      }
+      if (region === "35" && letter === "س") {
+        return prefix <= 21
+          ? { name: "چاراویماق", shared: false, rangeBased: true }
+          : { name: "چاراویماق و تبریز", shared: true, rangeBased: true };
+      }
+
+      // کد ۴۳، حرف «ص»: از شمارهٔ ۵۶ به بعد با نجف‌آباد مشترک است.
+      if (region === "43" && letter === "ص") {
+        return prefix <= 55
+          ? { name: "تیران و کرون", shared: false, rangeBased: true }
+          : { name: "تیران و کرون و نجف‌آباد", shared: true, rangeBased: true };
+      }
+
+      const name = counties[region]?.[letter];
+      if (!name) return null;
+      return {
+        name,
+        shared: /،|\/| و /.test(name),
+        rangeBased: false
+      };
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      clearMessages();
+
+      const [prefixText, letter, suffixText, region] = fields.map(field => field.value.trim());
+
+      if (!/^[1-9]{2}$/.test(prefixText)) {
+        setError("دو رقم اول شمارهٔ پلاک را درست وارد کنید.", fields[0]);
+        return;
+      }
+      if (!letter) {
+        setError("حرف میانی پلاک را انتخاب کنید.", fields[1]);
+        return;
+      }
+      if (!/^[1-9]{3}$/.test(suffixText)) {
+        setError("سه رقم بعدی باید سه رقم معتبر و بدون صفر باشد.", fields[2]);
+        return;
+      }
+      if (!/^\d{2}$/.test(region) || !provinces[region]) {
+        setError("کد دو رقمی استان معتبر نیست یا هنوز در فهرست کدهای تخصیص‌یافته قرار ندارد.", fields[3]);
+        return;
+      }
+
+      const allocation = resolveCounty(region, letter, Number(prefixText));
+      result.classList.toggle("note", !allocation || allocation.shared);
+
+      if (allocation) {
+        cityNode.textContent = allocation.name;
+        provinceNode.textContent = "استان: " + provinces[region];
+        const notes = [];
+        if (allocation.shared) {
+          notes.push("این حرف در چند شهرستان یا محدوده مشترک است؛ از روی دادهٔ موجود نمی‌توان یک شهرستان را با قطعیت انتخاب کرد.");
+        }
+        if (allocation.rangeBased) {
+          notes.push("بازهٔ شمارهٔ سری نیز در تشخیص این ترکیب لحاظ شد.");
+        }
+        detailNode.textContent = notes.join(" ");
+        status.textContent = allocation.shared
+          ? "محدودهٔ تخصیص شناسایی شد؛ شهرستان یکتا نیست."
+          : "نتیجه با استفاده از کد استان، حرف و بازهٔ شمارهٔ سری بررسی شد.";
+      } else {
+        cityNode.textContent = "شهرستان نامشخص";
+        provinceNode.textContent = "استان: " + provinces[region];
+        detailNode.textContent = "برای این ترکیب، دادهٔ شهرستانی قابل اتکایی در جدول فعلی نداریم؛ نام شهر حدس زده نمی‌شود.";
+        status.textContent = "استان شناسایی شد؛ شهرستان با دادهٔ فعلی قابل تأیید نیست.";
+      }
+
+      status.dataset.state = allocation && !allocation.shared ? "success" : "";
+      result.hidden = false;
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (typeof result.scrollIntoView === "function") {
+        result.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+      }
     });
   </script>
 </body>
