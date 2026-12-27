@@ -119,88 +119,6 @@
       margin: 0 auto;
       animation: pageEnter .45s cubic-bezier(.2,.7,.2,1) both;
     }
-    .heading {
-      position: relative;
-      overflow: hidden;
-      margin: 22px 0 21px;
-      padding: 28px 30px 25px;
-      border: 1px solid rgba(214, 226, 248, .9);
-      border-radius: 26px;
-      background: linear-gradient(115deg, #FFFFFF 0%, #F6F9FF 64%, #EEF4FF 100%);
-      box-shadow: 0 12px 32px rgba(34, 68, 130, .055);
-      text-align: right;
-    }
-    .heading::after {
-      position: absolute;
-      top: -48px;
-      left: -35px;
-      width: 190px;
-      height: 190px;
-      border: 1px solid rgba(40, 98, 232, .12);
-      border-radius: 50%;
-      box-shadow: 0 0 0 22px rgba(40, 98, 232, .025), 0 0 0 45px rgba(40, 98, 232, .02);
-      content: "";
-      pointer-events: none;
-    }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      margin-bottom: 9px;
-      color: var(--blue);
-      font-size: 10px;
-      font-weight: 900;
-    }
-    .eyebrow-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--blue);
-      box-shadow: 0 0 0 4px rgba(40, 98, 232, .10);
-    }
-    h1 {
-      position: relative;
-      z-index: 1;
-      margin: 0;
-      color: #152443;
-      font-size: clamp(23px, 5vw, 31px);
-      font-weight: 900;
-      line-height: 1.55;
-      letter-spacing: -.5px;
-    }
-    .heading > p {
-      position: relative;
-      z-index: 1;
-      max-width: 520px;
-      margin: 6px 0 0;
-      color: #64728B;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 2;
-    }
-    .heading-meta {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 15px;
-    }
-    .meta-pill {
-      display: inline-flex;
-      min-height: 27px;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 9px;
-      border: 1px solid #DDE8FF;
-      border-radius: 99px;
-      background: rgba(255,255,255,.78);
-      color: #536582;
-      font-size: 9px;
-      font-weight: 800;
-    }
-    .meta-pill svg { width: 13px; height: 13px; color: var(--green); }
-
     .category-tabs {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -641,7 +559,6 @@
     }
     @media (max-width: 600px) {
       .app-shell { padding-right: 14px; padding-left: 14px; }
-      .heading { margin-top: 17px; padding: 23px 21px 21px; border-radius: 22px; }
       .panel { padding: 19px; border-radius: 21px; }
       .category-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .category-button { min-height: 59px; justify-content: flex-start; padding-right: 13px; }
@@ -652,8 +569,6 @@
       .brand-symbol { width: 39px; height: 39px; flex-basis: 39px; }
       .brand-text strong { font-size: 11px; }
       .back-button { min-height: 39px; padding: 6px 9px; font-size: 10px; }
-      .heading { padding: 20px 16px 18px; }
-      .heading > p { font-size: 11px; }
       .panel { padding: 15px; }
       .panel-heading { align-items: flex-start; }
       .local-badge { padding: 5px 7px; font-size: 8px; }
@@ -688,21 +603,6 @@
     </header>
 
     <main class="page">
-      <header class="heading">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> ابزار تبدیل فایل</div>
-        <h1>هر فایلی، در قالبی تازه</h1>
-        <p>فرمت فایل‌های تصویر، سند و صوت را به‌سادگی تغییر بده.</p>
-        <div class="heading-meta">
-          <span class="meta-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
-            پردازش روی دستگاه خودت
-          </span>
-          <span class="meta-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
-            بدون ثبت‌نام
-          </span>
-        </div>
-      </header>
 
       <nav class="category-tabs" aria-label="دسته‌بندی فایل‌ها">
         <button class="category-button" type="button" data-category="image" aria-pressed="true">
