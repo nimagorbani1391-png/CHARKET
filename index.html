@@ -624,6 +624,7 @@
     }
 
     .empty-card {
+      position: relative;
       min-width: 0;
       overflow: hidden;
       height: 126px;
@@ -642,6 +643,39 @@
       text-align: center;
     
       -webkit-text-stroke: 0.35px currentColor;
+    }
+
+    /* Small vertical three-dot marker at the upper-left of every tool card. */
+    .cards-grid > .empty-card::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      width: 25px;
+      height: 25px;
+      border: 1px solid #E3EAF8;
+      border-radius: 50%;
+      background-color: #F3F6FF;
+      background-image:
+        radial-gradient(circle, #1F2937 1.7px, transparent 2px),
+        radial-gradient(circle, #1F2937 1.7px, transparent 2px),
+        radial-gradient(circle, #1F2937 1.7px, transparent 2px);
+      background-position: center 4px, center 10px, center 16px;
+      background-size: 4px 4px;
+      background-repeat: no-repeat;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.10);
+      pointer-events: none;
+    }
+
+    body.dark-mode .cards-grid > .empty-card::before {
+      border-color: #374151;
+      background-color: #111827;
+      background-image:
+        radial-gradient(circle, #E5E7EB 1.7px, transparent 2px),
+        radial-gradient(circle, #E5E7EB 1.7px, transparent 2px),
+        radial-gradient(circle, #E5E7EB 1.7px, transparent 2px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
     }
 
     body.dark-mode .empty-card {
