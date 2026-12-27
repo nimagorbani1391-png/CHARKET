@@ -529,6 +529,8 @@
       font-weight: 800;
       line-height: 1.9;
     }
+    .status:empty { min-height: 0; margin-top: 0; }
+    .format-note:empty { display: none; }
     .status[data-state="success"] { color: var(--green); }
     .status[data-state="error"] { color: var(--danger); }
     .progress-wrap { margin-top: 11px; }
@@ -810,9 +812,9 @@
               <div class="progress-track" id="progress-track" role="progressbar" aria-label="پیشرفت تبدیل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progress-fill"></div></div>
               <div class="progress-label"><span id="progress-text">در حال آماده‌سازی...</span><span id="progress-number">۰٪</span></div>
             </div>
-            <p class="status" id="status" role="status" aria-live="polite"></p>
           </div>
         </section>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
 
         <section class="result" id="result" hidden aria-live="polite">
           <h2 class="result-title">فایل آماده است</h2>
