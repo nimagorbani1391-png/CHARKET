@@ -968,7 +968,7 @@
     const searchResultsTitle = document.getElementById("search-results-title");
 
     searchInput.addEventListener("input", () => {
-      const hasSearchText = searchInput.value.trim().length > 0;
+      const hasSearchText = searchInput.value.length > 0;
       cardsGrid.classList.toggle("is-hidden", hasSearchText);
       searchResultsTitle.classList.toggle("is-visible", hasSearchText);
     });
@@ -1016,6 +1016,7 @@
         const selectedLabel = option.textContent.trim();
         if (searchInput) {
           searchInput.value = selectedCategory === "all" ? "" : selectedLabel;
+          searchInput.dispatchEvent(new Event("input", { bubbles: true }));
         }
         setCategoryPanelOpen(false);
       });
