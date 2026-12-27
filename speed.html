@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F4F7FC">
+  <meta name="description" content="اندازه‌گیری سرعت دانلود، آپلود و پینگ اینترنت">
+  <title>تست سرعت اینترنت | ابزار باکس هوشمند</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --blue: #0000FF;
+      --ink: #172033;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --page: #F4F7FC;
+      --green: #16A34A;
+      --red: #DC2626;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    html { background: var(--page); scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: max(72px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+      background: radial-gradient(circle at 50% 0, rgba(0,0,255,.055), transparent 24rem), var(--page);
+      color: var(--ink);
+      font-family: "Vazirmatn", sans-serif;
+      font-weight: 800;
+      -webkit-tap-highlight-color: rgba(0,0,255,.1);
+    }
+    button { font: inherit; touch-action: manipulation; }
+    .fixed-back-button {
+      position: fixed;
+      z-index: 5;
+      top: max(12px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--blue);
+      text-decoration: none;
+      transition: transform .18s ease;
+    }
+    .fixed-back-button svg { width: 28px; height: 28px; }
+    .fixed-back-button:active { transform: scale(.92); }
+    .page { width: min(100%, 500px); margin: 8px auto 0; animation: enter .42s ease both; }
+    h1 { margin: 0 0 20px; text-align: center; font-size: 25px; font-weight: 900; }
+    .panel {
+      padding: 23px 20px 20px;
+      border: 1px solid var(--line);
+      border-radius: 21px;
+      background: #FFFFFF;
+      box-shadow: 0 9px 28px rgba(15,23,42,.045);
+    }
+    .main-reading { padding: 5px 0 19px; text-align: center; }
+    .reading-label { display: block; color: var(--muted); font-size: 13px; font-weight: 900; }
+    .reading-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px;
+      direction: ltr;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .reading-value { min-width: 1.8ch; color: var(--blue); font-size: clamp(48px, 15vw, 66px); font-weight: 900; line-height: 1.25; letter-spacing: -1.5px; }
+    .reading-unit { color: #64748B; font-size: 15px; font-weight: 900; }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      overflow: hidden;
+      margin: 7px 0 17px;
+      border-radius: 99px;
+      background: #E9EDF5;
+    }
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--blue);
+      transition: width .22s ease;
+    }
+    .status {
+      min-height: 25px;
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.9;
+      text-align: center;
+    }
+    .status[data-state="error"] { color: var(--red); }
+    .status[data-state="success"] { color: var(--green); }
+    .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .metric {
+      min-width: 0;
+      padding: 14px 10px 12px;
+      border: 1px solid #E8ECF4;
+      border-radius: 15px;
+      background: #FAFBFE;
+      text-align: center;
+    }
+    .metric-label { display: block; color: var(--muted); font-size: 12px; font-weight: 900; }
+    .metric-reading {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 5px;
+      direction: ltr;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-value { color: var(--ink); font-size: 24px; font-weight: 900; }
+    .metric-unit { color: var(--muted); font-size: 11px; font-weight: 900; }
+    .action-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 51px;
+      margin-top: 17px;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 7px 16px rgba(0,0,255,.14);
+      transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+    .action-button:active:not(:disabled) { transform: scale(.985); }
+    .action-button:focus-visible { outline: 3px solid rgba(0,0,255,.2); outline-offset: 3px; }
+    .action-button:disabled { opacity: .65; cursor: wait; box-shadow: none; }
+    .server-name {
+      min-height: 18px;
+      margin: 11px 0 0;
+      color: #94A3B8;
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+    }
+    [hidden] { display: none !important; }
+    @keyframes enter { from { opacity: .35; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @media (max-width: 360px) {
+      body { padding-inline: 12px; }
+      .panel { padding-inline: 15px; }
+      .metric { padding-inline: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+  <script src="./speedtest.js"></script>
+  <script src="./speedtest-ui.js"></script>
+</head>
+<body>
+  <a class="fixed-back-button" href="./index.html" aria-label="بازگشت به صفحه اصلی">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="icon icon-tabler icons-tabler-filled icon-tabler-arrow-big-left-lines" aria-hidden="true">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M9.586 4l-6.586 6.586a2 2 0 0 0 0 2.828l6.586 6.586a2 2 0 0 0 2.18 .434l.145 -.068a2 2 0 0 0 1.089 -1.78v-2.586h2a1 1 0 0 0 1 -1v-6l-.007 -.117a1 1 0 0 0 -.993 -.883l-2 -.001v-2.585a2 2 0 0 0 -3.414 -1.414z" />
+      <path d="M21 8a1 1 0 0 1 .993 .883l.007 .117v6a1 1 0 0 1 -1.993 .117l-.007 -.117v-6a1 1 0 0 1 1 -1z" />
+      <path d="M18 8a1 1 0 0 1 .993 .883l.007 .117v6a1 1 0 0 1 -1.993 .117l-.007 -.117v-6a1 1 0 0 1 1 -1z" />
+    </svg>
+  </a>
+
+  <main class="page">
+    <h1>تست سرعت اینترنت</h1>
+    <section class="panel" aria-label="اندازه‌گیری سرعت اینترنت">
+      <div class="main-reading">
+        <span class="reading-label">سرعت دانلود</span>
+        <div class="reading-line" aria-live="off">
+          <span class="reading-value" id="download-value">—</span>
+          <span class="reading-unit">Mbps</span>
+        </div>
+      </div>
+
+      <div class="progress-track" role="progressbar" aria-label="پیشرفت آزمون" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite">برای شروع، دکمه را بزن.</p>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-label">آپلود</span>
+          <div class="metric-reading">
+            <span class="metric-value" id="upload-value">—</span>
+            <span class="metric-unit">Mbps</span>
+          </div>
+        </div>
+        <div class="metric">
+          <span class="metric-label">پینگ</span>
+          <div class="metric-reading">
+            <span class="metric-value" id="ping-value">—</span>
+            <span class="metric-unit">ms</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="action-button" id="start-button" type="button">شروع آزمون</button>
+      <p class="server-name" id="server-name" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const { formatMetric, parseMetric, getMeasurementPhase, hasCompleteResult } = window.SpeedtestUI;
+    const startButton = document.getElementById("start-button");
+    const downloadValue = document.getElementById("download-value");
+    const uploadValue = document.getElementById("upload-value");
+    const pingValue = document.getElementById("ping-value");
+    const statusText = document.getElementById("status");
+    const progressTrack = document.getElementById("progress-track");
+    const progressFill = document.getElementById("progress-fill");
+    const serverName = document.getElementById("server-name");
+
+    const testServers = [
+      {
+        name: "Argalasti, Greece",
+        server: "https://argalasti.skoultsos.eu/",
+        dlURL: "backend/garbage.php",
+        ulURL: "backend/empty.php",
+        pingURL: "backend/empty.php",
+        getIpURL: "backend/getIP.php"
+      },
+      {
+        name: "Belgrade, Serbia",
+        server: "https://speedtest1.sox.rs/librespeed/",
+        dlURL: "backend/garbage.php",
+        ulURL: "backend/empty.php",
+        pingURL: "backend/empty.php",
+        getIpURL: "backend/getIP.php"
+      },
+      {
+        name: "Frankfurt, Germany",
+        server: "https://fra.speedtest.clouvider.net/backend/",
+        dlURL: "garbage.php",
+        ulURL: "empty.php",
+        pingURL: "empty.php",
+        getIpURL: "getIP.php"
+      },
+      {
+        name: "Frankfurt, Germany (FS IT)",
+        server: "https://speed.fs-it.systems/",
+        dlURL: "backend/garbage.php",
+        ulURL: "backend/empty.php",
+        pingURL: "backend/empty.php",
+        getIpURL: "backend/getIP.php"
+      },
+      {
+        name: "Rome, Italy",
+        server: "https://st-be-rm2.infra.garr.it/",
+        dlURL: "garbage.php",
+        ulURL: "empty.php",
+        pingURL: "empty.php",
+        getIpURL: "getIP.php"
+      },
+      {
+        name: "Prague, Czech Republic",
+        server: "https://speedtest.cesnet.cz/",
+        dlURL: "backend/garbage.php",
+        ulURL: "backend/empty.php",
+        pingURL: "backend/empty.php",
+        getIpURL: "backend/getIP.php"
+      },
+      {
+        name: "Amsterdam, Netherlands",
+        server: "https://ams.speedtest.clouvider.net/backend/",
+        dlURL: "garbage.php",
+        ulURL: "empty.php",
+        pingURL: "empty.php",
+        getIpURL: "getIP.php"
+      },
+      {
+        name: "Poznan, Poland",
+        server: "https://speedtest.kamilszczepanski.com/",
+        dlURL: "garbage.php",
+        ulURL: "empty.php",
+        pingURL: "empty.php",
+        getIpURL: "getIP.php"
+      }
+    ];
+
+    let activeTest = null;
+    let preparing = false;
+    let lastMeasurements = null;
+
+    function setStatus(message, state) {
+      statusText.textContent = message;
+      statusText.dataset.state = state || "";
+    }
+
+    function setProgress(value) {
+      const safeProgress = Math.max(0, Math.min(1, Number(value) || 0));
+      const percent = Math.round(safeProgress * 100);
+      progressFill.style.width = percent + "%";
+      progressTrack.setAttribute("aria-valuenow", String(percent));
+    }
+
+    function resetReadings() {
+      downloadValue.textContent = "—";
+      uploadValue.textContent = "—";
+      pingValue.textContent = "—";
+      serverName.textContent = "";
+      lastMeasurements = null;
+      setProgress(0);
+    }
+
+    function finishTest(aborted) {
+      activeTest = null;
+      preparing = false;
+      startButton.disabled = false;
+      startButton.textContent = "تکرار آزمون";
+
+      if (aborted) {
+        setStatus("آزمون متوقف شد.", "");
+        return;
+      }
+
+      if (!hasCompleteResult(lastMeasurements)) {
+        setStatus("اندازه‌گیری کامل نشد. دوباره تلاش کن.", "error");
+        return;
+      }
+      setProgress(1);
+      setStatus("آزمون کامل شد.", "success");
+    }
+
+    function updateMeasurements(data) {
+      const download = parseMetric(data.dlStatus);
+      const upload = parseMetric(data.ulStatus);
+      const ping = parseMetric(data.pingStatus);
+      lastMeasurements = {
+        dlStatus: download,
+        ulStatus: upload,
+        pingStatus: ping
+      };
+
+      if (download !== null) downloadValue.textContent = formatMetric(download, 2);
+      if (upload !== null) uploadValue.textContent = formatMetric(upload, 2);
+      if (ping !== null) pingValue.textContent = formatMetric(ping, 1);
+
+      const phase = getMeasurementPhase(data.testState);
+      if (phase) {
+        const progress = parseMetric(data[phase.progressKey]);
+        setProgress(progress === null ? 0 : progress);
+        const messages = {
+          download: "در حال اندازه‌گیری دانلود…",
+          upload: "در حال اندازه‌گیری آپلود…",
+          ping: "در حال اندازه‌گیری پینگ…"
+        };
+        setStatus(messages[phase.key], "");
+      }
+    }
+
+    function createTest() {
+      const test = new Speedtest();
+      test.setParameter("test_order", "D_U_P");
+      test.setParameter("telemetry_level", 0);
+      test.setParameter("getIp_ispInfo", false);
+      test.setParameter("time_auto", true);
+      test.setParameter("time_dl_max", 10);
+      test.setParameter("time_ul_max", 10);
+      test.setParameter("count_ping", 10);
+      test.setParameter("xhr_dlMultistream", 4);
+      test.setParameter("xhr_ulMultistream", 2);
+      test.setParameter("garbagePhp_chunkSize", 25);
+      test.addTestPoints(testServers.map((server) => ({ ...server })));
+      test.onupdate = updateMeasurements;
+      test.onend = finishTest;
+      return test;
+    }
+
+    function startTest() {
+      if (activeTest && !preparing) {
+        activeTest.abort();
+        return;
+      }
+      if (preparing) return;
+
+      resetReadings();
+      setStatus("در حال پیدا کردن سرور مناسب…", "");
+      startButton.disabled = true;
+      startButton.textContent = "در حال آماده‌سازی…";
+      preparing = true;
+
+      try {
+        activeTest = createTest();
+        const selectedTest = activeTest;
+        selectedTest.selectServer((server) => {
+          if (activeTest !== selectedTest) return;
+          if (!server) {
+            activeTest = null;
+            preparing = false;
+            startButton.disabled = false;
+            startButton.textContent = "تلاش دوباره";
+            setStatus("سرور آزمون در دسترس نیست. دوباره تلاش کن.", "error");
+            return;
+          }
+
+          serverName.textContent = "سرور آزمون: " + server.name;
+          preparing = false;
+          startButton.disabled = false;
+          startButton.textContent = "توقف آزمون";
+          setStatus("اتصال برقرار شد؛ آزمون شروع شد.", "");
+          try {
+            selectedTest.start();
+          } catch (error) {
+            activeTest = null;
+            startButton.disabled = false;
+            startButton.textContent = "تلاش دوباره";
+            setStatus("اجرای آزمون در این مرورگر ممکن نشد.", "error");
+          }
+        });
+      } catch (error) {
+        activeTest = null;
+        preparing = false;
+        startButton.disabled = false;
+        startButton.textContent = "تلاش دوباره";
+        setStatus("شروع آزمون ممکن نشد. دوباره تلاش کن.", "error");
+      }
+    }
+
+    startButton.addEventListener("click", startTest);
+  </script>
+</body>
+</html>
