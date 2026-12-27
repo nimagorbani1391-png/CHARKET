@@ -547,6 +547,19 @@
       margin-top: 26px;
     }
 
+    /* Smooth page exit when opening the barcode scanner. */
+    body.barcode-card-opening {
+      opacity: 0;
+      transform: translateY(8px) scale(.99);
+      pointer-events: none;
+    }
+    body {
+      transition: background-color 220ms ease, color 220ms ease, opacity 220ms ease, transform 220ms ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body { transition: none; }
+    }
+
     .qr-card {
       position: relative;
       text-decoration: none;
@@ -1180,6 +1193,17 @@
     }
 
     updateThemeButton();
+
+    const barcodeCard = document.querySelector(".barcode-card");
+    if (barcodeCard) {
+      barcodeCard.addEventListener("click", (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const destination = barcodeCard.href;
+        document.body.classList.add("barcode-card-opening");
+        window.setTimeout(() => window.location.assign(destination), 220);
+      });
+    }
 
     const qrCard = document.querySelector(".qr-card");
     qrCard.addEventListener("click", (event) => {
