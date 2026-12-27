@@ -45,6 +45,6 @@ async function start(){if(sensor){stop();status("حسگر متوقف شد");ui.c
 ui.start.addEventListener("click",start);ui.cal.addEventListener("click",()=>{if(sensor)calibrate()});ui.sensitivity.addEventListener("input",()=>ui.sensitivityValue.textContent=digits(+ui.sensitivity.value,0)+" µT");
 function toggle(btn,label,fn){btn.addEventListener("click",()=>{const on=btn.getAttribute("aria-pressed")!=="true";btn.setAttribute("aria-pressed",String(on));btn.textContent=label+": "+(on?"روشن":"خاموش");fn(on)})}
 toggle(ui.sound,"صدای هشدار",v=>soundOn=v);toggle(ui.vibration,"لرزش",v=>vibrationOn=v);
-ui.sensitivityValue.textContent=digits(+ui.sensitivity.value,0)+" µT";window.addEventListener("pagehide",stop);
+ui.sensitivityValue.textContent=digits(+ui.sensitivity.value,0)+" µT";window.addEventListener("pagehide",stop);\n// ورود به صفحه، راه‌اندازی حسگر را آغاز می‌کند تا مرورگر در صورت نیاز درخواست مجوز را نمایش دهد.\nwindow.addEventListener("load",()=>{setTimeout(()=>{if(!sensor&&!ui.start.disabled)start()},250)},{once:true});
 </script>
 </body></html>
