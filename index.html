@@ -18,6 +18,14 @@
 
     button {
       touch-action: manipulation;
+      overflow: hidden;
+      isolation: isolate;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Keep the green press feedback clipped to each button's own shape. */
+    button:active {
+      background-color: rgba(22, 163, 74, 0.12);
     }
 
     html, body {
@@ -262,7 +270,7 @@
     .theme-toggle:active {
       transform: scale(0.88);
       background-color: rgba(22, 163, 74, 0.16);
-      box-shadow: 0 0 0 5px rgba(22, 163, 74, 0.07);
+      box-shadow: inset 0 0 0 2px rgba(22, 163, 74, 0.10);
     }
 
     .theme-toggle:focus { outline: none; }
