@@ -292,7 +292,17 @@
       margin: 8px auto 0;
     }
 
+    .search-controls {
+      display: flex;
+      direction: rtl;
+      align-items: stretch;
+      gap: 9px;
+      width: 100%;
+    }
+
     .search-bar {
+      flex: 1 1 auto;
+      min-width: 0;
       height: 54px;
       display: flex;
       align-items: center;
@@ -331,6 +341,36 @@
     }
 
     .search-bar input::placeholder { color: #9CA3AF; opacity: 1; }
+
+    .category-button {
+      flex: 0 0 76px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      padding: 0 10px;
+      border: 1.5px solid #202020;
+      border-radius: 15px;
+      background: #FFFFFF;
+      color: #202020;
+      font-family: "Vazirmatn", sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: default;
+      user-select: none;
+      transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    body.dark-mode .category-button {
+      border-color: #374151;
+      background: #1F2937;
+      color: #F3F4F6;
+    }
+
+    @media (max-width: 380px) {
+      .search-controls { gap: 7px; }
+      .category-button { flex-basis: 68px; }
+      .search-bar { padding-inline: 13px; }
+    }
 
     .cards-grid {
       display: grid;
@@ -608,6 +648,7 @@
   </nav>
 
   <main class="search-wrap">
+    <div class="search-controls">
     <label class="search-bar" role="search">
       <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2" />
@@ -615,6 +656,8 @@
       </svg>
       <input type="search" aria-label="جستجو" placeholder="جستجو ابزار..." autocomplete="off">
     </label>
+    <button class="category-button" type="button" aria-label="دسته‌بندی‌ها">همه</button>
+    </div>
     <section class="cards-grid" aria-label="ابزارها">
       <a class="empty-card qr-card" href="https://nimagorbani1391-png.github.io/CHARKET/qr.html?v=6&utm_source=chatgpt.com" aria-label="QR ساز">
         <svg class="qr-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
