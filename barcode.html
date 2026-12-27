@@ -57,6 +57,7 @@
     .action.primary{background:#00f;color:#fff}
     .action:disabled{opacity:.4}
     [hidden]{display:none!important}
+    #decoder{position:fixed;left:-10000px;top:0;width:320px;height:320px;overflow:hidden}
     @media(max-width:360px){body{padding-inline:12px}.panel{padding:15px}}
   </style>
 </head>
@@ -78,6 +79,7 @@
       <button class="camera-button" id="camera-scan" type="button">اسکن از دوربین</button>
       <div id="camera-view" hidden></div>
       <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div id="decoder" aria-hidden="true"></div>
       <section class="result" id="result" hidden>
         <span class="label">محتوای استخراج‌شده</span>
         <p class="value" id="value"></p>
