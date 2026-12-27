@@ -503,6 +503,27 @@
       .search-bar { padding-inline: 13px; }
     }
 
+    .search-results-title {
+      display: none;
+      margin: 26px 0 0;
+      color: #202020;
+      font-family: "Vazirmatn", sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+      text-align: right;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+
+    .search-results-title.is-visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    body.dark-mode .search-results-title { color: #F3F4F6; }
+
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -917,6 +938,7 @@
         <span>تقسیم هزینه</span>
       </a>
     </section>
+    <h2 class="search-results-title" id="search-results-title" aria-live="polite">نتیجه جستجو :</h2>
   </main>
 
   <script>
@@ -926,6 +948,14 @@
     const categoryOptions = document.querySelectorAll(".category-option");
     const searchInput = document.querySelector(".search-bar input");
     const toolCards = document.querySelectorAll(".cards-grid > [data-category]");
+    const cardsGrid = document.querySelector(".cards-grid");
+    const searchResultsTitle = document.getElementById("search-results-title");
+
+    searchInput.addEventListener("input", () => {
+      const hasSearchText = searchInput.value.trim().length > 0;
+      cardsGrid.hidden = hasSearchText;
+      searchResultsTitle.classList.toggle("is-visible", hasSearchText);
+    });
     const menuButton = document.getElementById("menu-button");
     const menuPanel = document.getElementById("menu-panel");
     const menuBackdrop = document.getElementById("menu-backdrop");
@@ -970,7 +1000,6 @@
         const selectedLabel = option.textContent.trim();
         if (searchInput) {
           searchInput.value = selectedCategory === "all" ? "" : selectedLabel;
-          searchInput.dispatchEvent(new Event("input", { bubbles: true }));
         }
         setCategoryPanelOpen(false);
       });
