@@ -918,6 +918,7 @@
     const categoryButton = document.getElementById("category-button");
     const categoryPanel = document.getElementById("category-panel");
     const categoryOptions = document.querySelectorAll(".category-option");
+    const searchInput = document.querySelector(".search-bar input");
     const toolCards = document.querySelectorAll(".cards-grid > [data-category]");
     const menuButton = document.getElementById("menu-button");
     const menuPanel = document.getElementById("menu-panel");
@@ -961,7 +962,10 @@
           card.hidden = selectedCategory !== "all" && card.dataset.category !== selectedCategory;
         });
         const selectedLabel = option.textContent.trim();
-        categoryButton.querySelector("span").textContent = selectedLabel;
+        if (searchInput) {
+          searchInput.value = selectedCategory === "all" ? "" : selectedLabel;
+          searchInput.dispatchEvent(new Event("input", { bubbles: true }));
+        }
         setCategoryPanelOpen(false);
       });
     });
