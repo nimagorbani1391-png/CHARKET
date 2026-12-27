@@ -383,21 +383,13 @@
       white-space: nowrap;
     }
 
-    .category-chevron {
+    .category-icon {
       display: block;
-      width: 14px;
-      height: 14px;
-      margin-top: 0;
+      flex: 0 0 16px;
+      width: 16px;
+      height: 16px;
+      margin-bottom: 2px;
       color: #16A34A;
-      font-family: Arial, sans-serif;
-      font-size: 21px;
-      font-weight: 900;
-      line-height: 12px;
-      text-align: center;
-      direction: ltr;
-      unicode-bidi: isolate;
-      transform: rotate(90deg);
-      transition: none;
       pointer-events: none;
     }
 
@@ -484,8 +476,8 @@
         direction: ltr;
       }
 
-      .category-chevron {
-        flex: 0 0 14px;
+      .category-icon {
+        flex: 0 0 16px;
       }
 
       .category-panel {
@@ -790,7 +782,12 @@
     <div class="category-control">
       <button class="category-button" id="category-button" type="button" aria-label="باز کردن دسته‌بندی‌ها" aria-expanded="false" aria-controls="category-panel">
         <span class="category-button-label">دسته‌بندی</span>
-        <span class="category-chevron" aria-hidden="true" dir="ltr">&gt;</span>
+        <svg class="category-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
       </button>
       <div class="category-panel" id="category-panel" aria-label="انتخاب دسته‌بندی" aria-hidden="true">
         <button class="category-option" type="button" data-category="all" aria-pressed="true">همه</button>
