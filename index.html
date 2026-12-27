@@ -402,7 +402,8 @@
     .category-panel {
       position: absolute;
       top: calc(100% + 9px);
-      right: 0;
+      left: 0;
+      right: auto;
       z-index: 900;
       width: min(230px, calc(100vw - 8%));
       display: grid;
@@ -416,7 +417,7 @@
       opacity: 0;
       visibility: hidden;
       transform: translateY(-7px) scale(.98);
-      transform-origin: top right;
+      transform-origin: top left;
       transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
     }
 
@@ -470,7 +471,7 @@
       color: #4ADE80;
     }
 
-    /* Mobile: keep the collapsed category indicator pointing right ( > ). */
+    /* Mobile: keep the category menu fully inside the viewport. */
     @media (max-width: 600px) {
       .category-button {
         direction: ltr;
@@ -486,6 +487,14 @@
 
       .category-button[aria-expanded="true"] .category-chevron {
         transform: rotate(90deg) !important;
+      }
+
+      .category-panel {
+        left: 0;
+        right: auto;
+        width: min(230px, calc(100vw - 24px));
+        max-width: calc(100vw - 24px);
+        transform-origin: top left;
       }
     }
 
