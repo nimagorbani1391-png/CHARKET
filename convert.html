@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F4F7FC">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="تبدیل فرمت تصویر، سند، صوت و ویدئو در مرورگر و بدون ارسال فایل به سرور">
+  <meta name="description" content="تبدیل فرمت تصویر، سند و صوت در مرورگر و بدون ارسال فایل به سرور">
   <title>تبدیل فرمت فایل | ابزار باکس هوشمند</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -203,7 +203,7 @@
 
     .category-tabs {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 16px;
     }
@@ -691,7 +691,7 @@
       <header class="heading">
         <div class="eyebrow"><span class="eyebrow-dot"></span> ابزار تبدیل فایل</div>
         <h1>هر فایلی، در قالبی تازه</h1>
-        <p>فرمت فایل‌های تصویر، سند، صوت و ویدئو را به‌سادگی تغییر بده.</p>
+        <p>فرمت فایل‌های تصویر، سند و صوت را به‌سادگی تغییر بده.</p>
         <div class="heading-meta">
           <span class="meta-pill">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
@@ -716,10 +716,6 @@
         <button class="category-button" type="button" data-category="audio" aria-pressed="false">
           <span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
           <span>صوت</span>
-        </button>
-        <button class="category-button" type="button" data-category="video" aria-pressed="false">
-          <span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></span>
-          <span>ویدئو</span>
         </button>
       </nav>
 
@@ -859,19 +855,12 @@
         accept: "audio/*,.mp3,.wav,.ogg,.oga,.opus,.m4a,.aac,.flac",
         maxBytes: 60 * 1024 * 1024
       },
-      video: {
-        title: "فایل ویدئو را اینجا رها کن",
-        hint: "MP4، WebM، MOV و فرمت‌های قابل‌پخش · حداکثر ۱۰۰ مگابایت",
-        accept: "video/*,.mp4,.m4v,.mov,.webm,.ogv,.mkv",
-        maxBytes: 100 * 1024 * 1024
-      }
     };
 
     const formatLabels = {
       png: "PNG", jpg: "JPG", webp: "WebP",
       txt: "TXT", html: "HTML", pdf: "PDF", docx: "DOCX",
       mp3: "MP3", wav: "WAV", ogg: "OGG", m4a: "M4A", aac: "AAC", flac: "FLAC", opus: "OPUS",
-      mp4: "MP4", mov: "MOV", webm: "WebM", mkv: "MKV", m4v: "M4V", ogv: "OGV"
     };
 
     const elements = {
@@ -1032,14 +1021,6 @@
         return "";
       }
 
-      const videoExtensions = ["mp4", "m4v", "mov", "webm", "ogv", "mkv"];
-      if (videoExtensions.includes(extension)) return extension;
-      if (mime.startsWith("video/")) {
-        if (mime.includes("webm")) return "webm";
-        if (mime.includes("quicktime")) return "mov";
-        if (mime.includes("ogg")) return "ogv";
-        return "mp4";
-      }
       return "";
     }
 
@@ -1052,7 +1033,7 @@
         return (targets[source] || []).map(format => ({ value: format, label: formatLabels[format] }));
       }
       if (activeCategory === "audio") return [{ value: "wav", label: "WAV" }];
-      if (activeCategory === "video") return [{ value: "webm", label: "WebM" }];
+
       return [];
     }
 
@@ -1068,8 +1049,6 @@
         elements.formatNote.textContent = "متن سند استخراج می‌شود؛ جدول‌بندی، تصویرها و قالب‌بندی در خروجی TXT حفظ نمی‌شوند.";
       } else if (activeCategory === "audio") {
         elements.formatNote.textContent = "خروجی WAV با صدای PCM شانزده‌بیتی ساخته می‌شود؛ خواندن فایل به پشتیبانی مرورگر از کُدک آن وابسته است.";
-      } else if (activeCategory === "video") {
-        elements.formatNote.textContent = "خروجی WebM با ضبط پخش مرورگر ساخته می‌شود؛ حداکثر مدت هر ویدئو ۳ دقیقه است و پشتیبانی به مرورگر وابسته است.";
       } else if (activeCategory === "document" && selectedFormat === "html") {
         elements.formatNote.textContent = "تگ‌های اجرایی و محتوای script و style در تبدیل HTML به متن وارد خروجی نمی‌شوند.";
       }
@@ -1405,103 +1384,6 @@
       }
     }
 
-    async function convertVideo(file) {
-      if (!window.MediaRecorder) throw new Error("این مرورگر از ساخت خروجی WebM پشتیبانی نمی‌کند.");
-      setProgress(8, "در حال آماده‌سازی ویدئو...");
-      const sourceUrl = URL.createObjectURL(file);
-      const video = document.createElement("video");
-      video.preload = "auto";
-      video.playsInline = true;
-      // تبدیل به پخش داخلی نیاز دارد، اما صدای آن نباید از بلندگوی دستگاه پخش شود.
-      // جریان captureStream همچنان برای ساخت فایل خروجی استفاده می‌شود.
-      video.muted = true;
-      video.defaultMuted = true;
-      video.setAttribute("muted", "");
-      video.src = sourceUrl;
-
-      try {
-        await new Promise((resolve, reject) => {
-          const timeout = window.setTimeout(() => reject(new Error("خواندن مشخصات ویدئو بیش از حد طول کشید.")), 15000);
-          video.onloadedmetadata = () => { window.clearTimeout(timeout); resolve(); };
-          video.onerror = () => { window.clearTimeout(timeout); reject(new Error("مرورگر نتوانست این ویدئو یا کُدک آن را باز کند.")); };
-        });
-
-        if (!Number.isFinite(video.duration) || video.duration <= 0) throw new Error("مدت ویدئو قابل تشخیص نیست.");
-        if (video.duration > 180) throw new Error("مدت ویدئو بیشتر از ۳ دقیقه است؛ برای جلوگیری از مصرف زیاد حافظه، فایل کوتاه‌تری انتخاب کن.");
-
-        const capture = video.captureStream || video.mozCaptureStream;
-        if (!capture) throw new Error("این مرورگر امکان دریافت جریان ویدئوی در حال پخش را ندارد؛ از مرورگر دیگری استفاده کن.");
-        const stream = capture.call(video);
-        const preferredTypes = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
-        const mimeType = preferredTypes.find(type => MediaRecorder.isTypeSupported(type));
-        if (!mimeType) {
-          stream.getTracks().forEach(track => track.stop());
-          throw new Error("کُدک WebM در این مرورگر پشتیبانی نمی‌شود.");
-        }
-
-        setProgress(18, "در حال ضبط خروجی WebM...");
-        return await new Promise((resolve, reject) => {
-          const chunks = [];
-          let settled = false;
-          let recorder;
-          const cleanup = () => {
-            video.pause();
-            video.removeAttribute("src");
-            video.load();
-            URL.revokeObjectURL(sourceUrl);
-            stream.getTracks().forEach(track => track.stop());
-          };
-          const fail = error => {
-            if (settled) return;
-            settled = true;
-            try { if (recorder && recorder.state !== "inactive") recorder.stop(); } catch (stopError) {}
-            cleanup();
-            reject(error instanceof Error ? error : new Error("تبدیل ویدئو انجام نشد."));
-          };
-
-          try {
-            recorder = new MediaRecorder(stream, { mimeType: mimeType, videoBitsPerSecond: 2200000, audioBitsPerSecond: 128000 });
-          } catch (error) {
-            cleanup();
-            reject(new Error("ساخت ضبط‌کنندهٔ WebM در این مرورگر ممکن نشد."));
-            return;
-          }
-
-          recorder.ondataavailable = event => {
-            if (event.data && event.data.size) chunks.push(event.data);
-          };
-          recorder.onerror = () => fail(new Error("هنگام ضبط ویدئو خطایی رخ داد."));
-          recorder.onstop = () => {
-            if (settled) return;
-            settled = true;
-            cleanup();
-            if (!chunks.length) {
-              reject(new Error("داده‌ای برای ساخت فایل WebM دریافت نشد."));
-              return;
-            }
-            resolve(new Blob(chunks, { type: recorder.mimeType || "video/webm" }));
-          };
-          video.ontimeupdate = () => {
-            const percent = video.duration ? 18 + (video.currentTime / video.duration) * 78 : 18;
-            setProgress(percent, "در حال تبدیل ویدئو...");
-          };
-          video.onended = () => {
-            setProgress(100, "ساخت خروجی ویدئو کامل شد.");
-            if (recorder && recorder.state !== "inactive") recorder.stop();
-          };
-
-          recorder.start(700);
-          video.play().catch(() => fail(new Error("پخش ویدئو توسط مرورگر آغاز نشد؛ مجوز پخش رسانه را بررسی کن.")));
-        });
-      } catch (error) {
-        video.pause();
-        video.removeAttribute("src");
-        video.load();
-        URL.revokeObjectURL(sourceUrl);
-        throw error;
-      }
-    }
-
     async function convertSelectedFile() {
       if (!selectedFile || isBusy) return;
       const target = elements.targetFormat.value;
@@ -1520,8 +1402,6 @@
           outputBlob = await convertDocument(selectedFile, selectedFormat, target);
         } else if (activeCategory === "audio") {
           outputBlob = await convertAudio(selectedFile);
-        } else if (activeCategory === "video") {
-          outputBlob = await convertVideo(selectedFile);
         } else {
           throw new Error("دسته‌بندی فایل معتبر نیست.");
         }
