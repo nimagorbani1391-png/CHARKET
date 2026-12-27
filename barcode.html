@@ -36,10 +36,10 @@
     @media (prefers-reduced-motion: reduce) {
       .fixed-back-button { transition: none; }
     }
-    main{width:min(100%,500px);margin:10px auto 0;animation:scanner-page-enter 420ms cubic-bezier(.2,.75,.25,1) both}
+    main{width:min(100%,500px);margin:10px auto 0;opacity:1;animation:scanner-page-enter 420ms cubic-bezier(.2,.75,.25,1) both}
     @keyframes scanner-page-enter{
-      from{opacity:0;transform:translateY(14px) scale(.985)}
-      to{opacity:1;transform:translateY(0) scale(1)}
+      from{transform:translateY(14px) scale(.985)}
+      to{transform:translateY(0) scale(1)}
     }
     @media(prefers-reduced-motion:reduce){main{animation:none}}
     h1{margin:0 0 20px;text-align:center;font-size:23px;font-weight:900}
