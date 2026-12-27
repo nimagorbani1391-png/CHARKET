@@ -413,17 +413,17 @@
         box-shadow: 0 8px 18px rgba(22,163,74,.10);
       }
     }
-    .password-card {
+    .password-card, .file-format-card {
       text-decoration: none;
       cursor: pointer;
       transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
     }
-    .password-card:focus-visible {
+    .password-card:focus-visible, .file-format-card:focus-visible {
       outline: 2px solid #16A34A;
       outline-offset: 3px;
     }
     @media (hover: hover) {
-      .password-card:hover {
+      .password-card:hover, .file-format-card:hover {
         transform: translateY(-2px);
         border-color: #16A34A;
         box-shadow: 0 8px 18px rgba(22,163,74,.10);
@@ -682,7 +682,7 @@
         </svg>
         <span>تولید رمز عبور</span>
       </a>
-      <div class="empty-card file-format-card">
+      <a class="empty-card file-format-card" href="./convert.html" aria-label="تبدیل فرمت فایل">
         <svg class="file-format-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M3 6a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
@@ -691,7 +691,7 @@
           <path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" />
         </svg>
         <span>تبدیل فرمت فایل</span>
-      </div>
+      </a>
     </section>
   </main>
 
