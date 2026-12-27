@@ -405,7 +405,7 @@
       month: "long",
       day: "numeric"
     });
-    document.getElementById("today-note").textContent = "تاریخ امروز: " + todayFormatter.format(new Date());
+    document.getElementById("today-note").textContent = "تاریخ امروز : " + todayFormatter.format(new Date());
 
     for (let year = today.year; year >= today.year - 120; year--) {
       addOption(yearSelect, year, formatter.format(year));
