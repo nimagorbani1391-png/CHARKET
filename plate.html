@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F8FAFC">
+  <meta name="description" content="تشخیص استان و شهرستان محل شماره‌گذاری پلاک خودروهای ایران">
+  <title>پلاک‌یاب | ابزار باکس هوشمند</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:light;--blue:#0000FF;--ink:#172033;--muted:#64748B;--line:#E2E8F0;--surface:#F8FAFC;--green:#16A34A;--red:#DC2626}
+    *{box-sizing:border-box}
+    html,body{min-height:100%;margin:0;background:var(--surface);color:var(--ink);font-family:"Vazirmatn",sans-serif;font-weight:800;-webkit-tap-highlight-color:rgba(0,0,255,.1)}
+    body{min-height:100vh;min-height:100svh;padding:max(72px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
+    button,input,select{font:inherit}
+    button{touch-action:manipulation}
+    .fixed-back-button{position:fixed;z-index:5;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--blue);text-decoration:none;transition:transform .18s ease}
+    .fixed-back-button svg{width:28px;height:28px}.fixed-back-button:active{transform:scale(.92)}
+    .page{width:min(100%,560px);margin:8px auto 0;animation:enter .45s ease both}
+    h1{margin:0 0 22px;text-align:center;font-size:26px;font-weight:900}
+    .panel{overflow:hidden;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 8px 26px rgba(15,23,42,.045)}
+    .form-area{padding:20px}
+    .section-label{display:block;margin-bottom:14px;color:#475569;font-size:13px;font-weight:900}
+    .plate-grid{display:grid;grid-template-columns:1fr .85fr 1.15fr 1fr;gap:8px;direction:rtl;align-items:end}
+    .field{min-width:0}.field label{display:block;margin:0 2px 7px;color:var(--muted);font-size:11px;font-weight:800;white-space:nowrap}
+    .field input,.field select{display:block;width:100%;min-width:0;height:52px;padding:0 7px;border:1px solid #DCE5E0;border-radius:12px;background:#FCFDFC;color:var(--ink);font-size:17px;font-weight:900;text-align:center;outline:0;transition:border-color .18s,box-shadow .18s}
+    .field input:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,0,255,.08)}
+    .field select{font-size:15px;appearance:auto}
+    .plate-preview{display:flex;align-items:center;justify-content:center;gap:6px;margin:17px auto 0;width:min(100%,290px);height:66px;padding:7px 10px;border:2px solid #202020;border-radius:8px;background:#fff;color:#111;direction:ltr}
+    .plate-preview .iran{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 7px;border-right:1px solid #CBD5E1;font-size:10px;font-weight:900}
+    .plate-preview .iran b{font-size:13px}.plate-preview .pnum{font-size:21px;letter-spacing:1px;font-weight:900;min-width:24px;text-align:center}
+    .plate-preview .pletter{font-size:21px;font-weight:900;min-width:22px;text-align:center}
+    .plate-preview .serial{font-size:21px;letter-spacing:1px;font-weight:900}
+    .plate-preview .iran-code{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:36px;border-left:1px solid #CBD5E1;font-size:19px;font-weight:900}
+    .actions{margin-top:18px}
+    .action-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:51px;padding:10px 16px;border:0;border-radius:13px;background:var(--blue);color:#fff;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 7px 16px rgba(0,0,255,.14);transition:transform .18s,box-shadow .18s}
+    .action-button svg{width:19px;height:19px}.action-button:active{transform:scale(.985)}
+    .status{min-height:22px;margin:11px 3px 0;color:var(--muted);font-size:11px;font-weight:700;line-height:1.9}
+    .status[data-state=error]{color:var(--red)}
+    .result{margin-top:15px;padding:18px;border:1px solid #C7D2FE;border-radius:17px;background:linear-gradient(145deg,#fff,#F7F7FF);animation:reveal .32s ease both}
+    .result[hidden]{display:none}
+    .result h2{margin:0 0 14px;text-align:center;font-size:14px;font-weight:900}
+    .result-main{padding:14px 10px;border:1px solid #E0E7FF;border-radius:13px;background:#fff;text-align:center}
+    .result-city{display:block;color:#1111B8;font-size:25px;font-weight:900;line-height:1.5}
+    .result-province{display:block;margin-top:3px;color:#475569;font-size:13px;font-weight:800}
+    .result-detail{margin:12px 0 0;color:#64748B;font-size:11px;font-weight:700;line-height:2;text-align:center}
+    .result.note{border-color:#FDE68A;background:#FFFBEB}
+    .result.note .result-city{color:#92400E;font-size:18px}
+    .source-note{margin:13px 3px 0;color:#64748B;font-size:10px;font-weight:700;line-height:2}
+    @keyframes enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+    @keyframes reveal{from{opacity:.3;transform:translateY(7px)}to{opacity:1;transform:none}}
+    @media(max-width:390px){body{padding-right:11px;padding-left:11px}.form-area{padding:14px}.plate-grid{gap:6px}.field input,.field select{height:48px;padding:0 4px;font-size:15px}.field select{font-size:13px}.plate-preview{height:60px}.plate-preview .pnum,.plate-preview .pletter,.plate-preview .serial{font-size:18px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <a class="fixed-back-button" href="./index.html" aria-label="بازگشت به صفحه اصلی">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.586 4 3 10.586a2 2 0 0 0 0 2.828l6.586 6.586a2 2 0 0 0 3.414-1.414V16h2a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-2V5.414A2 2 0 0 0 9.586 4ZM21 8a1 1 0 0 1 1 1v6a1 1 0 0 1-2 0V9a1 1 0 0 1 1-1Z"/></svg>
+  </a>
+  <main class="page">
+    <h1>پلاک‌یاب</h1>
+    <section class="panel" aria-label="جستجوی پلاک خودرو">
+      <form class="form-area" id="plate-form" novalidate>
+        <span class="section-label">مشخصات کامل پلاک را وارد کنید</span>
+        <div class="plate-grid">
+          <div class="field"><label for="serial-prefix">دو رقم اول</label><input id="serial-prefix" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="۱۲" aria-label="دو رقم اول پلاک"></div>
+          <div class="field"><label for="plate-letter">حرف پلاک</label><select id="plate-letter" aria-label="حرف پلاک"><option value="">حرف</option><option>ب</option><option>ج</option><option>د</option><option>س</option><option>ص</option><option>ط</option><option>ق</option><option>ل</option><option>م</option><option>ن</option><option>و</option><option>ه</option><option>ی</option></select></div>
+          <div class="field"><label for="serial-suffix">سه رقم بعدی</label><input id="serial-suffix" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="۳۴۵" aria-label="سه رقم میانی پلاک"></div>
+          <div class="field"><label for="region-code">کد ایران</label><input id="region-code" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="۲۷" aria-label="کد دو رقمی ایران"></div>
+        </div>
+        <div class="plate-preview" aria-label="پیش‌نمایش پلاک"><span class="pnum" id="preview-prefix">ــ</span><span class="pletter" id="preview-letter">ـ</span><span class="serial" id="preview-suffix">ـــ</span><span class="iran"><b>ایران</b><span>IR</span></span><span class="iran-code" id="preview-region">ــ</span></div>
+        <div class="actions"><button class="action-button" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>جستجوی پلاک</button></div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="result" id="result" aria-live="polite" hidden>
+      <h2>نتیجه شناسایی پلاک</h2>
+      <div class="result-main"><strong class="result-city" id="city"></strong><span class="result-province" id="province"></span></div>
+      <p class="result-detail" id="detail"></p>
+    </section>
+    <p class="source-note">این ابزار محل تخصیص شماره‌گذاری پلاک را نشان می‌دهد، نه محل فعلی سکونت مالک خودرو. در کدهای مشترک یا ترکیب‌های فاقد دادهٔ قطعی، از اعلام شهر حدسی خودداری می‌شود.</p>
+  </main>
+  <script>
+    const provinces={
+      "10":"تهران (شهر تهران)","11":"تهران (شهر تهران)","20":"تهران (شهر تهران)","22":"تهران (شهر تهران)","33":"تهران (شهر تهران)","40":"تهران (شهر تهران)","44":"تهران (شهر تهران)","50":"تهران (شهر تهران)","55":"تهران (شهر تهران)","60":"تهران (شهر تهران)","66":"تهران (شهر تهران)","70":"تهران (شهر تهران)","77":"تهران (شهر تهران)","80":"تهران (شهر تهران)","88":"تهران (شهر تهران)","90":"تهران (شهر تهران)","99":"تهران (شهر تهران)",
+      "21":"تهران / البرز","30":"تهران / البرز","38":"تهران / البرز","68":"البرز","78":"تهران / البرز",
+      "12":"خراسان رضوی","32":"خراسان رضوی / شمالی / جنوبی (کد مشترک تاریخی)","36":"خراسان رضوی","42":"خراسان رضوی / شمالی / جنوبی (کد مشترک تاریخی)","74":"خراسان رضوی",
+      "13":"اصفهان","23":"اصفهان","43":"اصفهان","53":"اصفهان","67":"اصفهان",
+      "14":"خوزستان","24":"خوزستان","34":"خوزستان",
+      "15":"آذربایجان شرقی","25":"آذربایجان شرقی","35":"آذربایجان شرقی",
+      "16":"قم","17":"آذربایجان غربی","27":"آذربایجان غربی","37":"آذربایجان غربی",
+      "18":"همدان","28":"همدان","19":"کرمانشاه","29":"کرمانشاه",
+      "31":"لرستان","41":"لرستان","45":"کرمان","65":"کرمان","75":"کرمان",
+      "46":"گیلان","56":"گیلان","76":"گیلان","47":"مرکزی","57":"مرکزی",
+      "48":"بوشهر","58":"بوشهر","49":"کهگیلویه و بویراحمد",
+      "51":"کردستان","61":"کردستان","52":"خراسان جنوبی",
+      "54":"یزد","64":"یزد / خراسان جنوبی (طبس؛ کد تاریخی)","63":"فارس","73":"فارس","83":"فارس","93":"فارس",
+      "59":"گلستان","69":"گلستان","62":"مازندران","72":"مازندران","82":"مازندران","92":"مازندران",
+      "71":"چهارمحال و بختیاری","81":"چهارمحال و بختیاری","84":"هرمزگان","94":"هرمزگان",
+      "85":"سیستان و بلوچستان","95":"سیستان و بلوچستان","86":"سمنان","96":"سمنان",
+      "87":"زنجان","97":"زنجان","89":"قزوین","79":"قزوین","91":"اردبیل","98":"ایلام"
+    };
+    const county={
+      "17":{"ب":"ارومیه","ج":"ارومیه","د":"ارومیه","س":"ارومیه","ص":"ارومیه","ط":"ارومیه","ق":"ارومیه","ل":"ارومیه","م":"ارومیه / خوی (نیازمند تطبیق سری)","ن":"ارومیه","و":"ارومیه","ه":"ارومیه","ی":"ارومیه"},
+      "27":{"ب":"خوی و چایپاره","ج":"مهاباد","د":"ماکو، پلدشت و شوط","س":"سلماس","ص":"نقده","ط":"میاندوآب","ق":"تکاب","ل":"شاهین‌دژ","م":"سردشت","ن":"بوکان","و":"پیرانشهر","ه":"چالدران","ی":"اشنویه"},
+      "37":{"ب":"خوی و چایپاره","ج":"میاندوآب","د":"نقده","س":"سلماس","ص":"مهاباد","ط":"بوکان","ق":"سلماس","ل":"ماکو، پلدشت و شوط","م":"خوی و چایپاره","ن":"میاندوآب"},
+      "25":{"ب":"مراغه","ج":"مرند","د":"میانه","س":"اهر و هوراند","ص":"سراب","ط":"جلفا","ق":"هشترود","ل":"بناب","م":"بستان‌آباد","ن":"شبستر","و":"کلیبر و خداآفرین","ه":"هریس","ی":"آذرشهر"},
+      "23":{"ب":"کاشان","ج":"نجف‌آباد","د":"شهرضا","س":"خمینی‌شهر","ص":"گلپایگان","ط":"نطنز","ق":"اردستان","ل":"خوانسار","م":"نائین و خوروبیابانک","ن":"سمیرم","و":"فریدون‌شهر","ه":"فلاورجان","ی":"لنجان"},
+      "24":{"ب":"آبادان","ج":"خرمشهر","د":"دزفول","س":"بهبهان و آغاجاری","ص":"مسجدسلیمان و اندیکا","ط":"ماهشهر","ق":"دشت آزادگان و هویزه","ل":"رامهرمز، رامشیر و هفتکل","م":"اندیمشک","ن":"شوشتر و گتوند","و":"شوش","ه":"شادگان / ماهشهر (وابسته به بازه سری)","ی":"ایذه"},
+      "28":{"ب":"نهاوند","ج":"ملایر","د":"تویسرکان","س":"کبودرآهنگ","ص":"رزن و قروه درجزین","ط":"بهار","ق":"اسدآباد","ل":"ملایر","م":"نهاوند","ن":"ملایر"},
+      "29":{"ب":"اسلام‌آباد غرب و دالاهو","ج":"گیلان غرب","د":"سرپل ذهاب","س":"پاوه","ص":"کنگاور","ط":"قصرشیرین","ق":"صحنه","ل":"جوانرود و روانسر","م":"صحنه","ن":"هرسین","و":"ثلاث باباجانی","ه":"اسلام‌آباد غرب و دالاهو"},
+      "34":{"ب":"باغ‌ملک","ج":"امیدیه","د":"هندیجان / خرمشهر (وابسته به بازه سری)","س":"لالی / اندیمشک (وابسته به بازه سری)","ص":"دزفول","ط":"ماهشهر","ق":"آبادان","ن":"بهبهان و آغاجاری","و":"دزفول","ه":"شوشتر و گتوند","ی":"اهواز"},
+      "35":{"ب":"اسکو","ج":"ورزقان / بناب (وابسته به بازه سری)","د":"عجب‌شیر / بناب (وابسته به بازه سری)","س":"چار‌اویماق / تبریز (وابسته به بازه سری)","ص":"ملکان","ط":"مرند","ق":"مراغه","ل":"تبریز","م":"تبریز","ن":"میانه","و":"اهر و هوراند","ه":"تبریز","ی":"تبریز"},
+      "43":{"ب":"فریدن، بوئین‌میاندشت و چادگان","ج":"مبارکه","د":"شاهین‌شهر و میمه و برخوار","س":"آران و بیدگل","ص":"تیران و کرون / نجف‌آباد (وابسته به بازه سری)","ط":"مبارکه","ق":"دهاقان","ل":"شاهین‌شهر و میمه و برخوار","م":"نجف‌آباد","ن":"خمینی‌شهر","و":"کاشان","ه":"لنجان","ی":"فلاورجان"},
+      "41":{"ب":"بروجرد","ج":"الیگودرز","د":"دورود","س":"کوهدشت و رومشکان","ص":"دلفان","ط":"ازنا","ق":"پل‌دختر","ل":"سلسله","م":"بروجرد","ن":"بروجرد","و":"دورود / کوهدشت / رومشکان"},
+      "56":{"ب":"بندر انزلی","ج":"لاهیجان","د":"آستارا","س":"تالش","ص":"رودسر","ط":"رودبار","ق":"صومعه‌سرا","ل":"فومن","م":"لنگرود","ن":"رضوانشهر","و":"املش","ه":"ماسال","ی":"شفت"},
+      "57":{"ب":"ساوه","ج":"خمین","د":"محلات","س":"تفرش و فراهان","ص":"دلیجان","ط":"آشتیان","ق":"شازند","ل":"زرندیه","م":"خمین","ن":"کمیجان","و":"ساوه","ه":"ساوه"}
+    };
+    const digits="۰۱۲۳۴۵۶۷۸۹";
+    const normalize=s=>String(s||"").replace(/[۰-۹]/g,d=>String(digits.indexOf(d))).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/\s/g,"");
+    const fa=n=>new Intl.NumberFormat("fa-IR").format(n);
+    const ids=["serial-prefix","plate-letter","serial-suffix","region-code"];
+    const fields=ids.map(id=>document.getElementById(id));
+    const status=document.getElementById("status"),result=document.getElementById("result");
+    const preview=[["preview-prefix",0],["preview-letter",1],["preview-suffix",2],["preview-region",3]];
+    fields.forEach((field,i)=>field.addEventListener("input",()=>{
+      if(field.tagName==="INPUT")field.value=normalize(field.value).replace(/[^0-9]/g,"").slice(0,i===2?3:2);
+      document.getElementById(preview[i][0]).textContent=field.value?field.value.replace(/[0-9]/g,d=>digits[Number(d)]):["ــ","ـ","ـــ","ــ"][i];
+    }));
+    document.getElementById("plate-form").addEventListener("submit",event=>{
+      event.preventDefault();result.hidden=true;status.dataset.state="";
+      const [prefix,letter,serial,region]=fields.map(f=>f.value.trim());
+      if(!/^\d{2}$/.test(prefix)||!letter||!/^\d{3}$/.test(serial)||!/^\d{2}$/.test(region)){
+        status.textContent="لطفاً هر چهار بخش پلاک را کامل و درست وارد کنید.";status.dataset.state="error";return;
+      }
+      const provinceName=provinces[region];
+      if(!provinceName){status.textContent="کد منطقه در فهرست کدهای شناخته‌شده پیدا نشد.";status.dataset.state="error";return;}
+      const city=county[region]?.[letter];
+      const cityNode=document.getElementById("city"),provinceNode=document.getElementById("province"),detail=document.getElementById("detail");
+      result.classList.toggle("note",!city||city.includes("وابسته به بازه")||city.includes("نیازمند تطبیق"));
+      if(city&&!city.includes("وابسته به بازه")&&!city.includes("نیازمند تطبیق")){
+        cityNode.textContent=city;provinceNode.textContent=provinceName;detail.textContent="ترکیب کد منطقه و حرف پلاک با دادهٔ شهرستانی تطبیق داده شد. شماره سری: "+fa(prefix+serial);
+        status.textContent="نتیجه بر اساس کد منطقه و حرف پلاک نمایش داده شد.";
+      }else{
+        cityNode.textContent="استان: "+provinceName;provinceNode.textContent="شهرستان دقیق با دادهٔ فعلی قابل تأیید نیست.";detail.textContent=city||"برای این ترکیب، جدول شهرستانی قابل اتکایی در دادهٔ فعلی موجود نیست. برای جلوگیری از اعلام اشتباه، نام شهر حدس زده نمی‌شود.";
+        status.textContent="استان شناسایی شد؛ تعیین شهرستان قطعی نیست.";
+      }
+      result.hidden=false;result.scrollIntoView({behavior:"smooth",block:"nearest"});
+    });
+  </script>
+</body>
+</html>
