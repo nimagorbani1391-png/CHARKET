@@ -400,6 +400,19 @@
     }
 
     .unit-card, .password-card, .file-format-card, .expense-card { position: relative; }
+    .expense-card {
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .expense-card:focus-visible { outline: 2px solid #16A34A; outline-offset: 3px; }
+    @media (hover: hover) {
+      .expense-card:hover {
+        transform: translateY(-2px);
+        border-color: #16A34A;
+        box-shadow: 0 8px 18px rgba(22,163,74,.10);
+      }
+    }
     .unit-card {
       text-decoration: none;
       cursor: pointer;
@@ -701,7 +714,7 @@
         </svg>
         <span>تبدیل فرمت فایل</span>
       </a>
-      <div class="empty-card expense-card" role="group" aria-label="تقسیم هزینه">
+      <a class="empty-card expense-card" href="./expense.html" aria-label="تقسیم هزینه">
         <svg class="expense-card-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M11 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" fill="currentColor" />
@@ -709,7 +722,7 @@
           <path d="M5 12l14 0" />
         </svg>
         <span>تقسیم هزینه</span>
-      </div>
+      </a>
     </section>
   </main>
 
