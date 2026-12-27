@@ -41,22 +41,6 @@
       outline: 2px solid var(--green);
       outline-offset: 3px;
     }
-    .back-link {
-      position: fixed;
-      z-index: 3;
-      top: max(12px, env(safe-area-inset-top));
-      left: 16px;
-      display: grid;
-      place-items: center;
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      color: var(--green);
-      text-decoration: none;
-      transition: transform .2s ease, background .2s ease;
-    }
-    .back-link svg { width: 26px; height: 26px; }
-    .back-link:active { transform: translateX(-3px) scale(.96); }
     .page {
       width: min(100%, 720px);
       margin: 14px auto 0;
@@ -262,11 +246,6 @@
   </style>
 </head>
 <body>
-  <a class="back-link" href="./index.html" aria-label="بازگشت به صفحه اصلی">
-    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  </a>
 
   <main class="page">
     <header class="heading">
