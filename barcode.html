@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F4F7FC">
+  <meta name="description" content="اسکن بارکد و QR از تصویر گالری">
+  <title>اسکنر بارکد | ابزار باکس هوشمند</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --blue: #0000FF;
+      --ink: #172033;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --page: #F4F7FC;
+      --red: #DC2626;
+      --green: #16A34A;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    html { background: var(--page); }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: max(72px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+      background: radial-gradient(circle at 50% 0, rgba(0,0,255,.055), transparent 24rem), var(--page);
+      color: var(--ink);
+      font-family: "Vazirmatn", sans-serif;
+      font-weight: 800;
+      -webkit-tap-highlight-color: rgba(0,0,255,.1);
+    }
+    button { font: inherit; touch-action: manipulation; }
+    .fixed-back-button {
+      position: fixed;
+      z-index: 5;
+      top: max(12px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--blue);
+      text-decoration: none;
+      transition: transform .18s ease;
+    }
+    .fixed-back-button svg { width: 28px; height: 28px; }
+    .fixed-back-button:active { transform: scale(.92); }
+    .page { width: min(100%, 500px); margin: 8px auto 0; animation: enter .4s ease both; }
+    h1 { margin: 0 0 20px; text-align: center; font-size: 25px; font-weight: 900; }
+    .panel {
+      padding: 22px 20px 20px;
+      border: 1px solid var(--line);
+      border-radius: 21px;
+      background: #FFFFFF;
+      box-shadow: 0 9px 28px rgba(15,23,42,.045);
+    }
+    .select-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 56px;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 15px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 7px 16px rgba(0,0,255,.14);
+      transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+    .select-button svg { flex: 0 0 22px; width: 22px; height: 22px; }
+    .select-button:active:not(:disabled) { transform: scale(.985); }
+    .select-button:focus-visible, .action-button:focus-visible {
+      outline: 3px solid rgba(0,0,255,.2);
+      outline-offset: 3px;
+    }
+    .select-button:disabled { opacity: .65; cursor: wait; box-shadow: none; }
+    .status {
+      min-height: 25px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.9;
+      text-align: center;
+    }
+    .status[data-state="error"] { color: var(--red); }
+    .status[data-state="success"] { color: var(--green); }
+    .result-card {
+      margin-top: 17px;
+      padding: 15px;
+      border: 1px solid #E8ECF4;
+      border-radius: 16px;
+      background: #FAFBFE;
+      animation: reveal .24s ease both;
+    }
+    .result-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .result-value {
+      min-height: 24px;
+      margin: 0;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.9;
+      text-align: left;
+      direction: ltr;
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 15px;
+    }
+    .action-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 47px;
+      padding: 9px 8px;
+      border: 1px solid var(--blue);
+      border-radius: 12px;
+      background: #FFFFFF;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .18s ease, background-color .18s ease, opacity .18s ease;
+    }
+    .action-button.primary { background: var(--blue); color: #FFFFFF; }
+    .action-button:active:not(:disabled) { transform: scale(.98); }
+    .action-button:disabled { opacity: .4; cursor: not-allowed; }
+    [hidden] { display: none !important; }
+    .scan-engine {
+      position: fixed;
+      top: 0;
+      left: -10000px;
+      width: 360px;
+      height: 360px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+    @keyframes enter { from { opacity: .35; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes reveal { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    @media (max-width: 360px) {
+      body { padding-inline: 12px; }
+      .panel { padding-inline: 15px; }
+      .action-button { font-size: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="fixed-back-button" href="./index.html" aria-label="بازگشت به صفحه اصلی">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="icon icon-tabler icons-tabler-filled icon-tabler-arrow-big-left-lines" aria-hidden="true">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M9.586 4l-6.586 6.586a2 2 0 0 0 0 2.828l6.586 6.586a2 2 0 0 0 2.18 .434l.145 -.068a2 2 0 0 0 1.089 -1.78v-2.586h2a1 1 0 0 0 1 -1v-6l-.007 -.117a1 1 0 0 0 -.993 -.883l-2 -.001v-2.585a2 2 0 0 0 -3.414 -1.414z" />
+      <path d="M21 8a1 1 0 0 1 .993 .883l.007 .117v6a1 1 0 0 1 -1.993 .117l-.007 -.117v-6a1 1 0 0 1 1 -1z" />
+      <path d="M18 8a1 1 0 0 1 .993 .883l.007 .117v6a1 1 0 0 1 -1.993 .117l-.007 -.117v-6a1 1 0 0 1 1 -1z" />
+    </svg>
+  </a>
+
+  <main class="page">
+    <h1>اسکنر بارکد</h1>
+    <section class="panel" aria-label="اسکن بارکد از تصویر">
+      <input id="image-input" type="file" accept="image/*" hidden>
+      <button class="select-button" id="select-image" type="button">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 5a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2H6a2 2 0 0 1 -2 -2z" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <path d="m20 15 -5 -5L5 20" />
+        </svg>
+        <span>انتخاب تصویر از گالری</span>
+      </button>
+      <p class="status" id="status" role="status" aria-live="polite">تصویر بارکد یا QR را از گالری انتخاب کن.</p>
+
+      <section class="result-card" id="result-card" aria-label="نتیجه اسکن" hidden>
+        <span class="result-label">محتوای استخراج‌شده</span>
+        <p class="result-value" id="result-value" dir="auto"></p>
+        <div class="actions">
+          <button class="action-button primary" id="share-button" type="button">اشتراک‌گذاری لینک</button>
+          <button class="action-button" id="open-button" type="button">باز کردن</button>
+        </div>
+      </section>
+      <div class="scan-engine" id="barcode-scanner" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.9/html5-qrcode.min.js"></script>
+  <script>
+    "use strict";
+
+    const imageInput = document.getElementById("image-input");
+    const selectButton = document.getElementById("select-image");
+    const statusText = document.getElementById("status");
+    const resultCard = document.getElementById("result-card");
+    const resultValue = document.getElementById("result-value");
+    const shareButton = document.getElementById("share-button");
+    const openButton = document.getElementById("open-button");
+
+    let scanner = null;
+    let scannedContent = "";
+    let scannedUrl = "";
+
+    function setStatus(message, state) {
+      statusText.textContent = message;
+      statusText.dataset.state = state || "";
+    }
+
+    function getWebUrl(value) {
+      try {
+        const url = new URL(value.trim());
+        return (url.protocol === "http:" || url.protocol === "https:") && url.hostname
+          ? url.href
+          : "";
+      } catch (error) {
+        return "";
+      }
+    }
+
+    function resetResult() {
+      scannedContent = "";
+      scannedUrl = "";
+      resultValue.textContent = "";
+      resultCard.hidden = true;
+      openButton.disabled = true;
+    }
+
+    async function scanSelectedImage(file) {
+      resetResult();
+
+      if (!file) return;
+      if (!file.type || !file.type.startsWith("image/")) {
+        setStatus("فقط فایل تصویری قابل اسکن است.", "error");
+        return;
+      }
+      if (!window.Html5Qrcode) {
+        setStatus("بارگذاری ابزار اسکن ناموفق بود. اتصال اینترنت را بررسی کن.", "error");
+        return;
+      }
+
+      selectButton.disabled = true;
+      selectButton.querySelector("span").textContent = "در حال اسکن تصویر…";
+      setStatus("در حال بررسی تصویر…", "");
+
+      try {
+        if (!scanner) scanner = new Html5Qrcode("barcode-scanner", { verbose: false });
+        const decodedText = await scanner.scanFile(file, false);
+        const cleanText = String(decodedText || "").trim();
+        if (!cleanText) throw new Error("empty-result");
+
+        scannedContent = cleanText;
+        scannedUrl = getWebUrl(cleanText);
+        resultValue.textContent = cleanText;
+        resultCard.hidden = false;
+        openButton.disabled = !scannedUrl;
+
+        setStatus(
+          scannedUrl
+            ? "بارکد با موفقیت اسکن شد."
+            : "اسکن انجام شد؛ محتوای این کد لینک وب نیست.",
+          "success"
+        );
+      } catch (error) {
+        resetResult();
+        setStatus("کدی در تصویر پیدا نشد. تصویر واضح‌تری انتخاب کن.", "error");
+      } finally {
+        selectButton.disabled = false;
+        selectButton.querySelector("span").textContent = "انتخاب تصویر از گالری";
+        imageInput.value = "";
+      }
+    }
+
+    async function copyScannedContent() {
+      if (!scannedContent) return false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(scannedContent);
+          return true;
+        }
+      } catch (error) {
+        // Use the local fallback below when clipboard access is unavailable.
+      }
+
+      const temporaryInput = document.createElement("textarea");
+      temporaryInput.value = scannedContent;
+      temporaryInput.setAttribute("readonly", "");
+      temporaryInput.style.position = "fixed";
+      temporaryInput.style.opacity = "0";
+      document.body.appendChild(temporaryInput);
+      temporaryInput.select();
+      let copied = false;
+      try { copied = document.execCommand("copy"); } catch (error) { copied = false; }
+      temporaryInput.remove();
+      return copied;
+    }
+
+    selectButton.addEventListener("click", () => imageInput.click());
+    imageInput.addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      scanSelectedImage(file);
+    });
+
+    shareButton.addEventListener("click", async () => {
+      if (!scannedContent) return;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "محتوای اسکن‌شده",
+            text: scannedContent,
+            ...(scannedUrl ? { url: scannedUrl } : {})
+          });
+          setStatus("اشتراک‌گذاری انجام شد.", "success");
+          return;
+        } catch (error) {
+          if (error && error.name === "AbortError") return;
+        }
+      }
+
+      const copied = await copyScannedContent();
+      setStatus(
+        copied ? "لینک کپی شد؛ می‌توانی آن را به اشتراک بگذاری." : "اشتراک‌گذاری در این مرورگر در دسترس نیست.",
+        copied ? "success" : "error"
+      );
+    });
+
+    openButton.addEventListener("click", () => {
+      if (!scannedUrl) return;
+      window.open(scannedUrl, "_blank", "noopener,noreferrer");
+    });
+  </script>
+</body>
+</html>
