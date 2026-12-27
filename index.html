@@ -374,6 +374,15 @@
       outline-offset: 2px;
     }
 
+    .category-button-label {
+      display: block;
+      max-width: 100%;
+      font-size: 12px;
+      line-height: 1.35;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
     .category-chevron {
       display: block;
       width: 14px;
@@ -780,7 +789,7 @@
     </label>
     <div class="category-control">
       <button class="category-button" id="category-button" type="button" aria-label="باز کردن دسته‌بندی‌ها" aria-expanded="false" aria-controls="category-panel">
-        <span>همه</span>
+        <span class="category-button-label">دسته‌بندی</span>
         <span class="category-chevron" aria-hidden="true" dir="ltr">&gt;</span>
       </button>
       <div class="category-panel" id="category-panel" aria-label="انتخاب دسته‌بندی" aria-hidden="true">
