@@ -621,13 +621,6 @@
       line-height: 2;
     }
     .privacy-note svg { width: 17px; height: 17px; flex: 0 0 auto; margin-top: 2px; color: var(--green); }
-    .dependency-note {
-      margin: 5px 25px 0 0;
-      color: #8994A7;
-      font-size: 9px;
-      font-weight: 700;
-      line-height: 1.9;
-    }
 
     @keyframes pageEnter {
       from { opacity: 0; transform: translateY(10px); }
@@ -673,7 +666,6 @@
       .result { padding: 15px; }
       .result-actions { grid-template-columns: 1fr; }
       .result-actions .secondary-button { width: 100%; }
-      .dependency-note { margin-right: 24px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
@@ -841,7 +833,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
           فایل انتخاب‌شده روی دستگاه خودت پردازش می‌شود و محتوای آن به سرور ارسال نمی‌شود.
         </p>
-        <p class="dependency-note">برای خواندن PDF و DOCX ممکن است کتابخانهٔ لازم از اینترنت دریافت شود؛ خود فایل از دستگاه خارج نمی‌شود.</p>
       </footer>
     </main>
   </div>
@@ -1421,6 +1412,11 @@
       const video = document.createElement("video");
       video.preload = "auto";
       video.playsInline = true;
+      // تبدیل به پخش داخلی نیاز دارد، اما صدای آن نباید از بلندگوی دستگاه پخش شود.
+      // جریان captureStream همچنان برای ساخت فایل خروجی استفاده می‌شود.
+      video.muted = true;
+      video.defaultMuted = true;
+      video.setAttribute("muted", "");
       video.src = sourceUrl;
 
       try {
