@@ -408,7 +408,7 @@
     document.getElementById("today-note").textContent = "تاریخ امروز : " + todayFormatter.format(new Date());
 
     for (let year = today.year; year >= today.year - 120; year--) {
-      addOption(yearSelect, year, formatter.format(year));
+      addOption(yearSelect, year, new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(year));
     }
     monthNames.forEach(function (name, index) {
       addOption(monthSelect, index + 1, name);
