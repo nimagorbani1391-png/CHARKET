@@ -342,12 +342,20 @@
 
     .search-bar input::placeholder { color: #9CA3AF; opacity: 1; }
 
-    .category-button {
+    .category-control {
+      position: relative;
       flex: 0 0 76px;
+    }
+
+    .category-button {
+      width: 100%;
       height: 54px;
-      display: grid;
-      place-items: center;
-      padding: 0 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 4px 8px 3px;
       border: 1.5px solid #202020;
       border-radius: 15px;
       background: #FFFFFF;
@@ -355,20 +363,108 @@
       font-family: "Vazirmatn", sans-serif;
       font-size: 14px;
       font-weight: 900;
-      cursor: default;
+      line-height: 1.35;
+      cursor: pointer;
       user-select: none;
       transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
     }
 
-    body.dark-mode .category-button {
+    .category-button:focus-visible {
+      outline: 2px solid #16A34A;
+      outline-offset: 2px;
+    }
+
+    .category-chevron {
+      width: 13px;
+      height: 13px;
+      margin-top: 0;
+      color: #16A34A;
+      transition: transform 200ms ease;
+    }
+
+    .category-button[aria-expanded="true"] {
+      border-color: #16A34A;
+      box-shadow: 0 0 0 3px rgba(22,163,74,.09);
+    }
+
+    .category-button[aria-expanded="true"] .category-chevron {
+      transform: rotate(180deg);
+    }
+
+    .category-panel {
+      position: absolute;
+      top: calc(100% + 9px);
+      right: 0;
+      z-index: 900;
+      width: min(230px, calc(100vw - 8%));
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      padding: 10px;
+      border: 1px solid #16A34A;
+      border-radius: 16px;
+      background: #FFFFFF;
+      box-shadow: 0 12px 30px rgba(15,23,42,.13);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-7px) scale(.98);
+      transform-origin: top right;
+      transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
+    }
+
+    .category-panel.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .category-option {
+      min-height: 38px;
+      padding: 6px 8px;
+      border: 1px solid #E5E7EB;
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: #374151;
+      font-family: "Vazirmatn", sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .category-option[aria-pressed="true"] {
+      border-color: #16A34A;
+      background: #F0FDF4;
+      color: #15803D;
+    }
+
+    .category-option:focus-visible {
+      outline: 2px solid #16A34A;
+      outline-offset: 2px;
+    }
+
+    body.dark-mode .category-button,
+    body.dark-mode .category-panel {
       border-color: #374151;
       background: #1F2937;
       color: #F3F4F6;
     }
 
+    body.dark-mode .category-panel { border-color: #16A34A; }
+    body.dark-mode .category-option {
+      border-color: #374151;
+      background: #111827;
+      color: #E5E7EB;
+    }
+    body.dark-mode .category-option[aria-pressed="true"] {
+      border-color: #16A34A;
+      background: #183C28;
+      color: #4ADE80;
+    }
+
     @media (max-width: 380px) {
       .search-controls { gap: 7px; }
-      .category-button { flex-basis: 68px; }
+      .category-control { flex-basis: 68px; }
       .search-bar { padding-inline: 13px; }
     }
 
@@ -656,10 +752,26 @@
       </svg>
       <input type="search" aria-label="جستجو" placeholder="جستجو ابزار..." autocomplete="off">
     </label>
-    <button class="category-button" type="button" aria-label="دسته‌بندی‌ها">همه</button>
+    <div class="category-control">
+      <button class="category-button" id="category-button" type="button" aria-label="باز کردن دسته‌بندی‌ها" aria-expanded="false" aria-controls="category-panel">
+        <span>همه</span>
+        <svg class="category-chevron" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="category-panel" id="category-panel" aria-label="انتخاب دسته‌بندی" aria-hidden="true">
+        <button class="category-option" type="button" data-category="all" aria-pressed="true">همه</button>
+        <button class="category-option" type="button" data-category="image" aria-pressed="false">تصویر</button>
+        <button class="category-option" type="button" data-category="text" aria-pressed="false">متن و زبان</button>
+        <button class="category-option" type="button" data-category="finance" aria-pressed="false">مالی</button>
+        <button class="category-option" type="button" data-category="calculator" aria-pressed="false">محاسبات</button>
+        <button class="category-option" type="button" data-category="utility" aria-pressed="false">ابزارها</button>
+        <button class="category-option" type="button" data-category="file" aria-pressed="false">فایل</button>
+      </div>
+    </div>
     </div>
     <section class="cards-grid" aria-label="ابزارها">
-      <a class="empty-card qr-card" href="https://nimagorbani1391-png.github.io/CHARKET/qr.html?v=6&utm_source=chatgpt.com" aria-label="QR ساز">
+      <a class="empty-card qr-card" data-category="utility" href="https://nimagorbani1391-png.github.io/CHARKET/qr.html?v=6&utm_source=chatgpt.com" aria-label="QR ساز">
         <svg class="qr-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
           <path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4"/>
@@ -677,7 +789,7 @@
         </svg>
         <span>QR ساز</span>
       </a>
-      <a class="empty-card photo-card" href="./compress.html" aria-label="فشرده ساز عکس">
+      <a class="empty-card photo-card" data-category="image" href="./compress.html" aria-label="فشرده ساز عکس">
         <svg class="photo-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M15 8h.01" />
@@ -688,7 +800,7 @@
         <span>فشرده ساز عکس</span>
       </a>
 
-      <a class="empty-card translate-card" href="./translate.html" aria-label="ترجمه">
+      <a class="empty-card translate-card" data-category="text" href="./translate.html" aria-label="ترجمه">
         <svg class="translate-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M9 6.371c0 4.418 -2.239 6.629 -5 6.629" />
@@ -700,7 +812,7 @@
         </svg>
         <span>ترجمه</span>
       </a>
-      <a class="empty-card currency-card" href="./gold.html" aria-label="قیمت طلا">
+      <a class="empty-card currency-card" data-category="finance" href="./gold.html" aria-label="قیمت طلا">
         <svg class="currency-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
@@ -710,7 +822,7 @@
         </svg>
         <span>قیمت طلا</span>
       </a>
-      <a class="empty-card age-card" href="./age.html" aria-label="محاسبه‌گر سن">
+      <a class="empty-card age-card" data-category="calculator" href="./age.html" aria-label="محاسبه‌گر سن">
         <svg class="age-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M4 5a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -14" />
@@ -725,7 +837,7 @@
         <span>محاسبه گر سن</span>
       </a>
 
-      <a class="empty-card unit-card" href="./unit.html" aria-label="تبدیل واحد">
+      <a class="empty-card unit-card" data-category="calculator" href="./unit.html" aria-label="تبدیل واحد">
         <svg class="unit-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M16 12v-8" />
@@ -735,7 +847,7 @@
         </svg>
         <span>تبدیل واحد</span>
       </a>
-      <a class="empty-card password-card" href="./password.html" aria-label="تولید رمز عبور">
+      <a class="empty-card password-card" data-category="utility" href="./password.html" aria-label="تولید رمز عبور">
         <svg class="password-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M11.5 21h-4.5a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2" />
@@ -746,7 +858,7 @@
         </svg>
         <span>تولید رمز عبور</span>
       </a>
-      <a class="empty-card file-format-card" href="./convert.html" aria-label="تبدیل فرمت فایل">
+      <a class="empty-card file-format-card" data-category="file" href="./convert.html" aria-label="تبدیل فرمت فایل">
         <svg class="file-format-card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0000ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M3 6a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
@@ -756,7 +868,7 @@
         </svg>
         <span>تبدیل فرمت فایل</span>
       </a>
-      <a class="empty-card expense-card" href="./expense.html" aria-label="تقسیم هزینه">
+      <a class="empty-card expense-card" data-category="finance" href="./expense.html" aria-label="تقسیم هزینه">
         <svg class="expense-card-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <path d="M11 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" fill="currentColor" />
@@ -770,6 +882,10 @@
 
   <script>
     const themeToggle = document.getElementById("theme-toggle");
+    const categoryButton = document.getElementById("category-button");
+    const categoryPanel = document.getElementById("category-panel");
+    const categoryOptions = document.querySelectorAll(".category-option");
+    const toolCards = document.querySelectorAll(".cards-grid > [data-category]");
     const menuButton = document.getElementById("menu-button");
     const menuPanel = document.getElementById("menu-panel");
     const menuBackdrop = document.getElementById("menu-backdrop");
@@ -789,6 +905,40 @@
     menuBackdrop.addEventListener("click", () => setMenuOpen(false));
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") setMenuOpen(false);
+    });
+
+    function setCategoryPanelOpen(isOpen) {
+      categoryPanel.classList.toggle("is-open", isOpen);
+      categoryButton.setAttribute("aria-expanded", String(isOpen));
+      categoryButton.setAttribute("aria-label", isOpen ? "بستن دسته‌بندی‌ها" : "باز کردن دسته‌بندی‌ها");
+      categoryPanel.setAttribute("aria-hidden", String(!isOpen));
+    }
+
+    categoryButton.addEventListener("click", () => {
+      setCategoryPanelOpen(categoryButton.getAttribute("aria-expanded") !== "true");
+    });
+
+    categoryOptions.forEach((option) => {
+      option.addEventListener("click", () => {
+        const selectedCategory = option.dataset.category;
+        categoryOptions.forEach((item) => {
+          item.setAttribute("aria-pressed", String(item === option));
+        });
+        toolCards.forEach((card) => {
+          card.hidden = selectedCategory !== "all" && card.dataset.category !== selectedCategory;
+        });
+        const selectedLabel = option.textContent.trim();
+        categoryButton.querySelector("span").textContent = selectedLabel;
+        setCategoryPanelOpen(false);
+      });
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".category-control")) setCategoryPanelOpen(false);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") setCategoryPanelOpen(false);
     });
 
     let savedTheme = null;
