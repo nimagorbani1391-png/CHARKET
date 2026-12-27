@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F8FAFC">
+  <meta name="description" content="تبدیل فرمت تصویر، سند، صوت و ویدئو در مرورگر و بدون ارسال فایل به سرور">
+  <title>تبدیل فرمت فایل | ابزار باکس هوشمند</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-soft: #F8FAFC;
+      --ink: #17211B;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --blue: #2563EB;
+      --blue-dark: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --green: #16A34A;
+      --green-soft: #F0FDF4;
+      --danger: #DC2626;
+      --shadow: 0 10px 30px rgba(15,23,42,.055);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: "Vazirmatn", sans-serif;
+      font-weight: 800;
+      -webkit-tap-highlight-color: rgba(37,99,235,.12);
+    }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: max(68px, env(safe-area-inset-top)) 16px max(30px, env(safe-area-inset-bottom));
+      transition: background .22s ease, color .22s ease;
+    }
+    body.dark-mode {
+      color-scheme: dark;
+      --page: #111827;
+      --surface: #1F2937;
+      --surface-soft: #172235;
+      --ink: #F3F4F6;
+      --muted: #A3AFBF;
+      --line: #374151;
+      --blue: #60A5FA;
+      --blue-dark: #3B82F6;
+      --blue-soft: #172B49;
+      --green: #4ADE80;
+      --green-soft: #183C28;
+      --danger: #F87171;
+      --shadow: 0 12px 32px rgba(0,0,0,.2);
+    }
+    button, input, select { font: inherit; }
+    button { touch-action: manipulation; }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, .drop-zone:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 3px;
+    }
+    [hidden] { display: none !important; }
+    .back-button, .theme-button {
+      position: fixed;
+      z-index: 5;
+      top: max(11px, env(safe-area-inset-top));
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 0;
+      border-radius: 13px;
+      background: transparent;
+      color: var(--blue);
+      cursor: pointer;
+      transition: background .18s ease, transform .18s ease;
+    }
+    .back-button { left: 14px; }
+    .theme-button { right: 14px; }
+    .back-button svg, .theme-button svg { width: 24px; height: 24px; }
+    .back-button:active, .theme-button:active { transform: scale(.91); background: var(--blue-soft); }
+    .page {
+      width: min(100%, 590px);
+      margin: 8px auto 0;
+      animation: pageEnter .48s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .heading { margin: 0 0 20px; text-align: center; }
+    h1 { margin: 0; font-size: clamp(22px, 5vw, 27px); line-height: 1.55; font-weight: 900; }
+    .category-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 8px;
+      margin-bottom: 13px;
+    }
+    .category-button {
+      display: flex;
+      min-width: 0;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 5px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+    .category-button svg { width: 18px; height: 18px; flex: 0 0 auto; }
+    .category-button[aria-pressed="true"] {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #FFFFFF;
+      box-shadow: 0 6px 15px rgba(37,99,235,.18);
+    }
+    .category-button:active { transform: scale(.97); }
+    .panel {
+      overflow: hidden;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 21px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      animation: panelEnter .52s .05s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .drop-zone {
+      display: flex;
+      min-height: 205px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      border: 1.5px dashed #93B4F7;
+      border-radius: 16px;
+      background: var(--blue-soft);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s ease, background .2s ease, transform .2s ease;
+    }
+    .drop-zone.is-dragging {
+      border-color: var(--blue);
+      background: var(--green-soft);
+      transform: scale(.994);
+    }
+    .upload-icon {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      place-items: center;
+      margin-bottom: 10px;
+      border-radius: 18px;
+      background: var(--surface);
+      color: var(--blue);
+      box-shadow: 0 5px 16px rgba(37,99,235,.08);
+    }
+    .upload-icon svg { width: 29px; height: 29px; }
+    .drop-title { margin: 0; font-size: 14px; font-weight: 900; }
+    .drop-hint { margin: 7px 0 14px; color: var(--muted); font-size: 10px; font-weight: 700; line-height: 2; }
+    .primary-button, .secondary-button, .download-button {
+      display: inline-flex;
+      min-height: 45px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 900;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+    .primary-button, .download-button {
+      background: var(--blue);
+      color: #FFFFFF;
+      box-shadow: 0 7px 17px rgba(37,99,235,.16);
+    }
+    .primary-button:hover:not(:disabled), .download-button:hover {
+      background: var(--blue-dark);
+      box-shadow: 0 9px 20px rgba(37,99,235,.2);
+      transform: translateY(-1px);
+    }
+    .secondary-button {
+      min-height: 39px;
+      padding: 7px 11px;
+      border-color: var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+    .secondary-button:hover { border-color: var(--blue); background: var(--blue-soft); }
+    .primary-button:active:not(:disabled), .secondary-button:active, .download-button:active { transform: translateY(1px) scale(.98); }
+    .primary-button:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+    .button-icon { width: 18px; height: 18px; flex: 0 0 auto; }
+    .file-input { display: none; }
+    .selected-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface-soft);
+      animation: reveal .3s ease both;
+    }
+    .file-preview {
+      display: block;
+      width: 70px;
+      height: 70px;
+      flex: 0 0 70px;
+      border-radius: 11px;
+      background: var(--surface);
+      object-fit: contain;
+    }
+    .file-symbol {
+      display: grid;
+      width: 54px;
+      height: 54px;
+      flex: 0 0 54px;
+      place-items: center;
+      border-radius: 13px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .file-symbol svg { width: 27px; height: 27px; }
+    .file-details { min-width: 0; flex: 1; }
+    .file-name {
+      overflow: hidden;
+      margin: 0 0 5px;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 900;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      direction: ltr;
+      text-align: right;
+    }
+    .file-meta { margin: 0 0 7px; color: var(--muted); font-size: 10px; font-weight: 700; line-height: 1.8; }
+    .change-button { min-height: 31px; padding: 4px 9px; font-size: 10px; }
+    .format-area {
+      display: grid;
+      grid-template-columns: minmax(0,1fr) 34px minmax(0,1fr);
+      align-items: end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .field-label { display: block; margin: 0 0 7px; color: var(--muted); font-size: 10px; font-weight: 800; }
+    .format-select {
+      width: 100%;
+      min-width: 0;
+      height: 45px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .format-select:disabled { opacity: .7; }
+    .format-arrow {
+      display: grid;
+      width: 34px;
+      height: 45px;
+      place-items: center;
+      color: var(--blue);
+    }
+    .format-arrow svg { width: 22px; height: 22px; }
+    .quality-wrap {
+      margin-top: 14px;
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface-soft);
+    }
+    .quality-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .quality-head label { color: var(--ink); font-size: 11px; font-weight: 900; }
+    .quality-value { color: var(--blue); font-size: 11px; font-weight: 900; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .quality-hint { margin: 5px 0 0; color: var(--muted); font-size: 9px; font-weight: 700; line-height: 1.8; }
+    .format-note {
+      margin: 10px 2px 0;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 2;
+    }
+    .actions { margin-top: 16px; }
+    .convert-button { width: 100%; min-height: 50px; font-size: 13px; }
+    .status {
+      min-height: 22px;
+      margin: 9px 3px 0;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.9;
+    }
+    .status[data-state="success"] { color: var(--green); }
+    .status[data-state="error"] { color: var(--danger); }
+    .progress-wrap { margin-top: 8px; }
+    .progress-track { overflow: hidden; height: 7px; border-radius: 99px; background: var(--line); }
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #60A5FA, #2563EB);
+      transition: width .24s ease;
+    }
+    .progress-label { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; color: var(--muted); font-size: 9px; font-weight: 700; }
+    .result {
+      margin-top: 17px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      animation: reveal .35s ease both;
+    }
+    .result-title { margin: 0 0 11px; font-size: 14px; font-weight: 900; }
+    .result-preview {
+      display: block;
+      width: 100%;
+      max-height: 220px;
+      margin-bottom: 11px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      object-fit: contain;
+    }
+    .stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+    .stat { min-width: 0; padding: 11px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
+    .stat-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 9px; font-weight: 700; }
+    .stat-value { display: block; overflow: hidden; color: var(--ink); font-size: 12px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+    .result-message { margin: 10px 2px 0; color: var(--muted); font-size: 10px; font-weight: 700; line-height: 2; }
+    .result-actions { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; margin-top: 12px; }
+    .download-button { min-width: 0; min-height: 47px; }
+    .privacy-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 14px 3px 0;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 2;
+    }
+    .privacy-note svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 2px; color: var(--green); }
+    .dependency-note { margin: 5px 3px 0; color: var(--muted); font-size: 9px; font-weight: 700; line-height: 1.9; }
+    @keyframes pageEnter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes panelEnter { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes reveal { from { opacity: .35; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @media (hover: hover) {
+      .back-button:hover, .theme-button:hover { background: var(--blue-soft); }
+      .secondary-button:hover { transform: translateY(-1px); }
+    }
+    @media (max-width: 390px) {
+      body { padding-right: 12px; padding-left: 12px; }
+      .panel { padding: 12px; }
+      .category-tabs { gap: 6px; }
+      .category-button { min-height: 45px; gap: 4px; font-size: 10px; }
+      .category-button svg { width: 16px; height: 16px; }
+      .format-area { gap: 5px; grid-template-columns: minmax(0,1fr) 27px minmax(0,1fr); }
+      .format-arrow { width: 27px; }
+      .selected-card { gap: 9px; padding: 9px; }
+      .file-preview { width: 60px; height: 60px; flex-basis: 60px; }
+      .file-symbol { width: 47px; height: 47px; flex-basis: 47px; }
+      .result-actions { grid-template-columns: 1fr; }
+      .secondary-button { min-height: 42px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <button class="back-button" id="back-button" type="button" aria-label="بازگشت">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/><path d="M9 12h11"/></svg>
+  </button>
+  <button class="theme-button" id="theme-button" type="button" aria-label="تغییر پوسته" aria-pressed="false">
+    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/></svg>
+  </button>
+
+  <main class="page">
+    <header class="heading"><h1>تبدیل فرمت فایل</h1></header>
+
+    <nav class="category-tabs" aria-label="دسته‌بندی فایل‌ها">
+      <button class="category-button" type="button" data-category="image" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        تصویر
+      </button>
+      <button class="category-button" type="button" data-category="document" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.8h8l5 5V21H6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 13h8M8 17h8"/></svg>
+        سند
+      </button>
+      <button class="category-button" type="button" data-category="audio" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        صوت
+      </button>
+      <button class="category-button" type="button" data-category="video" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>
+        ویدئو
+      </button>
+    </nav>
+
+    <section class="panel" aria-label="ابزار تبدیل فرمت فایل">
+      <section class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-label="انتخاب فایل یا رها کردن آن">
+        <div class="upload-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16.5v2A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg>
+        </div>
+        <p class="drop-title" id="drop-title">فایل تصویر را اینجا رها کن</p>
+        <p class="drop-hint" id="drop-hint">PNG، JPG و WebP · حداکثر ۵۰ مگابایت</p>
+        <button class="primary-button" id="choose-button" type="button">
+          <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          انتخاب فایل
+        </button>
+      </section>
+
+      <input class="file-input" id="file-input" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
+
+      <section class="selected-card" id="selected-card" hidden>
+        <img class="file-preview" id="file-preview" alt="پیش‌نمایش فایل" hidden>
+        <div class="file-symbol" id="file-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.8h8l5 5V21H6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>
+        </div>
+        <div class="file-details">
+          <p class="file-name" id="file-name"></p>
+          <p class="file-meta" id="file-meta"></p>
+          <button class="secondary-button change-button" id="change-button" type="button">انتخاب فایل دیگر</button>
+        </div>
+      </section>
+
+      <section id="conversion-settings" hidden>
+        <div class="format-area">
+          <div>
+            <label class="field-label" for="source-format">فرمت فعلی</label>
+            <select class="format-select" id="source-format" disabled aria-label="فرمت فعلی"></select>
+          </div>
+          <div class="format-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
+          </div>
+          <div>
+            <label class="field-label" for="target-format">تبدیل به</label>
+            <select class="format-select" id="target-format"></select>
+          </div>
+        </div>
+
+        <section class="quality-wrap" id="quality-wrap" hidden>
+          <div class="quality-head">
+            <label for="quality-range">کیفیت خروجی</label>
+            <output class="quality-value" id="quality-value" for="quality-range">۹۲٪</output>
+          </div>
+          <input id="quality-range" type="range" min="50" max="100" step="1" value="92">
+          <p class="quality-hint" id="quality-hint">کیفیت بالاتر، حجم فایل بیشتر. این گزینه برای JPG و WebP کاربرد دارد.</p>
+        </section>
+        <p class="format-note" id="format-note"></p>
+
+        <div class="actions">
+          <button class="primary-button convert-button" id="convert-button" type="button" disabled>
+            <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg>
+            تبدیل فایل
+          </button>
+          <div class="progress-wrap" id="progress-wrap" hidden>
+            <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+            <div class="progress-label"><span id="progress-text">در حال آماده‌سازی...</span><span id="progress-number">۰٪</span></div>
+          </div>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="result" id="result" hidden aria-live="polite">
+        <h2 class="result-title">فایل آماده است</h2>
+        <img class="result-preview" id="result-preview" alt="پیش‌نمایش فایل تبدیل‌شده" hidden>
+        <div class="stats">
+          <div class="stat"><span class="stat-label">حجم اولیه</span><strong class="stat-value" id="original-size">—</strong></div>
+          <div class="stat"><span class="stat-label">حجم خروجی</span><strong class="stat-value" id="final-size">—</strong></div>
+          <div class="stat"><span class="stat-label">فرمت خروجی</span><strong class="stat-value" id="final-format">—</strong></div>
+          <div class="stat"><span class="stat-label">تغییر حجم</span><strong class="stat-value" id="size-change">—</strong></div>
+        </div>
+        <p class="result-message" id="result-message"></p>
+        <div class="result-actions">
+          <a class="download-button" id="download-button" href="#" download>
+            <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+            دانلود فایل تبدیل‌شده
+          </a>
+          <button class="secondary-button" id="reset-button" type="button">فایل جدید</button>
+        </div>
+      </section>
+    </section>
+
+    <p class="privacy-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+      فایل انتخاب‌شده روی دستگاه خودت پردازش می‌شود و محتوای آن به سرور ارسال نمی‌شود.
+    </p>
+    <p class="dependency-note">برای خواندن PDF و DOCX ممکن است کتابخانهٔ لازم از اینترنت دریافت شود؛ خود فایل از دستگاه خارج نمی‌شود.</p>
+  </main>
+
+  <script>
+    "use strict";
+
+    const categories = {
+      image: {
+        title: "فایل تصویر را اینجا رها کن",
+        hint: "PNG، JPG و WebP · حداکثر ۵۰ مگابایت",
+        accept: "image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp",
+        maxBytes: 50 * 1024 * 1024
+      },
+      document: {
+        title: "فایل سند را اینجا رها کن",
+        hint: "TXT، HTML، PDF و DOCX · حداکثر ۳۰ مگابایت",
+        accept: "text/plain,text/html,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.txt,.html,.htm,.pdf,.docx",
+        maxBytes: 30 * 1024 * 1024
+      },
+      audio: {
+        title: "فایل صوتی را اینجا رها کن",
+        hint: "MP3، WAV، OGG، M4A و فرمت‌های قابل‌پخش · حداکثر ۶۰ مگابایت",
+        accept: "audio/*,.mp3,.wav,.ogg,.oga,.opus,.m4a,.aac,.flac",
+        maxBytes: 60 * 1024 * 1024
+      },
+      video: {
+        title: "فایل ویدئو را اینجا رها کن",
+        hint: "MP4، WebM، MOV و فرمت‌های قابل‌پخش · حداکثر ۱۰۰ مگابایت",
+        accept: "video/*,.mp4,.m4v,.mov,.webm,.ogv,.mkv",
+        maxBytes: 100 * 1024 * 1024
+      }
+    };
+
+    const formatLabels = {
+      png: "PNG", jpg: "JPG", webp: "WebP",
+      txt: "TXT", html: "HTML", pdf: "PDF", docx: "DOCX",
+      mp3: "MP3", wav: "WAV", ogg: "OGG", m4a: "M4A", aac: "AAC", flac: "FLAC", opus: "OPUS",
+      mp4: "MP4", mov: "MOV", webm: "WebM", mkv: "MKV", m4v: "M4V", ogv: "OGV"
+    };
+
+    const elements = {
+      fileInput: document.getElementById("file-input"),
+      dropZone: document.getElementById("drop-zone"),
+      dropTitle: document.getElementById("drop-title"),
+      dropHint: document.getElementById("drop-hint"),
+      chooseButton: document.getElementById("choose-button"),
+      changeButton: document.getElementById("change-button"),
+      selectedCard: document.getElementById("selected-card"),
+      filePreview: document.getElementById("file-preview"),
+      fileSymbol: document.getElementById("file-symbol"),
+      fileName: document.getElementById("file-name"),
+      fileMeta: document.getElementById("file-meta"),
+      settings: document.getElementById("conversion-settings"),
+      sourceFormat: document.getElementById("source-format"),
+      targetFormat: document.getElementById("target-format"),
+      qualityWrap: document.getElementById("quality-wrap"),
+      qualityRange: document.getElementById("quality-range"),
+      qualityValue: document.getElementById("quality-value"),
+      formatNote: document.getElementById("format-note"),
+      convertButton: document.getElementById("convert-button"),
+      status: document.getElementById("status"),
+      progressWrap: document.getElementById("progress-wrap"),
+      progressFill: document.getElementById("progress-fill"),
+      progressText: document.getElementById("progress-text"),
+      progressNumber: document.getElementById("progress-number"),
+      result: document.getElementById("result"),
+      resultPreview: document.getElementById("result-preview"),
+      originalSize: document.getElementById("original-size"),
+      finalSize: document.getElementById("final-size"),
+      finalFormat: document.getElementById("final-format"),
+      sizeChange: document.getElementById("size-change"),
+      resultMessage: document.getElementById("result-message"),
+      downloadButton: document.getElementById("download-button"),
+      resetButton: document.getElementById("reset-button"),
+      themeButton: document.getElementById("theme-button")
+    };
+
+    const numberFormatter = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });
+    const categoryButtons = Array.from(document.querySelectorAll(".category-button"));
+    let activeCategory = "image";
+    let selectedFile = null;
+    let selectedFormat = "";
+    let previewUrl = "";
+    let resultUrl = "";
+    let isBusy = false;
+    let pdfLibraryPromise = null;
+    let mammothLibraryPromise = null;
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return numberFormatter.format(bytes) + " بایت";
+      if (bytes < 1024 * 1024) return numberFormatter.format(bytes / 1024) + " کیلوبایت";
+      return numberFormatter.format(bytes / (1024 * 1024)) + " مگابایت";
+    }
+
+    function setStatus(message, state) {
+      elements.status.textContent = message || "";
+      elements.status.dataset.state = state || "idle";
+    }
+
+    function setProgress(value, message) {
+      const percent = Math.max(0, Math.min(100, Number(value) || 0));
+      elements.progressWrap.hidden = false;
+      elements.progressFill.style.width = percent + "%";
+      elements.progressNumber.textContent = numberFormatter.format(Math.round(percent)) + "٪";
+      if (message) elements.progressText.textContent = message;
+    }
+
+    function hideProgress() {
+      elements.progressWrap.hidden = true;
+      elements.progressFill.style.width = "0";
+    }
+
+    function revokeUrl(url) {
+      if (url) URL.revokeObjectURL(url);
+    }
+
+    function clearResult() {
+      revokeUrl(resultUrl);
+      resultUrl = "";
+      elements.downloadButton.removeAttribute("href");
+      elements.downloadButton.removeAttribute("download");
+      elements.resultPreview.removeAttribute("src");
+      elements.resultPreview.hidden = true;
+      elements.result.hidden = true;
+    }
+
+    function clearSelection() {
+      selectedFile = null;
+      selectedFormat = "";
+      revokeUrl(previewUrl);
+      previewUrl = "";
+      elements.filePreview.removeAttribute("src");
+      elements.filePreview.hidden = true;
+      elements.fileSymbol.hidden = false;
+      elements.selectedCard.hidden = true;
+      elements.settings.hidden = true;
+      elements.convertButton.disabled = true;
+      clearResult();
+      hideProgress();
+      setStatus("", "idle");
+      elements.fileInput.value = "";
+    }
+
+    function setCategory(category) {
+      if (isBusy || !categories[category]) return;
+      clearSelection();
+      activeCategory = category;
+      categoryButtons.forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.category === category));
+      });
+      elements.dropTitle.textContent = categories[category].title;
+      elements.dropHint.textContent = categories[category].hint;
+      elements.fileInput.accept = categories[category].accept;
+    }
+
+    function getExtension(name) {
+      const match = String(name || "").toLowerCase().match(/\.([a-z0-9]+)$/);
+      return match ? match[1] : "";
+    }
+
+    async function detectFormat(file) {
+      const extension = getExtension(file.name);
+      const mime = String(file.type || "").toLowerCase();
+
+      if (activeCategory === "image") {
+        const header = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+        if (header.length >= 8 && header[0] === 137 && header[1] === 80 && header[2] === 78 && header[3] === 71 && header[4] === 13 && header[5] === 10 && header[6] === 26 && header[7] === 10) return "png";
+        if (header.length >= 3 && header[0] === 255 && header[1] === 216 && header[2] === 255) return "jpg";
+        if (header.length >= 12 && String.fromCharCode(...header.slice(0, 4)) === "RIFF" && String.fromCharCode(...header.slice(8, 12)) === "WEBP") return "webp";
+        if (mime === "image/png" || extension === "png") return "png";
+        if (mime === "image/jpeg" || extension === "jpg" || extension === "jpeg") return "jpg";
+        if (mime === "image/webp" || extension === "webp") return "webp";
+        return "";
+      }
+
+      if (activeCategory === "document") {
+        if (extension === "txt" || mime === "text/plain") return "txt";
+        if (extension === "html" || extension === "htm" || mime === "text/html") return "html";
+        if (extension === "pdf" || mime === "application/pdf") return "pdf";
+        if (extension === "docx" || mime.indexOf("wordprocessingml") !== -1) return "docx";
+        return "";
+      }
+
+      if (activeCategory === "audio") {
+        const known = ["mp3", "wav", "ogg", "oga", "opus", "m4a", "aac", "flac"];
+        if (known.includes(extension)) return extension === "oga" ? "ogg" : extension;
+        if (mime.startsWith("audio/")) {
+          if (mime.includes("mpeg")) return "mp3";
+          if (mime.includes("wav")) return "wav";
+          if (mime.includes("ogg")) return "ogg";
+          if (mime.includes("mp4")) return "m4a";
+          if (mime.includes("aac")) return "aac";
+          return "audio";
+        }
+        return "";
+      }
+
+      const videoExtensions = ["mp4", "m4v", "mov", "webm", "ogv", "mkv"];
+      if (videoExtensions.includes(extension)) return extension;
+      if (mime.startsWith("video/")) {
+        if (mime.includes("webm")) return "webm";
+        if (mime.includes("quicktime")) return "mov";
+        if (mime.includes("ogg")) return "ogv";
+        return "mp4";
+      }
+      return "";
+    }
+
+    function targetOptionsFor(source) {
+      if (activeCategory === "image") {
+        return ["png", "jpg", "webp"].map(format => ({ value: format, label: formatLabels[format] }));
+      }
+      if (activeCategory === "document") {
+        const targets = { txt: ["html"], html: ["txt"], pdf: ["txt"], docx: ["txt"] };
+        return (targets[source] || []).map(format => ({ value: format, label: formatLabels[format] }));
+      }
+      if (activeCategory === "audio") return [{ value: "wav", label: "WAV" }];
+      if (activeCategory === "video") return [{ value: "webm", label: "WebM" }];
+      return [];
+    }
+
+    function updateQualityPanel() {
+      const show = activeCategory === "image" && ["jpg", "webp"].includes(elements.targetFormat.value);
+      elements.qualityWrap.hidden = !show;
+      elements.formatNote.textContent = "";
+      if (show && elements.targetFormat.value === "jpg") {
+        elements.formatNote.textContent = "اگر تصویر شفاف باشد، بخش‌های شفاف برای خروجی JPG با پس‌زمینهٔ سفید جایگزین می‌شوند.";
+      } else if (activeCategory === "document" && selectedFormat === "pdf") {
+        elements.formatNote.textContent = "فقط متن قابل‌انتخاب PDF استخراج می‌شود؛ فایل‌های اسکن‌شده بدون لایهٔ متنی پشتیبانی نمی‌شوند.";
+      } else if (activeCategory === "document" && selectedFormat === "docx") {
+        elements.formatNote.textContent = "متن سند استخراج می‌شود؛ جدول‌بندی، تصویرها و قالب‌بندی در خروجی TXT حفظ نمی‌شوند.";
+      } else if (activeCategory === "audio") {
+        elements.formatNote.textContent = "خروجی WAV با صدای PCM شانزده‌بیتی ساخته می‌شود؛ خواندن فایل به پشتیبانی مرورگر از کُدک آن وابسته است.";
+      } else if (activeCategory === "video") {
+        elements.formatNote.textContent = "خروجی WebM با ضبط پخش مرورگر ساخته می‌شود؛ حداکثر مدت هر ویدئو ۳ دقیقه است و پشتیبانی به مرورگر وابسته است.";
+      } else if (activeCategory === "document" && selectedFormat === "html") {
+        elements.formatNote.textContent = "تگ‌های اجرایی و محتوای script و style در تبدیل HTML به متن وارد خروجی نمی‌شوند.";
+      }
+    }
+
+    function updateTargetOptions(source) {
+      const options = targetOptionsFor(source);
+      elements.sourceFormat.replaceChildren();
+      elements.targetFormat.replaceChildren();
+      const sourceOption = document.createElement("option");
+      sourceOption.value = source;
+      sourceOption.textContent = formatLabels[source] || source.toUpperCase();
+      elements.sourceFormat.append(sourceOption);
+
+      options.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.value;
+        option.textContent = item.label;
+        elements.targetFormat.append(option);
+      });
+
+      elements.settings.hidden = options.length === 0;
+      elements.convertButton.disabled = options.length === 0;
+      updateQualityPanel();
+    }
+
+    async function chooseFile(file) {
+      if (!file || isBusy) return;
+      clearSelection();
+      const category = categories[activeCategory];
+
+      if (file.size > category.maxBytes) {
+        setStatus("حجم فایل از سقف مجاز این دسته بیشتر است: " + formatBytes(category.maxBytes) + ".", "error");
+        return;
+      }
+
+      setStatus("در حال بررسی فایل...", "idle");
+      let format = "";
+      try {
+        format = await detectFormat(file);
+      } catch (error) {
+        setStatus("خواندن مشخصات فایل ممکن نشد.", "error");
+        return;
+      }
+
+      if (!format) {
+        setStatus("این فایل با دستهٔ انتخاب‌شده سازگار نیست؛ فرمت فایل را بررسی کن.", "error");
+        return;
+      }
+
+      const options = targetOptionsFor(format);
+      if (!options.length) {
+        setStatus("برای این فرمت، تبدیل پشتیبانی‌شده‌ای در این دسته تعریف نشده است.", "error");
+        return;
+      }
+
+      selectedFile = file;
+      selectedFormat = format;
+      elements.fileName.textContent = file.name;
+      elements.fileName.title = file.name;
+      elements.fileMeta.textContent = (formatLabels[format] || format.toUpperCase()) + " · " + formatBytes(file.size);
+
+      if (activeCategory === "image") {
+        previewUrl = URL.createObjectURL(file);
+        elements.filePreview.src = previewUrl;
+        elements.filePreview.hidden = false;
+        elements.fileSymbol.hidden = true;
+      }
+
+      elements.selectedCard.hidden = false;
+      updateTargetOptions(format);
+      elements.convertButton.disabled = false;
+      setStatus("فایل آمادهٔ تبدیل است.", "success");
+    }
+
+    function setBusy(value) {
+      isBusy = value;
+      elements.convertButton.disabled = value || !selectedFile;
+      elements.chooseButton.disabled = value;
+      elements.changeButton.disabled = value;
+      elements.resetButton.disabled = value;
+      categoryButtons.forEach(button => { button.disabled = value; });
+    }
+
+    function extensionForFormat(format) {
+      if (format === "jpg") return "jpg";
+      return format;
+    }
+
+    function outputFileName(name, format) {
+      const base = String(name || "file").replace(/\.[^.]+$/, "") || "file";
+      return base + "-converted." + extensionForFormat(format);
+    }
+
+    function updateResult(outputBlob, targetFormat) {
+      clearResult();
+      resultUrl = URL.createObjectURL(outputBlob);
+      elements.downloadButton.href = resultUrl;
+      elements.downloadButton.download = outputFileName(selectedFile.name, targetFormat);
+      elements.originalSize.textContent = formatBytes(selectedFile.size);
+      elements.finalSize.textContent = formatBytes(outputBlob.size);
+      elements.finalFormat.textContent = formatLabels[targetFormat] || targetFormat.toUpperCase();
+
+      const difference = outputBlob.size - selectedFile.size;
+      if (difference < 0) {
+        const percentage = selectedFile.size ? Math.abs(difference) / selectedFile.size * 100 : 0;
+        elements.sizeChange.textContent = numberFormatter.format(Math.abs(difference) < 1024 ? Math.abs(difference) : Math.abs(difference) / (1024 * 1024)) + (Math.abs(difference) < 1024 ? " بایت کمتر" : " مگابایت کمتر");
+        elements.resultMessage.textContent = "حجم خروجی نسبت به فایل اصلی " + numberFormatter.format(percentage) + "٪ کمتر شده است.";
+      } else if (difference > 0) {
+        elements.sizeChange.textContent = formatBytes(difference) + " بیشتر";
+        elements.resultMessage.textContent = "خروجی با فرمت جدید ساخته شد؛ این فرمت در این فایل حجم بیشتری ایجاد کرده است.";
+      } else {
+        elements.sizeChange.textContent = "بدون تغییر";
+        elements.resultMessage.textContent = "تبدیل انجام شد و حجم فایل تغییر محسوسی نداشت.";
+      }
+
+      if (activeCategory === "image" && outputBlob.type.startsWith("image/")) {
+        elements.resultPreview.src = resultUrl;
+        elements.resultPreview.hidden = false;
+      }
+      elements.result.hidden = false;
+    }
+
+    function canvasToBlob(canvas, mime, quality) {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(blob => {
+          if (blob) resolve(blob);
+          else reject(new Error("ساخت فایل خروجی تصویری ممکن نشد."));
+        }, mime, quality);
+      });
+    }
+
+    async function convertImage(file, target) {
+      setProgress(12, "در حال بارگذاری تصویر...");
+      if (!("createImageBitmap" in window)) throw new Error("مرورگر این دستگاه از پردازش مستقیم تصویر پشتیبانی نمی‌کند.");
+      const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+      try {
+        if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > 40000000) {
+          throw new Error("ابعاد تصویر برای پردازش امن در مرورگر بیش از حد بزرگ است.");
+        }
+        setProgress(38, "در حال آماده‌سازی تصویر...");
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        const context = canvas.getContext("2d", { alpha: target !== "jpg" });
+        if (!context) throw new Error("ساخت بوم پردازش تصویر ممکن نشد.");
+        if (target === "jpg") {
+          context.fillStyle = "#FFFFFF";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        context.drawImage(bitmap, 0, 0);
+        setProgress(72, "در حال تولید فایل خروجی...");
+        const mime = target === "jpg" ? "image/jpeg" : target === "png" ? "image/png" : "image/webp";
+        const quality = Number(elements.qualityRange.value) / 100;
+        const blob = await canvasToBlob(canvas, mime, target === "png" ? undefined : quality);
+        setProgress(100, "تبدیل تصویر انجام شد.");
+        return blob;
+      } finally {
+        bitmap.close();
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    async function loadPdfLibrary() {
+      if (!pdfLibraryPromise) {
+        pdfLibraryPromise = import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs").then(pdfjs => {
+          pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+          return pdfjs;
+        }).catch(error => {
+          pdfLibraryPromise = null;
+          throw new Error("کتابخانهٔ خواندن PDF بارگذاری نشد؛ اتصال اینترنت را بررسی کن.");
+        });
+      }
+      return pdfLibraryPromise;
+    }
+
+    function loadMammothLibrary() {
+      if (window.mammoth) return Promise.resolve(window.mammoth);
+      if (!mammothLibraryPromise) {
+        mammothLibraryPromise = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js";
+          script.async = true;
+          script.onload = () => window.mammoth ? resolve(window.mammoth) : reject(new Error("کتابخانهٔ خواندن DOCX در دسترس نیست."));
+          script.onerror = () => reject(new Error("کتابخانهٔ خواندن DOCX بارگذاری نشد؛ اتصال اینترنت را بررسی کن."));
+          document.head.append(script);
+        }).catch(error => {
+          mammothLibraryPromise = null;
+          throw error;
+        });
+      }
+      return mammothLibraryPromise;
+    }
+
+    async function convertDocument(file, source, target) {
+      setProgress(14, "در حال خواندن سند...");
+      if (source === "txt" && target === "html") {
+        const raw = await file.text();
+        setProgress(60, "در حال ساخت سند HTML...");
+        const html = "<!doctype html>\n<html lang=\"fa\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>" + escapeHtml(file.name.replace(/\.[^.]+$/, "")) + "</title>\n<style>body{font-family:Tahoma,sans-serif;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere;padding:24px}</style>\n</head>\n<body>" + escapeHtml(raw) + "</body>\n</html>";
+        setProgress(100, "سند HTML آماده شد.");
+        return new Blob([html], { type: "text/html;charset=utf-8" });
+      }
+
+      if (source === "html" && target === "txt") {
+        const raw = await file.text();
+        const documentParser = new DOMParser();
+        const parsed = documentParser.parseFromString(raw, "text/html");
+        parsed.querySelectorAll("script,style,noscript,template").forEach(node => node.remove());
+        const plainText = (parsed.body ? parsed.body.textContent : parsed.documentElement.textContent)
+          .replace(/\u00a0/g, " ")
+          .replace(/[ \t]+\n/g, "\n")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim();
+        setProgress(100, "متن سند استخراج شد.");
+        return new Blob([plainText], { type: "text/plain;charset=utf-8" });
+      }
+
+      if (source === "pdf" && target === "txt") {
+        setProgress(24, "در حال بارگذاری موتور PDF...");
+        const pdfjs = await loadPdfLibrary();
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        setProgress(42, "در حال استخراج متن PDF...");
+        const pdf = await pdfjs.getDocument({ data: bytes }).promise;
+        if (pdf.numPages > 300) throw new Error("این PDF بیش از ۳۰۰ صفحه دارد؛ برای پردازش مطمئن‌تر آن را به چند فایل تقسیم کن.");
+        const pages = [];
+        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+          const page = await pdf.getPage(pageNumber);
+          const content = await page.getTextContent();
+          let line = "";
+          const lines = [];
+          content.items.forEach(item => {
+            line += item.str || "";
+            if (item.hasEOL) {
+              lines.push(line);
+              line = "";
+            } else {
+              line += " ";
+            }
+          });
+          if (line.trim()) lines.push(line);
+          pages.push(lines.join("\n").trim());
+          setProgress(42 + (pageNumber / pdf.numPages) * 52, "در حال استخراج صفحهٔ " + numberFormatter.format(pageNumber) + " از " + numberFormatter.format(pdf.numPages));
+        }
+        const text = pages.filter(Boolean).join("\n\n");
+        if (!text.trim()) throw new Error("متن قابل استخراجی پیدا نشد؛ احتمالاً PDF اسکن‌شده یا تصویری است.");
+        setProgress(100, "استخراج متن PDF کامل شد.");
+        return new Blob([text], { type: "text/plain;charset=utf-8" });
+      }
+
+      if (source === "docx" && target === "txt") {
+        setProgress(22, "در حال آماده‌سازی خواندن DOCX...");
+        const mammoth = await loadMammothLibrary();
+        const arrayBuffer = await file.arrayBuffer();
+        setProgress(60, "در حال استخراج متن سند...");
+        const result = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+        if (!result.value.trim()) throw new Error("متنی از این سند DOCX استخراج نشد.");
+        setProgress(100, "استخراج متن DOCX کامل شد.");
+        return new Blob([result.value], { type: "text/plain;charset=utf-8" });
+      }
+
+      throw new Error("این مسیر تبدیل پشتیبانی نمی‌شود.");
+    }
+
+    function encodeWav(audioBuffer) {
+      const channels = audioBuffer.numberOfChannels;
+      const sampleRate = audioBuffer.sampleRate;
+      const frames = audioBuffer.length;
+      const bytesPerSample = 2;
+      const blockAlign = channels * bytesPerSample;
+      const dataSize = frames * blockAlign;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      function writeText(offset, value) {
+        for (let index = 0; index < value.length; index += 1) view.setUint8(offset + index, value.charCodeAt(index));
+      }
+
+      writeText(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeText(8, "WAVE");
+      writeText(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, channels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * blockAlign, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, 16, true);
+      writeText(36, "data");
+      view.setUint32(40, dataSize, true);
+
+      const channelData = [];
+      for (let channel = 0; channel < channels; channel += 1) channelData.push(audioBuffer.getChannelData(channel));
+      let offset = 44;
+      for (let frame = 0; frame < frames; frame += 1) {
+        for (let channel = 0; channel < channels; channel += 1) {
+          const sample = Math.max(-1, Math.min(1, channelData[channel][frame]));
+          view.setInt16(offset, sample < 0 ? sample * 32768 : sample * 32767, true);
+          offset += 2;
+        }
+      }
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    async function convertAudio(file) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) throw new Error("مرورگر این دستگاه از پردازش صوت پشتیبانی نمی‌کند.");
+      setProgress(15, "در حال بارگذاری فایل صوتی...");
+      const context = new AudioContextClass();
+      try {
+        const data = await file.arrayBuffer();
+        setProgress(34, "در حال رمزگشایی صدا...");
+        const audioBuffer = await context.decodeAudioData(data);
+        if (audioBuffer.duration > 600) throw new Error("مدت فایل صوتی بیشتر از ۱۰ دقیقه است؛ برای جلوگیری از مصرف بیش از حد حافظه، فایل کوتاه‌تری انتخاب کن.");
+        if (audioBuffer.numberOfChannels > 8) throw new Error("تعداد کانال‌های این فایل صوتی پشتیبانی نمی‌شود.");
+        setProgress(72, "در حال ساخت فایل WAV...");
+        const output = encodeWav(audioBuffer);
+        setProgress(100, "تبدیل صوت انجام شد.");
+        return output;
+      } catch (error) {
+        if (error && error.message && error.message.startsWith("مدت فایل")) throw error;
+        if (error && error.message && error.message.startsWith("تعداد کانال")) throw error;
+        throw new Error("مرورگر نتوانست این کُدک صوتی را بخواند؛ یک فایل صوتی رایج‌تر انتخاب کن.");
+      } finally {
+        await context.close().catch(() => {});
+      }
+    }
+
+    async function convertVideo(file) {
+      if (!window.MediaRecorder) throw new Error("این مرورگر از ساخت خروجی WebM پشتیبانی نمی‌کند.");
+      setProgress(8, "در حال آماده‌سازی ویدئو...");
+      const sourceUrl = URL.createObjectURL(file);
+      const video = document.createElement("video");
+      video.preload = "auto";
+      video.playsInline = true;
+      video.src = sourceUrl;
+
+      try {
+        await new Promise((resolve, reject) => {
+          const timeout = window.setTimeout(() => reject(new Error("خواندن مشخصات ویدئو بیش از حد طول کشید.")), 15000);
+          video.onloadedmetadata = () => { window.clearTimeout(timeout); resolve(); };
+          video.onerror = () => { window.clearTimeout(timeout); reject(new Error("مرورگر نتوانست این ویدئو یا کُدک آن را باز کند.")); };
+        });
+
+        if (!Number.isFinite(video.duration) || video.duration <= 0) throw new Error("مدت ویدئو قابل تشخیص نیست.");
+        if (video.duration > 180) throw new Error("مدت ویدئو بیشتر از ۳ دقیقه است؛ برای جلوگیری از مصرف زیاد حافظه، فایل کوتاه‌تری انتخاب کن.");
+
+        const capture = video.captureStream || video.mozCaptureStream;
+        if (!capture) throw new Error("این مرورگر امکان دریافت جریان ویدئوی در حال پخش را ندارد؛ از مرورگر دیگری استفاده کن.");
+        const stream = capture.call(video);
+        const preferredTypes = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+        const mimeType = preferredTypes.find(type => MediaRecorder.isTypeSupported(type));
+        if (!mimeType) {
+          stream.getTracks().forEach(track => track.stop());
+          throw new Error("کُدک WebM در این مرورگر پشتیبانی نمی‌شود.");
+        }
+
+        setProgress(18, "در حال ضبط خروجی WebM...");
+        return await new Promise((resolve, reject) => {
+          const chunks = [];
+          let settled = false;
+          let recorder;
+          const cleanup = () => {
+            video.pause();
+            video.removeAttribute("src");
+            video.load();
+            URL.revokeObjectURL(sourceUrl);
+            stream.getTracks().forEach(track => track.stop());
+          };
+          const fail = error => {
+            if (settled) return;
+            settled = true;
+            try { if (recorder && recorder.state !== "inactive") recorder.stop(); } catch (stopError) {}
+            cleanup();
+            reject(error instanceof Error ? error : new Error("تبدیل ویدئو انجام نشد."));
+          };
+
+          try {
+            recorder = new MediaRecorder(stream, { mimeType: mimeType, videoBitsPerSecond: 2200000, audioBitsPerSecond: 128000 });
+          } catch (error) {
+            cleanup();
+            reject(new Error("ساخت ضبط‌کنندهٔ WebM در این مرورگر ممکن نشد."));
+            return;
+          }
+
+          recorder.ondataavailable = event => {
+            if (event.data && event.data.size) chunks.push(event.data);
+          };
+          recorder.onerror = () => fail(new Error("هنگام ضبط ویدئو خطایی رخ داد."));
+          recorder.onstop = () => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            if (!chunks.length) {
+              reject(new Error("داده‌ای برای ساخت فایل WebM دریافت نشد."));
+              return;
+            }
+            resolve(new Blob(chunks, { type: recorder.mimeType || "video/webm" }));
+          };
+          video.ontimeupdate = () => {
+            const percent = video.duration ? 18 + (video.currentTime / video.duration) * 78 : 18;
+            setProgress(percent, "در حال تبدیل ویدئو...");
+          };
+          video.onended = () => {
+            setProgress(100, "ساخت خروجی ویدئو کامل شد.");
+            if (recorder && recorder.state !== "inactive") recorder.stop();
+          };
+
+          recorder.start(700);
+          video.play().catch(() => fail(new Error("پخش ویدئو توسط مرورگر آغاز نشد؛ مجوز پخش رسانه را بررسی کن.")));
+        });
+      } catch (error) {
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        URL.revokeObjectURL(sourceUrl);
+        throw error;
+      }
+    }
+
+    async function convertSelectedFile() {
+      if (!selectedFile || isBusy) return;
+      const target = elements.targetFormat.value;
+      if (!target) return;
+
+      setBusy(true);
+      clearResult();
+      hideProgress();
+      setStatus("تبدیل در حال انجام است؛ صفحه را نبند.", "idle");
+
+      try {
+        let outputBlob;
+        if (activeCategory === "image") {
+          outputBlob = await convertImage(selectedFile, target);
+        } else if (activeCategory === "document") {
+          outputBlob = await convertDocument(selectedFile, selectedFormat, target);
+        } else if (activeCategory === "audio") {
+          outputBlob = await convertAudio(selectedFile);
+        } else if (activeCategory === "video") {
+          outputBlob = await convertVideo(selectedFile);
+        } else {
+          throw new Error("دسته‌بندی فایل معتبر نیست.");
+        }
+
+        if (!(outputBlob instanceof Blob) || !outputBlob.size) throw new Error("فایل خروجی خالی است و قابل دانلود نیست.");
+        updateResult(outputBlob, target);
+        setProgress(100, "تبدیل با موفقیت انجام شد.");
+        setStatus("فایل با موفقیت تبدیل شد و آمادهٔ دانلود است.", "success");
+      } catch (error) {
+        const message = error && error.message ? error.message : "تبدیل فایل انجام نشد.";
+        setStatus(message, "error");
+        if (elements.progressWrap.hidden) setProgress(0, "تبدیل کامل نشد.");
+      } finally {
+        setBusy(false);
+        elements.convertButton.disabled = !selectedFile;
+      }
+    }
+
+    function openFilePicker() {
+      if (!isBusy) elements.fileInput.click();
+    }
+
+    categoryButtons.forEach(button => {
+      button.addEventListener("click", () => setCategory(button.dataset.category));
+    });
+
+    elements.chooseButton.addEventListener("click", event => {
+      event.stopPropagation();
+      openFilePicker();
+    });
+    elements.changeButton.addEventListener("click", openFilePicker);
+    elements.dropZone.addEventListener("click", event => {
+      if (event.target.closest("button")) return;
+      openFilePicker();
+    });
+    elements.dropZone.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openFilePicker();
+      }
+    });
+    elements.fileInput.addEventListener("change", async event => {
+      const file = event.target.files && event.target.files[0];
+      await chooseFile(file);
+      elements.fileInput.value = "";
+    });
+    ["dragenter", "dragover"].forEach(eventName => {
+      elements.dropZone.addEventListener(eventName, event => {
+        event.preventDefault();
+        elements.dropZone.classList.add("is-dragging");
+      });
+    });
+    ["dragleave", "drop"].forEach(eventName => {
+      elements.dropZone.addEventListener(eventName, event => {
+        event.preventDefault();
+        elements.dropZone.classList.remove("is-dragging");
+      });
+    });
+    elements.dropZone.addEventListener("drop", async event => {
+      if (isBusy) return;
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      await chooseFile(file);
+    });
+
+    elements.targetFormat.addEventListener("change", updateQualityPanel);
+    elements.qualityRange.addEventListener("input", () => {
+      elements.qualityValue.textContent = numberFormatter.format(Number(elements.qualityRange.value)) + "٪";
+    });
+    elements.convertButton.addEventListener("click", convertSelectedFile);
+
+    elements.resetButton.addEventListener("click", () => {
+      if (isBusy) return;
+      clearSelection();
+    });
+
+    elements.backButton = document.getElementById("back-button");
+    elements.backButton.addEventListener("click", () => {
+      if (history.length > 1) history.back();
+      else location.href = "./index.html";
+    });
+
+    function updateThemeButton() {
+      const dark = document.body.classList.contains("dark-mode");
+      elements.themeButton.setAttribute("aria-pressed", String(dark));
+      elements.themeButton.setAttribute("aria-label", dark ? "فعال کردن حالت روشن" : "فعال کردن حالت تاریک");
+      elements.themeButton.querySelector(".sun-icon").hidden = dark;
+      elements.themeButton.querySelector(".moon-icon").hidden = !dark;
+    }
+
+    try {
+      if (localStorage.getItem("charket-theme") === "dark") document.body.classList.add("dark-mode");
+    } catch (error) {}
+    updateThemeButton();
+
+    elements.themeButton.addEventListener("click", () => {
+      const dark = document.body.classList.toggle("dark-mode");
+      try { localStorage.setItem("charket-theme", dark ? "dark" : "light"); } catch (error) {}
+      updateThemeButton();
+    });
+
+    elements.fileInput.accept = categories.image.accept;
+  </script>
+</body>
+</html>
