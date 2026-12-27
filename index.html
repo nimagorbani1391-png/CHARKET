@@ -462,6 +462,25 @@
       color: #4ADE80;
     }
 
+    /* Mobile: keep the collapsed category indicator pointing right ( > ). */
+    @media (max-width: 600px) {
+      .category-button {
+        direction: ltr;
+      }
+
+      .category-chevron {
+        display: block;
+        flex: 0 0 13px;
+        width: 13px;
+        height: 13px;
+        transform: rotate(0deg) !important;
+      }
+
+      .category-button[aria-expanded="true"] .category-chevron {
+        transform: rotate(90deg) !important;
+      }
+    }
+
     @media (max-width: 380px) {
       .search-controls { gap: 7px; }
       .category-control { flex-basis: 68px; }
