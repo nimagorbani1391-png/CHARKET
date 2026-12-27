@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F8FAFC">
+  <meta name="description" content="تبدیل سریع و دقیق واحدهای طول، وزن، دما، مساحت، حجم، سرعت، زمان، اطلاعات دیجیتال، فشار و انرژی">
+  <title>تبدیل واحد | ابزار باکس هوشمند</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --green: #16A34A;
+      --green-dark: #15803D;
+      --blue: #2563EB;
+      --ink: #17211B;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --surface: #F8FAFC;
+      --white: #FFFFFF;
+      --soft-green: #F0FDF4;
+      --soft-blue: #EFF6FF;
+      --danger: #DC2626;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: "Vazirmatn", sans-serif;
+      font-weight: 800;
+      -webkit-tap-highlight-color: rgba(22,163,74,.12);
+    }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: max(72px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+    }
+    button, input { font: inherit; }
+    button { touch-action: manipulation; }
+    .back-button {
+      position: fixed;
+      z-index: 30;
+      top: max(12px, env(safe-area-inset-top));
+      left: 16px;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--green);
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease;
+    }
+    .back-button svg { width: 26px; height: 26px; }
+    .back-button:active { transform: translateX(-3px) scale(.96); background: var(--soft-green); }
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 3px;
+    }
+    .page {
+      width: min(100%, 590px);
+      margin: 8px auto 0;
+      animation: pageEnter .52s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .heading { margin: 0 0 21px; text-align: center; }
+    h1 { margin: 0; font-size: clamp(23px, 6vw, 27px); line-height: 1.5; font-weight: 900; }
+    .subtitle { margin: 5px 0 0; color: var(--muted); font-size: 12px; font-weight: 800; line-height: 1.9; }
+    .panel {
+      position: relative;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 21px;
+      background: var(--white);
+      box-shadow: 0 9px 28px rgba(15,23,42,.05);
+      animation: panelEnter .58s .06s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .section-label {
+      display: block;
+      margin: 0 2px 10px;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .category-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      padding: 2px 1px 9px;
+      scrollbar-width: none;
+      scroll-snap-type: x proximity;
+    }
+    .category-scroll::-webkit-scrollbar { display: none; }
+    .category-button {
+      display: inline-flex;
+      flex: 0 0 auto;
+      min-width: 91px;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border: 1px solid #DCE5F2;
+      border-radius: 12px;
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+      cursor: pointer;
+      scroll-snap-align: start;
+      transition: transform .18s ease, color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .category-symbol {
+      display: grid;
+      flex: 0 0 23px;
+      width: 23px;
+      height: 23px;
+      place-items: center;
+      border-radius: 8px;
+      background: #F1F5F9;
+      color: #64748B;
+      direction: ltr;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .category-button[aria-pressed="true"] {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #FFFFFF;
+      box-shadow: 0 5px 13px rgba(37,99,235,.17);
+    }
+    .category-button[aria-pressed="true"] .category-symbol {
+      background: rgba(255,255,255,.18);
+      color: #FFFFFF;
+    }
+    .category-button:active { transform: scale(.96); }
+    .divider { height: 1px; margin: 8px 0 17px; background: #F1F5F9; }
+    .amount-wrap { margin-bottom: 17px; }
+    .amount-field {
+      display: flex;
+      min-height: 58px;
+      align-items: center;
+      gap: 10px;
+      padding: 0 15px;
+      border: 1px solid #DCE5E0;
+      border-radius: 14px;
+      background: #FCFDFC;
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .amount-field:focus-within {
+      border-color: var(--green);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(22,163,74,.08);
+    }
+    .amount-field svg { flex: 0 0 21px; width: 21px; height: 21px; color: var(--green); }
+    #amount-input {
+      width: 100%;
+      min-width: 0;
+      height: 54px;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      direction: ltr;
+      text-align: left;
+      font-size: 20px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    #amount-input::placeholder { color: #A3A3A3; font-size: 15px; font-weight: 700; }
+    .unit-label { margin-bottom: 9px; }
+    .unit-picker {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+    }
+    .unit-picker.is-open { z-index: 15; }
+    .unit-trigger {
+      display: flex;
+      width: 100%;
+      min-height: 63px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border: 1px solid #DCE5E0;
+      border-radius: 14px;
+      background: #FFFFFF;
+      color: var(--ink);
+      text-align: right;
+      cursor: pointer;
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease, transform .18s ease;
+    }
+    .unit-trigger:hover { border-color: #86D6A3; background: #FCFFFD; }
+    .unit-trigger[aria-expanded="true"] {
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(22,163,74,.08);
+    }
+    .trigger-copy { display: grid; min-width: 0; gap: 2px; }
+    .trigger-caption { color: var(--muted); font-size: 10px; font-weight: 800; }
+    .trigger-value {
+      overflow: hidden;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 900;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .trigger-chevron {
+      flex: 0 0 20px;
+      width: 20px;
+      height: 20px;
+      color: var(--green);
+      transition: transform .2s ease;
+    }
+    .unit-trigger[aria-expanded="true"] .trigger-chevron { transform: rotate(180deg); }
+    .unit-menu {
+      position: absolute;
+      top: calc(100% + 7px);
+      right: 0;
+      left: 0;
+      z-index: 20;
+      padding: 10px;
+      border: 1px solid #DCE5E0;
+      border-radius: 15px;
+      background: #FFFFFF;
+      box-shadow: 0 14px 32px rgba(15,23,42,.15);
+      animation: menuEnter .16s ease both;
+    }
+    .unit-menu[hidden] { display: none; }
+    .unit-search-wrap {
+      display: flex;
+      min-height: 42px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 10px;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      background: #F8FAFC;
+    }
+    .unit-search-wrap svg { flex: 0 0 17px; width: 17px; height: 17px; color: #94A3B8; }
+    .unit-search {
+      width: 100%;
+      min-width: 0;
+      height: 39px;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .unit-search:focus-visible { outline: 0; }
+    .unit-options {
+      display: grid;
+      max-height: 210px;
+      gap: 4px;
+      overflow-y: auto;
+      margin-top: 8px;
+      overscroll-behavior: contain;
+    }
+    .unit-option {
+      display: flex;
+      min-height: 41px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: #334155;
+      text-align: right;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background .16s ease, border-color .16s ease, color .16s ease;
+    }
+    .unit-option:hover { border-color: #DCFCE7; background: #F7FEF8; }
+    .unit-option[aria-pressed="true"] {
+      border-color: #BFDBFE;
+      background: var(--soft-blue);
+      color: #1D4ED8;
+    }
+    .option-check { width: 16px; height: 16px; opacity: 0; color: var(--blue); }
+    .unit-option[aria-pressed="true"] .option-check { opacity: 1; }
+    .no-units {
+      margin: 8px 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .swap-row { display: flex; justify-content: center; margin: 9px 0; }
+    .swap-button {
+      display: grid;
+      width: 39px;
+      height: 39px;
+      place-items: center;
+      padding: 0;
+      border: 1px solid #BBF7D0;
+      border-radius: 50%;
+      background: var(--soft-green);
+      color: var(--green-dark);
+      cursor: pointer;
+      transition: transform .24s cubic-bezier(.2,.8,.2,1), background .2s ease, box-shadow .2s ease;
+    }
+    .swap-button svg { width: 20px; height: 20px; }
+    .swap-button:hover { background: #DCFCE7; box-shadow: 0 4px 11px rgba(22,163,74,.12); }
+    .swap-button:active { transform: rotate(180deg) scale(.92); }
+    .result-card {
+      margin-top: 19px;
+      padding: 17px 15px 14px;
+      border: 1px solid #BBF7D0;
+      border-radius: 17px;
+      background: linear-gradient(145deg, #FFFFFF 0%, #F4FDF6 100%);
+      text-align: center;
+      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+    .result-caption { margin: 0 0 7px; color: #64748B; font-size: 11px; font-weight: 900; }
+    .result-main {
+      display: flex;
+      min-height: 47px;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px;
+      direction: ltr;
+    }
+    #result-value {
+      overflow-wrap: anywhere;
+      color: var(--green-dark);
+      font-size: clamp(25px, 7vw, 34px);
+      font-weight: 900;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    #result-unit { color: #475569; font-size: 13px; font-weight: 900; }
+    .result-summary {
+      min-height: 23px;
+      margin: 5px 0 0;
+      color: #64748B;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.9;
+      overflow-wrap: anywhere;
+    }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .action-button {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+    .action-button svg { flex: 0 0 17px; width: 17px; height: 17px; }
+    .copy-button {
+      background: var(--green);
+      color: #FFFFFF;
+      box-shadow: 0 6px 14px rgba(22,163,74,.15);
+    }
+    .copy-button:hover:not(:disabled) { background: var(--green-dark); box-shadow: 0 8px 17px rgba(22,163,74,.2); transform: translateY(-1px); }
+    .clear-button { border-color: #FECACA; background: #FEF2F2; color: var(--danger); }
+    .clear-button:hover { border-color: #FCA5A5; background: #FEE2E2; }
+    .action-button:active:not(:disabled) { transform: translateY(1px) scale(.98); }
+    .action-button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+    .helper-note {
+      min-height: 20px;
+      margin: 12px 3px 0;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.9;
+      text-align: center;
+    }
+    .status {
+      min-height: 20px;
+      margin: 2px 3px 0;
+      color: var(--green-dark);
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.8;
+      text-align: center;
+    }
+    .status[data-state="error"] { color: var(--danger); }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(9px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes panelEnter {
+      from { opacity: 0; transform: translateY(13px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes menuEnter {
+      from { opacity: 0; transform: translateY(-4px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (max-width: 380px) {
+      body { padding-right: 12px; padding-left: 12px; }
+      .panel { padding: 13px; border-radius: 18px; }
+      .category-button { min-width: 85px; padding-right: 9px; padding-left: 9px; }
+      .unit-trigger { min-height: 59px; padding-right: 11px; padding-left: 10px; }
+      .actions { gap: 8px; }
+      .action-button { padding-right: 8px; padding-left: 8px; font-size: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="back-button" href="./index.html" aria-label="بازگشت به صفحه اصلی">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+  </a>
+
+  <main class="page">
+    <header class="heading">
+      <h1>تبدیل واحد</h1>
+      <p class="subtitle">مقدار را وارد کن، واحدها را انتخاب کن و نتیجه را همان لحظه ببین.</p>
+    </header>
+
+    <section class="panel" aria-label="ابزار تبدیل واحد">
+      <span class="section-label">دسته‌بندی واحدها</span>
+      <div class="category-scroll" id="category-list" aria-label="انتخاب دسته‌بندی">
+        <button class="category-button" type="button" data-category="length" aria-pressed="true"><span class="category-symbol">↔</span><span>طول</span></button>
+        <button class="category-button" type="button" data-category="mass" aria-pressed="false"><span class="category-symbol">kg</span><span>وزن</span></button>
+        <button class="category-button" type="button" data-category="temperature" aria-pressed="false"><span class="category-symbol">°C</span><span>دما</span></button>
+        <button class="category-button" type="button" data-category="area" aria-pressed="false"><span class="category-symbol">m²</span><span>مساحت</span></button>
+        <button class="category-button" type="button" data-category="volume" aria-pressed="false"><span class="category-symbol">L</span><span>حجم</span></button>
+        <button class="category-button" type="button" data-category="speed" aria-pressed="false"><span class="category-symbol">km/h</span><span>سرعت</span></button>
+        <button class="category-button" type="button" data-category="time" aria-pressed="false"><span class="category-symbol">◷</span><span>زمان</span></button>
+        <button class="category-button" type="button" data-category="digital" aria-pressed="false"><span class="category-symbol">GB</span><span>اطلاعات دیجیتال</span></button>
+        <button class="category-button" type="button" data-category="pressure" aria-pressed="false"><span class="category-symbol">Pa</span><span>فشار</span></button>
+        <button class="category-button" type="button" data-category="energy" aria-pressed="false"><span class="category-symbol">J</span><span>انرژی</span></button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="amount-wrap">
+        <label class="section-label" for="amount-input">مقدار ورودی</label>
+        <div class="amount-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h16M4 17h16M8 4v6m8 4v6"/>
+          </svg>
+          <input id="amount-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="مثلاً 100" aria-label="مقدار برای تبدیل">
+        </div>
+      </div>
+
+      <span class="section-label unit-label">واحدها</span>
+      <div class="unit-picker" id="from-picker">
+        <button class="unit-trigger" id="from-trigger" type="button" aria-expanded="false" aria-controls="from-menu">
+          <span class="trigger-copy"><span class="trigger-caption">تبدیل از</span><strong class="trigger-value" id="from-value">متر (m)</strong></span>
+          <svg class="trigger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="unit-menu" id="from-menu" hidden>
+          <label class="unit-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+            <input class="unit-search" id="from-search" type="search" placeholder="جستجوی واحد..." autocomplete="off" aria-label="جستجوی واحد مبدأ">
+          </label>
+          <div class="unit-options" id="from-options"></div>
+        </div>
+      </div>
+
+      <div class="swap-row">
+        <button class="swap-button" id="swap-button" type="button" aria-label="جابه‌جایی واحد مبدأ و مقصد" title="جابه‌جایی واحدها">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 7h13l-3.5-3.5M17 17H4l3.5 3.5"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="unit-picker" id="to-picker">
+        <button class="unit-trigger" id="to-trigger" type="button" aria-expanded="false" aria-controls="to-menu">
+          <span class="trigger-copy"><span class="trigger-caption">تبدیل به</span><strong class="trigger-value" id="to-value">کیلومتر (km)</strong></span>
+          <svg class="trigger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="unit-menu" id="to-menu" hidden>
+          <label class="unit-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+            <input class="unit-search" id="to-search" type="search" placeholder="جستجوی واحد..." autocomplete="off" aria-label="جستجوی واحد مقصد">
+          </label>
+          <div class="unit-options" id="to-options"></div>
+        </div>
+      </div>
+
+      <section class="result-card" aria-live="polite" aria-atomic="true">
+        <p class="result-caption">نتیجه تبدیل</p>
+        <div class="result-main" dir="ltr">
+          <strong id="result-value">—</strong>
+          <span id="result-unit">واحد مقصد</span>
+        </div>
+        <p class="result-summary" id="result-summary">پس از واردکردن مقدار، نتیجه اینجا نمایش داده می‌شود.</p>
+      </section>
+
+      <div class="actions">
+        <button class="action-button copy-button" id="copy-button" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+          <span>کپی نتیجه</span>
+        </button>
+        <button class="action-button clear-button" id="clear-button" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>
+          <span>پاک کردن</span>
+        </button>
+      </div>
+      <p class="helper-note" id="helper-note">تمام محاسبات داخل مرورگر انجام می‌شود و به اینترنت نیاز ندارد.</p>
+      <p class="status" id="status-message" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const categories = {
+      length: {
+        from: "m", to: "km",
+        units: [
+          { id: "mm", label: "میلی‌متر (mm)", short: "میلی‌متر", factor: 0.001 },
+          { id: "cm", label: "سانتی‌متر (cm)", short: "سانتی‌متر", factor: 0.01 },
+          { id: "m", label: "متر (m)", short: "متر", factor: 1 },
+          { id: "km", label: "کیلومتر (km)", short: "کیلومتر", factor: 1000 },
+          { id: "in", label: "اینچ (in)", short: "اینچ", factor: 0.0254 },
+          { id: "ft", label: "فوت (ft)", short: "فوت", factor: 0.3048 },
+          { id: "yd", label: "یارد (yd)", short: "یارد", factor: 0.9144 },
+          { id: "mi", label: "مایل (mi)", short: "مایل", factor: 1609.344 },
+          { id: "nmi", label: "مایل دریایی (nmi)", short: "مایل دریایی", factor: 1852 }
+        ]
+      },
+      mass: {
+        from: "kg", to: "g",
+        units: [
+          { id: "mg", label: "میلی‌گرم (mg)", short: "میلی‌گرم", factor: 0.001 },
+          { id: "g", label: "گرم (g)", short: "گرم", factor: 1 },
+          { id: "kg", label: "کیلوگرم (kg)", short: "کیلوگرم", factor: 1000 },
+          { id: "t", label: "تن متریک (t)", short: "تن", factor: 1000000 },
+          { id: "oz", label: "اونس (oz)", short: "اونس", factor: 28.349523125 },
+          { id: "lb", label: "پوند (lb)", short: "پوند", factor: 453.59237 }
+        ]
+      },
+      temperature: {
+        from: "c", to: "f",
+        units: [
+          { id: "c", label: "سلسیوس (°C)", short: "°C", factor: 1, offset: 273.15 },
+          { id: "f", label: "فارنهایت (°F)", short: "°F", factor: 5 / 9, offset: 255.37222222222223 },
+          { id: "k", label: "کلوین (K)", short: "K", factor: 1, offset: 0 }
+        ]
+      },
+      area: {
+        from: "m2", to: "km2",
+        units: [
+          { id: "mm2", label: "میلی‌متر مربع (mm²)", short: "میلی‌متر مربع", factor: 0.000001 },
+          { id: "cm2", label: "سانتی‌متر مربع (cm²)", short: "سانتی‌متر مربع", factor: 0.0001 },
+          { id: "m2", label: "متر مربع (m²)", short: "متر مربع", factor: 1 },
+          { id: "km2", label: "کیلومتر مربع (km²)", short: "کیلومتر مربع", factor: 1000000 },
+          { id: "ha", label: "هکتار (ha)", short: "هکتار", factor: 10000 },
+          { id: "acre", label: "ایکر (acre)", short: "ایکر", factor: 4046.8564224 },
+          { id: "ft2", label: "فوت مربع (ft²)", short: "فوت مربع", factor: 0.09290304 }
+        ]
+      },
+      volume: {
+        from: "l", to: "ml",
+        units: [
+          { id: "ml", label: "میلی‌لیتر (mL)", short: "میلی‌لیتر", factor: 0.001 },
+          { id: "l", label: "لیتر (L)", short: "لیتر", factor: 1 },
+          { id: "cm3", label: "سانتی‌متر مکعب (cm³)", short: "سانتی‌متر مکعب", factor: 0.001 },
+          { id: "m3", label: "متر مکعب (m³)", short: "متر مکعب", factor: 1000 },
+          { id: "gal", label: "گالن آمریکایی (US gal)", short: "گالن آمریکایی", factor: 3.785411784 },
+          { id: "floz", label: "اونس مایع آمریکایی (fl oz)", short: "اونس مایع", factor: 0.0295735295625 },
+          { id: "cup", label: "پیمانه آمریکایی (cup)", short: "پیمانه", factor: 0.2365882365 }
+        ]
+      },
+      speed: {
+        from: "kmh", to: "ms",
+        units: [
+          { id: "ms", label: "متر بر ثانیه (m/s)", short: "متر بر ثانیه", factor: 1 },
+          { id: "kmh", label: "کیلومتر بر ساعت (km/h)", short: "کیلومتر بر ساعت", factor: 1 / 3.6 },
+          { id: "mph", label: "مایل بر ساعت (mph)", short: "مایل بر ساعت", factor: 0.44704 },
+          { id: "knot", label: "گره دریایی (kn)", short: "گره دریایی", factor: 0.5144444444444445 }
+        ]
+      },
+      time: {
+        from: "hour", to: "min",
+        units: [
+          { id: "ms", label: "میلی‌ثانیه (ms)", short: "میلی‌ثانیه", factor: 0.001 },
+          { id: "sec", label: "ثانیه (s)", short: "ثانیه", factor: 1 },
+          { id: "min", label: "دقیقه (min)", short: "دقیقه", factor: 60 },
+          { id: "hour", label: "ساعت (h)", short: "ساعت", factor: 3600 },
+          { id: "day", label: "روز (d)", short: "روز", factor: 86400 },
+          { id: "week", label: "هفته (week)", short: "هفته", factor: 604800 },
+          { id: "year", label: "سال (۳۶۵٫۲۵ روز)", short: "سال", factor: 31557600 }
+        ]
+      },
+      digital: {
+        from: "gb", to: "mb",
+        units: [
+          { id: "bit", label: "بیت (bit)", short: "بیت", factor: 0.125 },
+          { id: "byte", label: "بایت (B)", short: "بایت", factor: 1 },
+          { id: "kb", label: "کیلوبایت (KB، ده‌دهی)", short: "کیلوبایت", factor: 1000 },
+          { id: "mb", label: "مگابایت (MB، ده‌دهی)", short: "مگابایت", factor: 1000000 },
+          { id: "gb", label: "گیگابایت (GB، ده‌دهی)", short: "گیگابایت", factor: 1000000000 },
+          { id: "tb", label: "ترابایت (TB، ده‌دهی)", short: "ترابایت", factor: 1000000000000 },
+          { id: "kib", label: "کیبی‌بایت (KiB، دودویی)", short: "کیبی‌بایت", factor: 1024 },
+          { id: "mib", label: "مبی‌بایت (MiB، دودویی)", short: "مبی‌بایت", factor: 1048576 },
+          { id: "gib", label: "گیبی‌بایت (GiB، دودویی)", short: "گیبی‌بایت", factor: 1073741824 },
+          { id: "tib", label: "تبی‌بایت (TiB، دودویی)", short: "تبی‌بایت", factor: 1099511627776 }
+        ]
+      },
+      pressure: {
+        from: "bar", to: "kpa",
+        units: [
+          { id: "pa", label: "پاسکال (Pa)", short: "پاسکال", factor: 1 },
+          { id: "kpa", label: "کیلوپاسکال (kPa)", short: "کیلوپاسکال", factor: 1000 },
+          { id: "mpa", label: "مگاپاسکال (MPa)", short: "مگاپاسکال", factor: 1000000 },
+          { id: "bar", label: "بار (bar)", short: "بار", factor: 100000 },
+          { id: "atm", label: "اتمسفر استاندارد (atm)", short: "اتمسفر", factor: 101325 },
+          { id: "psi", label: "پوند بر اینچ مربع (psi)", short: "psi", factor: 6894.757293168 },
+          { id: "mmhg", label: "میلی‌متر جیوه (mmHg)", short: "میلی‌متر جیوه", factor: 133.322387415 }
+        ]
+      },
+      energy: {
+        from: "kwh", to: "j",
+        units: [
+          { id: "j", label: "ژول (J)", short: "ژول", factor: 1 },
+          { id: "kj", label: "کیلوژول (kJ)", short: "کیلوژول", factor: 1000 },
+          { id: "cal", label: "کالری (cal)", short: "کالری", factor: 4.184 },
+          { id: "kcal", label: "کیلوکالری (kcal)", short: "کیلوکالری", factor: 4184 },
+          { id: "wh", label: "وات‌ساعت (Wh)", short: "وات‌ساعت", factor: 3600 },
+          { id: "kwh", label: "کیلووات‌ساعت (kWh)", short: "کیلووات‌ساعت", factor: 3600000 }
+        ]
+      }
+    };
+
+    const amountInput = document.getElementById("amount-input");
+    const resultValue = document.getElementById("result-value");
+    const resultUnit = document.getElementById("result-unit");
+    const resultSummary = document.getElementById("result-summary");
+    const copyButton = document.getElementById("copy-button");
+    const clearButton = document.getElementById("clear-button");
+    const swapButton = document.getElementById("swap-button");
+    const statusMessage = document.getElementById("status-message");
+    const helperNote = document.getElementById("helper-note");
+    const categoryButtons = [...document.querySelectorAll(".category-button")];
+
+    let activeCategory = "length";
+    let fromUnitId = categories.length.from;
+    let toUnitId = categories.length.to;
+    let currentCopyText = "";
+
+    const numberFormatter = new Intl.NumberFormat("fa-IR", {
+      maximumSignificantDigits: 12,
+      useGrouping: true
+    });
+
+    function normalizeDigits(value) {
+      return String(value)
+        .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+        .replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+        .replace(/[ي]/g, "ی")
+        .replace(/[ك]/g, "ک");
+    }
+
+    function parseAmount(rawValue) {
+      let value = normalizeDigits(rawValue).trim().replace(/\s/g, "").replace(/٫/g, ".");
+      if (!value) return null;
+      if (value.includes(",") && !value.includes(".")) {
+        const parts = value.split(",");
+        if (parts.length === 2 && parts[1].length > 0 && parts[1].length <= 2) {
+          value = parts[0] + "." + parts[1];
+        } else {
+          value = value.replace(/,/g, "");
+        }
+      } else {
+        value = value.replace(/,/g, "");
+      }
+      if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value)) return NaN;
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : NaN;
+    }
+
+    function formatNumber(value) {
+      if (!Number.isFinite(value)) return "خارج از محدوده";
+      if (value !== 0 && (Math.abs(value) >= 1e15 || Math.abs(value) < 1e-9)) {
+        return new Intl.NumberFormat("fa-IR", {
+          notation: "scientific",
+          maximumSignificantDigits: 8
+        }).format(value);
+      }
+      return numberFormatter.format(Object.is(value, -0) ? 0 : value);
+    }
+
+    function getUnit(unitId) {
+      return categories[activeCategory].units.find(unit => unit.id === unitId);
+    }
+
+    function convert(value, source, target) {
+      const baseValue = value * source.factor + (source.offset || 0);
+      return (baseValue - (target.offset || 0)) / target.factor;
+    }
+
+    function normalizeSearch(value) {
+      return normalizeDigits(value).toLocaleLowerCase("fa").trim();
+    }
+
+    function closePicker(which, restoreFocus = false) {
+      const picker = document.getElementById(which + "-picker");
+      const trigger = document.getElementById(which + "-trigger");
+      const menu = document.getElementById(which + "-menu");
+      picker.classList.remove("is-open");
+      trigger.setAttribute("aria-expanded", "false");
+      menu.hidden = true;
+      if (restoreFocus) trigger.focus();
+    }
+
+    function renderPicker(which) {
+      const units = categories[activeCategory].units;
+      const selectedId = which === "from" ? fromUnitId : toUnitId;
+      const search = document.getElementById(which + "-search");
+      const list = document.getElementById(which + "-options");
+      const query = normalizeSearch(search.value);
+      const filteredUnits = units.filter(unit =>
+        normalizeSearch(unit.label + " " + unit.short + " " + unit.id).includes(query)
+      );
+
+      list.replaceChildren();
+      if (!filteredUnits.length) {
+        const empty = document.createElement("p");
+        empty.className = "no-units";
+        empty.textContent = "واحدی با این عبارت پیدا نشد.";
+        list.append(empty);
+        return;
+      }
+
+      filteredUnits.forEach(unit => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.className = "unit-option";
+        option.setAttribute("aria-pressed", String(unit.id === selectedId));
+        const title = document.createElement("span");
+        title.textContent = unit.label;
+        const check = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        check.setAttribute("viewBox", "0 0 24 24");
+        check.setAttribute("fill", "none");
+        check.setAttribute("stroke", "currentColor");
+        check.setAttribute("stroke-width", "2.5");
+        check.setAttribute("stroke-linecap", "round");
+        check.setAttribute("stroke-linejoin", "round");
+        check.setAttribute("aria-hidden", "true");
+        check.classList.add("option-check");
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "m5 12 4 4L19 6");
+        check.append(path);
+        option.append(title, check);
+        option.addEventListener("click", () => {
+          if (which === "from") fromUnitId = unit.id;
+          else toUnitId = unit.id;
+          updatePickerLabels();
+          closePicker(which);
+          updateResult();
+          statusMessage.textContent = "";
+        });
+        list.append(option);
+      });
+    }
+
+    function updatePickerLabels() {
+      document.getElementById("from-value").textContent = getUnit(fromUnitId).label;
+      document.getElementById("to-value").textContent = getUnit(toUnitId).label;
+      renderPicker("from");
+      renderPicker("to");
+    }
+
+    function openPicker(which) {
+      const other = which === "from" ? "to" : "from";
+      closePicker(other);
+      const picker = document.getElementById(which + "-picker");
+      const trigger = document.getElementById(which + "-trigger");
+      const menu = document.getElementById(which + "-menu");
+      const search = document.getElementById(which + "-search");
+      picker.classList.add("is-open");
+      trigger.setAttribute("aria-expanded", "true");
+      menu.hidden = false;
+      search.value = "";
+      renderPicker(which);
+      search.focus({ preventScroll: true });
+    }
+
+    function updateHelperNote() {
+      if (activeCategory === "digital") {
+        helperNote.textContent = "KB و MB بر پایهٔ ۱۰۰۰ و KiB و MiB بر پایهٔ ۱۰۲۴ محاسبه می‌شوند.";
+      } else if (activeCategory === "time") {
+        helperNote.textContent = "برای تبدیل سال، هر سال برابر با ۳۶۵٫۲۵ روز در نظر گرفته می‌شود.";
+      } else if (activeCategory === "temperature") {
+        helperNote.textContent = "تبدیل دما با درنظرگرفتن اختلاف مبدأ مقیاس‌ها انجام می‌شود.";
+      } else {
+        helperNote.textContent = "تمام محاسبات داخل مرورگر انجام می‌شود و به اینترنت نیاز ندارد.";
+      }
+    }
+
+    function updateResult() {
+      const raw = amountInput.value;
+      const value = parseAmount(raw);
+      const source = getUnit(fromUnitId);
+      const target = getUnit(toUnitId);
+      statusMessage.textContent = "";
+      statusMessage.dataset.state = "";
+
+      if (raw.trim() === "") {
+        resultValue.textContent = "—";
+        resultUnit.textContent = target.short;
+        resultSummary.textContent = "پس از واردکردن مقدار، نتیجه اینجا نمایش داده می‌شود.";
+        copyButton.disabled = true;
+        currentCopyText = "";
+        return;
+      }
+
+      if (!Number.isFinite(value)) {
+        resultValue.textContent = "—";
+        resultUnit.textContent = target.short;
+        resultSummary.textContent = "عدد واردشده معتبر نیست.";
+        statusMessage.textContent = "لطفاً فقط عدد معتبر وارد کن.";
+        statusMessage.dataset.state = "error";
+        copyButton.disabled = true;
+        currentCopyText = "";
+        return;
+      }
+
+      const converted = convert(value, source, target);
+      if (!Number.isFinite(converted)) {
+        resultValue.textContent = "—";
+        resultUnit.textContent = target.short;
+        resultSummary.textContent = "این مقدار خارج از محدودهٔ قابل محاسبه است.";
+        statusMessage.textContent = "مقدار واردشده بیش از محدودهٔ محاسبه است.";
+        statusMessage.dataset.state = "error";
+        copyButton.disabled = true;
+        currentCopyText = "";
+        return;
+      }
+
+      const formattedInput = formatNumber(value);
+      const formattedOutput = formatNumber(converted);
+      resultValue.textContent = formattedOutput;
+      resultUnit.textContent = target.short;
+      resultSummary.textContent = formattedInput + " " + source.short + " = " + formattedOutput + " " + target.short;
+      currentCopyText = formattedOutput + " " + target.short;
+      copyButton.disabled = false;
+    }
+
+    categoryButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        activeCategory = button.dataset.category;
+        fromUnitId = categories[activeCategory].from;
+        toUnitId = categories[activeCategory].to;
+        categoryButtons.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+        closePicker("from");
+        closePicker("to");
+        updatePickerLabels();
+        updateHelperNote();
+        updateResult();
+      });
+    });
+
+    ["from", "to"].forEach(which => {
+      document.getElementById(which + "-trigger").addEventListener("click", () => {
+        const isOpen = document.getElementById(which + "-trigger").getAttribute("aria-expanded") === "true";
+        if (isOpen) closePicker(which);
+        else openPicker(which);
+      });
+      document.getElementById(which + "-search").addEventListener("input", () => renderPicker(which));
+    });
+
+    document.addEventListener("click", event => {
+      ["from", "to"].forEach(which => {
+        const picker = document.getElementById(which + "-picker");
+        if (!picker.contains(event.target)) closePicker(which);
+      });
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        const wasFromOpen = document.getElementById("from-trigger").getAttribute("aria-expanded") === "true";
+        const wasToOpen = document.getElementById("to-trigger").getAttribute("aria-expanded") === "true";
+        if (wasFromOpen || wasToOpen) {
+          closePicker(wasFromOpen ? "from" : "to", true);
+        }
+      }
+    });
+
+    amountInput.addEventListener("input", updateResult);
+    swapButton.addEventListener("click", () => {
+      const previousFrom = fromUnitId;
+      fromUnitId = toUnitId;
+      toUnitId = previousFrom;
+      updatePickerLabels();
+      updateResult();
+      swapButton.animate(
+        [{ transform: "rotate(0deg) scale(1)" }, { transform: "rotate(180deg) scale(.92)" }, { transform: "rotate(360deg) scale(1)" }],
+        { duration: 360, easing: "cubic-bezier(.2,.8,.2,1)" }
+      );
+    });
+
+    clearButton.addEventListener("click", () => {
+      amountInput.value = "";
+      updateResult();
+      statusMessage.textContent = "مقدار ورودی پاک شد.";
+      amountInput.focus();
+    });
+
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const temporary = document.createElement("textarea");
+      temporary.value = text;
+      temporary.setAttribute("readonly", "");
+      temporary.style.position = "fixed";
+      temporary.style.opacity = "0";
+      document.body.append(temporary);
+      temporary.select();
+      const copied = document.execCommand("copy");
+      temporary.remove();
+      if (!copied) throw new Error("Clipboard copy failed");
+    }
+
+    copyButton.addEventListener("click", async () => {
+      if (!currentCopyText) return;
+      try {
+        await copyText(currentCopyText);
+        statusMessage.textContent = "نتیجه با موفقیت کپی شد.";
+        statusMessage.dataset.state = "success";
+      } catch (error) {
+        statusMessage.textContent = "کپی خودکار انجام نشد؛ نتیجه را دستی انتخاب کن.";
+        statusMessage.dataset.state = "error";
+      }
+    });
+
+    updatePickerLabels();
+    updateHelperNote();
+    updateResult();
+  </script>
+</body>
+</html>
