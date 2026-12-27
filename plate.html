@@ -80,7 +80,7 @@
       <div class="result-main"><strong class="result-city" id="city"></strong><span class="result-province" id="province"></span></div>
       <p class="result-detail" id="detail"></p>
     </section>
-    <p class="source-note">این ابزار محل تخصیص شماره‌گذاری پلاک را نشان می‌دهد، نه محل فعلی سکونت مالک خودرو. در کدهای مشترک یا ترکیب‌های فاقد دادهٔ قطعی، از اعلام شهر حدسی خودداری می‌شود.</p>
+    
   </main>
   <script>
     const provinces={
@@ -141,7 +141,7 @@
       const cityNode=document.getElementById("city"),provinceNode=document.getElementById("province"),detail=document.getElementById("detail");
       result.classList.toggle("note",!city||city.includes("وابسته به بازه")||city.includes("نیازمند تطبیق"));
       if(city&&!city.includes("وابسته به بازه")&&!city.includes("نیازمند تطبیق")){
-        cityNode.textContent=city;provinceNode.textContent=provinceName;detail.textContent="ترکیب کد منطقه و حرف پلاک با دادهٔ شهرستانی تطبیق داده شد. شماره سری: "+fa(prefix+serial);
+        cityNode.textContent=city;provinceNode.textContent=provinceName;detail.textContent="";
         status.textContent="نتیجه بر اساس کد منطقه و حرف پلاک نمایش داده شد.";
       }else{
         cityNode.textContent="استان: "+provinceName;provinceNode.textContent="شهرستان دقیق با دادهٔ فعلی قابل تأیید نیست.";detail.textContent=city||"برای این ترکیب، جدول شهرستانی قابل اتکایی در دادهٔ فعلی موجود نیست. برای جلوگیری از اعلام اشتباه، نام شهر حدس زده نمی‌شود.";
