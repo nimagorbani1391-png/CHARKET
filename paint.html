@@ -34,7 +34,7 @@
       min-height: 100vh;
       min-height: 100svh;
       margin: 0;
-      padding: max(68px, calc(env(safe-area-inset-top) + 56px)) 16px max(24px, env(safe-area-inset-bottom));
+      padding: max(58px, calc(env(safe-area-inset-top) + 46px)) 16px max(24px, env(safe-area-inset-bottom));
       background:
         radial-gradient(circle at 8% 4%, rgba(76, 130, 244, .09), transparent 23rem),
         var(--page);
@@ -97,7 +97,7 @@
       min-height: 360px;
       overflow: hidden;
       background: #FFFFFF;
-      border-bottom: 1px solid var(--line);
+      border-top: 1px solid var(--line);
     }
     #drawing-canvas {
       display: block;
@@ -337,10 +337,6 @@
     </header>
 
     <section class="editor" aria-label="محیط نقاشی">
-      <div class="canvas-wrap" id="canvas-wrap">
-        <canvas id="drawing-canvas" aria-label="بوم سفید نقاشی؛ با انگشت یا ماوس روی آن بکشید" tabindex="0"></canvas>
-      </div>
-
       <div class="toolbar">
         <div class="toolbar-top">
           <div class="palette" role="group" aria-label="انتخاب رنگ">
@@ -408,6 +404,10 @@
           </div>
         </div>
         <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="canvas-wrap" id="canvas-wrap">
+        <canvas id="drawing-canvas" aria-label="بوم سفید نقاشی؛ با انگشت یا ماوس روی آن بکشید" tabindex="0"></canvas>
       </div>
     </section>
   </main>
