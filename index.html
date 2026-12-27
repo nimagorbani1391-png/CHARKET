@@ -524,12 +524,24 @@
 
     body.dark-mode .search-results-title { color: #F3F4F6; }
 
-    .cards-grid[hidden] {
-      display: none;
+    .cards-grid.is-hidden {
+      max-height: 0;
+      margin-top: 0;
+      opacity: 0;
+      transform: translateY(8px);
+      visibility: hidden;
+      pointer-events: none;
+      transition: max-height 260ms ease, margin-top 260ms ease, opacity 220ms ease, transform 220ms ease, visibility 0s linear 220ms;
     }
 
     .cards-grid {
       display: grid;
+      max-height: 2000px;
+      overflow: hidden;
+      opacity: 1;
+      transform: translateY(0);
+      visibility: visible;
+      transition: max-height 260ms ease, margin-top 260ms ease, opacity 220ms ease, transform 220ms ease, visibility 0s linear 0s;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
       margin-top: 26px;
@@ -957,7 +969,7 @@
 
     searchInput.addEventListener("input", () => {
       const hasSearchText = searchInput.value.trim().length > 0;
-      cardsGrid.hidden = hasSearchText;
+      cardsGrid.classList.toggle("is-hidden", hasSearchText);
       searchResultsTitle.classList.toggle("is-visible", hasSearchText);
     });
     const menuButton = document.getElementById("menu-button");
