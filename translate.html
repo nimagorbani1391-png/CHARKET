@@ -362,12 +362,6 @@
   </style>
 </head>
 <body>
-  <button class="back-button" id="back-button" type="button" aria-label="بازگشت">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M15 18l-6-6 6-6"/><path d="M9 12h11"/>
-    </svg>
-  </button>
-
   <main class="page">
     <header class="page-heading">
       <h1>ترجمه</h1>
@@ -792,11 +786,7 @@
       setStatus("", "idle");
     });
 
-    document.getElementById("back-button").addEventListener("click", function () {
-      if (history.length > 1) history.back();
-      else location.href = "./index.html";
-    });
-
+    
     document.addEventListener("visibilitychange", function () {
       if (document.hidden && activeController) activeController.abort();
     });
