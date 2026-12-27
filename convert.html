@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F8FAFC">
+  <meta name="theme-color" content="#F4F7FC">
+  <meta name="color-scheme" content="light">
   <meta name="description" content="تبدیل فرمت تصویر، سند، صوت و ویدئو در مرورگر و بدون ارسال فایل به سرور">
   <title>تبدیل فرمت فایل | ابزار باکس هوشمند</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,159 +13,333 @@
   <style>
     :root {
       color-scheme: light;
-      --page: #F8FAFC;
+      --page: #F4F7FC;
       --surface: #FFFFFF;
-      --surface-soft: #F8FAFC;
-      --ink: #17211B;
-      --muted: #64748B;
-      --line: #E2E8F0;
-      --blue: #2563EB;
-      --blue-dark: #1D4ED8;
-      --blue-soft: #EFF6FF;
-      --green: #16A34A;
-      --green-soft: #F0FDF4;
-      --danger: #DC2626;
-      --shadow: 0 10px 30px rgba(15,23,42,.055);
+      --surface-soft: #F7F9FE;
+      --ink: #17233B;
+      --muted: #68758D;
+      --line: #E3E9F3;
+      --blue: #2862E8;
+      --blue-dark: #1D4FC5;
+      --blue-soft: #EDF3FF;
+      --green: #159B62;
+      --green-soft: #EAF8F1;
+      --danger: #D83B4B;
+      --shadow: 0 18px 48px rgba(30, 56, 105, .08);
+      --radius: 24px;
     }
+
     * { box-sizing: border-box; }
-    html, body {
+    html {
       min-height: 100%;
-      margin: 0;
+      color-scheme: light;
       background: var(--page);
+      scroll-behavior: smooth;
+    }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 8% 4%, rgba(76, 130, 244, .10), transparent 23rem),
+        radial-gradient(circle at 100% 45%, rgba(35, 180, 128, .06), transparent 21rem),
+        var(--page);
       color: var(--ink);
       font-family: "Vazirmatn", sans-serif;
       font-weight: 800;
-      -webkit-tap-highlight-color: rgba(37,99,235,.12);
-    }
-    body {
-      min-height: 100vh;
-      min-height: 100svh;
-      padding: max(68px, env(safe-area-inset-top)) 16px max(30px, env(safe-area-inset-bottom));
-      transition: background .22s ease, color .22s ease;
-    }
-    body.dark-mode {
-      color-scheme: dark;
-      --page: #111827;
-      --surface: #1F2937;
-      --surface-soft: #172235;
-      --ink: #F3F4F6;
-      --muted: #A3AFBF;
-      --line: #374151;
-      --blue: #60A5FA;
-      --blue-dark: #3B82F6;
-      --blue-soft: #172B49;
-      --green: #4ADE80;
-      --green-soft: #183C28;
-      --danger: #F87171;
-      --shadow: 0 12px 32px rgba(0,0,0,.2);
+      -webkit-tap-highlight-color: transparent;
     }
     button, input, select { font: inherit; }
     button { touch-action: manipulation; }
-    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, .drop-zone:focus-visible {
-      outline: 2px solid var(--blue);
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(40, 98, 232, .38);
       outline-offset: 3px;
     }
     [hidden] { display: none !important; }
-    .back-button, .theme-button {
-      position: fixed;
-      z-index: 5;
-      top: max(11px, env(safe-area-inset-top));
+
+    .app-shell {
+      width: min(100%, 820px);
+      margin: 0 auto;
+      padding: max(18px, env(safe-area-inset-top)) 20px max(36px, env(safe-area-inset-bottom));
+    }
+    .topbar {
+      display: flex;
+      min-height: 56px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      min-width: 0;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand-symbol {
       display: grid;
+      width: 43px;
+      height: 43px;
+      flex: 0 0 43px;
       place-items: center;
-      width: 42px;
-      height: 42px;
-      padding: 0;
-      border: 0;
-      border-radius: 13px;
-      background: transparent;
+      border: 1px solid #D9E5FF;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #FFFFFF, #EAF1FF);
       color: var(--blue);
+      box-shadow: 0 5px 14px rgba(40, 98, 232, .10);
+    }
+    .brand-symbol svg { width: 23px; height: 23px; }
+    .brand-text { display: grid; gap: 1px; }
+    .brand-text strong { font-size: 13px; font-weight: 900; line-height: 1.5; }
+    .brand-text small { color: var(--muted); font-size: 9px; font-weight: 700; }
+    .back-button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: rgba(255,255,255,.86);
+      color: #40516D;
+      font-size: 11px;
+      font-weight: 900;
       cursor: pointer;
-      transition: background .18s ease, transform .18s ease;
+      transition: border-color .18s ease, background .18s ease, transform .18s ease, box-shadow .18s ease;
     }
-    .back-button { left: 14px; }
-    .theme-button { right: 14px; }
-    .back-button svg, .theme-button svg { width: 24px; height: 24px; }
-    .back-button:active, .theme-button:active { transform: scale(.91); background: var(--blue-soft); }
+    .back-button svg { width: 17px; height: 17px; }
+    .back-button:active { transform: scale(.97); }
+
     .page {
-      width: min(100%, 590px);
-      margin: 8px auto 0;
-      animation: pageEnter .48s cubic-bezier(.2,.7,.2,1) both;
+      width: 100%;
+      margin: 0 auto;
+      animation: pageEnter .45s cubic-bezier(.2,.7,.2,1) both;
     }
-    .heading { margin: 0 0 20px; text-align: center; }
-    h1 { margin: 0; font-size: clamp(22px, 5vw, 27px); line-height: 1.55; font-weight: 900; }
+    .heading {
+      position: relative;
+      overflow: hidden;
+      margin: 22px 0 21px;
+      padding: 28px 30px 25px;
+      border: 1px solid rgba(214, 226, 248, .9);
+      border-radius: 26px;
+      background: linear-gradient(115deg, #FFFFFF 0%, #F6F9FF 64%, #EEF4FF 100%);
+      box-shadow: 0 12px 32px rgba(34, 68, 130, .055);
+      text-align: right;
+    }
+    .heading::after {
+      position: absolute;
+      top: -48px;
+      left: -35px;
+      width: 190px;
+      height: 190px;
+      border: 1px solid rgba(40, 98, 232, .12);
+      border-radius: 50%;
+      box-shadow: 0 0 0 22px rgba(40, 98, 232, .025), 0 0 0 45px rgba(40, 98, 232, .02);
+      content: "";
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 9px;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 0 4px rgba(40, 98, 232, .10);
+    }
+    h1 {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      color: #152443;
+      font-size: clamp(23px, 5vw, 31px);
+      font-weight: 900;
+      line-height: 1.55;
+      letter-spacing: -.5px;
+    }
+    .heading > p {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 6px 0 0;
+      color: #64728B;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 2;
+    }
+    .heading-meta {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 15px;
+    }
+    .meta-pill {
+      display: inline-flex;
+      min-height: 27px;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border: 1px solid #DDE8FF;
+      border-radius: 99px;
+      background: rgba(255,255,255,.78);
+      color: #536582;
+      font-size: 9px;
+      font-weight: 800;
+    }
+    .meta-pill svg { width: 13px; height: 13px; color: var(--green); }
+
     .category-tabs {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0,1fr));
-      gap: 8px;
-      margin-bottom: 13px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
     }
     .category-button {
       display: flex;
       min-width: 0;
-      min-height: 48px;
+      min-height: 67px;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 8px 5px;
+      gap: 9px;
+      padding: 9px 11px;
       border: 1px solid var(--line);
-      border-radius: 13px;
-      background: var(--surface);
-      color: var(--muted);
+      border-radius: 17px;
+      background: rgba(255,255,255,.92);
+      color: #64728B;
       font-size: 12px;
       font-weight: 900;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(30, 56, 105, .025);
       transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
     }
-    .category-button svg { width: 18px; height: 18px; flex: 0 0 auto; }
+    .category-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      place-items: center;
+      border-radius: 11px;
+      background: #F0F4FC;
+      color: #6B7B98;
+      transition: color .2s ease, background .2s ease;
+    }
+    .category-icon svg { width: 19px; height: 19px; }
     .category-button[aria-pressed="true"] {
       border-color: var(--blue);
       background: var(--blue);
       color: #FFFFFF;
-      box-shadow: 0 6px 15px rgba(37,99,235,.18);
+      box-shadow: 0 9px 19px rgba(40, 98, 232, .19);
     }
-    .category-button:active { transform: scale(.97); }
+    .category-button[aria-pressed="true"] .category-icon {
+      background: rgba(255,255,255,.17);
+      color: #FFFFFF;
+    }
+    .category-button:active:not(:disabled) { transform: scale(.975); }
+    .category-button:disabled { opacity: .6; cursor: not-allowed; }
+
     .panel {
       overflow: hidden;
-      padding: 16px;
-      border: 1px solid var(--line);
-      border-radius: 21px;
+      padding: 25px;
+      border: 1px solid #E4EAF4;
+      border-radius: var(--radius);
       background: var(--surface);
       box-shadow: var(--shadow);
-      animation: panelEnter .52s .05s cubic-bezier(.2,.7,.2,1) both;
+      animation: panelEnter .48s .04s cubic-bezier(.2,.7,.2,1) both;
     }
+    .panel-heading, .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 17px;
+    }
+    .step-label {
+      display: inline-block;
+      margin-bottom: 4px;
+      color: var(--blue);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .3px;
+    }
+    .panel-heading h2, .section-heading h2 {
+      margin: 0;
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.6;
+    }
+    .panel-heading p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.9;
+    }
+    .local-badge {
+      display: inline-flex;
+      min-height: 32px;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid #D9F0E4;
+      border-radius: 99px;
+      background: #F0FAF5;
+      color: #168354;
+      font-size: 9px;
+      font-weight: 900;
+    }
+    .local-badge svg { width: 14px; height: 14px; }
+
     .drop-zone {
       display: flex;
-      min-height: 205px;
+      min-height: 185px;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px 14px;
-      border: 1.5px dashed #93B4F7;
-      border-radius: 16px;
-      background: var(--blue-soft);
+      gap: 8px;
+      padding: 24px 18px;
+      border: 1.5px dashed #A9C0F4;
+      border-radius: 19px;
+      background: linear-gradient(145deg, #F8FAFF 0%, #F0F5FF 100%);
       text-align: center;
-      cursor: pointer;
-      transition: border-color .2s ease, background .2s ease, transform .2s ease;
+      transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease;
     }
     .drop-zone.is-dragging {
       border-color: var(--blue);
-      background: var(--green-soft);
-      transform: scale(.994);
+      background: #EAF2FF;
+      box-shadow: inset 0 0 0 3px rgba(40, 98, 232, .07);
+      transform: scale(.995);
     }
     .upload-icon {
       display: grid;
-      width: 58px;
-      height: 58px;
+      width: 55px;
+      height: 55px;
       place-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 2px;
+      border: 1px solid #DFE9FF;
       border-radius: 18px;
-      background: var(--surface);
+      background: #FFFFFF;
       color: var(--blue);
-      box-shadow: 0 5px 16px rgba(37,99,235,.08);
+      box-shadow: 0 7px 18px rgba(40, 98, 232, .10);
     }
-    .upload-icon svg { width: 29px; height: 29px; }
-    .drop-title { margin: 0; font-size: 14px; font-weight: 900; }
-    .drop-hint { margin: 7px 0 14px; color: var(--muted); font-size: 10px; font-weight: 700; line-height: 2; }
+    .upload-icon svg { width: 27px; height: 27px; }
+    .drop-title { margin: 0; color: #243653; font-size: 14px; font-weight: 900; }
+    .drop-hint { margin: 0 0 5px; color: #71809A; font-size: 10px; font-weight: 700; line-height: 1.9; }
+
     .primary-button, .secondary-button, .download-button {
       display: inline-flex;
       min-height: 45px;
@@ -173,8 +348,8 @@
       gap: 8px;
       padding: 9px 16px;
       border: 1px solid transparent;
-      border-radius: 12px;
-      font-size: 12px;
+      border-radius: 13px;
+      font-size: 11px;
       font-weight: 900;
       text-align: center;
       text-decoration: none;
@@ -182,55 +357,69 @@
       transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease, opacity .18s ease;
     }
     .primary-button, .download-button {
-      background: var(--blue);
+      background: linear-gradient(135deg, #3473F5, #2459D7);
       color: #FFFFFF;
-      box-shadow: 0 7px 17px rgba(37,99,235,.16);
+      box-shadow: 0 8px 17px rgba(40, 98, 232, .18);
     }
     .primary-button:hover:not(:disabled), .download-button:hover {
-      background: var(--blue-dark);
-      box-shadow: 0 9px 20px rgba(37,99,235,.2);
+      background: linear-gradient(135deg, #2866E8, #1E4FC5);
+      box-shadow: 0 10px 21px rgba(40, 98, 232, .23);
       transform: translateY(-1px);
     }
     .secondary-button {
-      min-height: 39px;
-      padding: 7px 11px;
-      border-color: var(--line);
-      background: var(--surface-soft);
-      color: var(--ink);
+      min-height: 38px;
+      padding: 7px 12px;
+      border-color: #DCE4F0;
+      background: #FFFFFF;
+      color: #52627D;
     }
-    .secondary-button:hover { border-color: var(--blue); background: var(--blue-soft); }
-    .primary-button:active:not(:disabled), .secondary-button:active, .download-button:active { transform: translateY(1px) scale(.98); }
-    .primary-button:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+    .secondary-button:hover:not(:disabled) {
+      border-color: #B9CCF5;
+      background: #F3F7FF;
+      color: var(--blue-dark);
+    }
+    .primary-button:active:not(:disabled), .secondary-button:active:not(:disabled), .download-button:active {
+      transform: translateY(1px) scale(.985);
+    }
+    .primary-button:disabled, .secondary-button:disabled {
+      opacity: .52;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
     .button-icon { width: 18px; height: 18px; flex: 0 0 auto; }
     .file-input { display: none; }
+
     .selected-card {
       display: flex;
+      min-width: 0;
       align-items: center;
-      gap: 12px;
-      margin-top: 14px;
-      padding: 11px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: var(--surface-soft);
+      gap: 13px;
+      margin-top: 17px;
+      padding: 14px;
+      border: 1px solid #DDE7F7;
+      border-radius: 17px;
+      background: #F8FAFE;
       animation: reveal .3s ease both;
     }
     .file-preview {
       display: block;
-      width: 70px;
-      height: 70px;
-      flex: 0 0 70px;
-      border-radius: 11px;
-      background: var(--surface);
+      width: 72px;
+      height: 72px;
+      flex: 0 0 72px;
+      border: 1px solid #E2E9F4;
+      border-radius: 13px;
+      background: #FFFFFF;
       object-fit: contain;
     }
     .file-symbol {
       display: grid;
-      width: 54px;
-      height: 54px;
-      flex: 0 0 54px;
+      width: 58px;
+      height: 58px;
+      flex: 0 0 58px;
       place-items: center;
-      border-radius: 13px;
-      background: var(--blue-soft);
+      border: 1px solid #DCE7FF;
+      border-radius: 15px;
+      background: #EDF3FF;
       color: var(--blue);
     }
     .file-symbol svg { width: 27px; height: 27px; }
@@ -238,7 +427,7 @@
     .file-name {
       overflow: hidden;
       margin: 0 0 5px;
-      color: var(--ink);
+      color: #263653;
       font-size: 11px;
       font-weight: 900;
       text-overflow: ellipsis;
@@ -247,262 +436,413 @@
       text-align: right;
     }
     .file-meta { margin: 0 0 7px; color: var(--muted); font-size: 10px; font-weight: 700; line-height: 1.8; }
-    .change-button { min-height: 31px; padding: 4px 9px; font-size: 10px; }
+    .change-button { min-height: 31px; padding: 4px 9px; font-size: 9px; }
+
+    .settings-area {
+      margin-top: 25px;
+      padding-top: 22px;
+      border-top: 1px solid #E8EDF5;
+      animation: reveal .32s ease both;
+    }
+    .section-heading { margin-bottom: 13px; }
+    .section-heading h2 { font-size: 15px; }
+    .section-heading .step-label { margin-bottom: 1px; }
+    .section-hint { color: var(--muted); font-size: 9px; font-weight: 700; }
     .format-area {
       display: grid;
-      grid-template-columns: minmax(0,1fr) 34px minmax(0,1fr);
+      grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr);
       align-items: end;
-      gap: 8px;
-      margin-top: 16px;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid #E5EAF3;
+      border-radius: 17px;
+      background: #FAFBFE;
     }
-    .field-label { display: block; margin: 0 0 7px; color: var(--muted); font-size: 10px; font-weight: 800; }
+    .field-label { display: block; margin: 0 0 7px; color: #64728B; font-size: 10px; font-weight: 900; }
     .format-select {
       width: 100%;
       min-width: 0;
-      height: 45px;
-      padding: 0 11px;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      background: var(--surface);
-      color: var(--ink);
+      height: 47px;
+      padding: 0 12px;
+      border: 1px solid #DCE4F0;
+      border-radius: 12px;
+      background: #FFFFFF;
+      color: #283852;
       font-size: 12px;
       font-weight: 900;
       cursor: pointer;
+      transition: border-color .18s ease, box-shadow .18s ease;
     }
-    .format-select:disabled { opacity: .7; }
+    .format-select:focus { border-color: #90ADF0; box-shadow: 0 0 0 3px rgba(40, 98, 232, .08); outline: none; }
+    .format-select:disabled { background: #F5F7FB; color: #6F7D94; opacity: 1; cursor: not-allowed; }
     .format-arrow {
       display: grid;
-      width: 34px;
-      height: 45px;
+      width: 42px;
+      height: 47px;
       place-items: center;
       color: var(--blue);
     }
-    .format-arrow svg { width: 22px; height: 22px; }
-    .quality-wrap {
-      margin-top: 14px;
-      padding: 12px 13px;
-      border: 1px solid var(--line);
-      border-radius: 13px;
-      background: var(--surface-soft);
+    .format-arrow svg {
+      width: 22px;
+      height: 22px;
+      padding: 3px;
+      border-radius: 50%;
+      background: #EAF1FF;
+      transform: rotate(180deg);
     }
-    .quality-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    .quality-head label { color: var(--ink); font-size: 11px; font-weight: 900; }
+
+    .quality-wrap {
+      margin-top: 13px;
+      padding: 14px 15px;
+      border: 1px solid #E5EAF3;
+      border-radius: 15px;
+      background: #FAFBFE;
+    }
+    .quality-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+    .quality-head label { color: #34445F; font-size: 11px; font-weight: 900; }
     .quality-value { color: var(--blue); font-size: 11px; font-weight: 900; }
-    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
-    .quality-hint { margin: 5px 0 0; color: var(--muted); font-size: 9px; font-weight: 700; line-height: 1.8; }
+    input[type="range"] { width: 100%; margin: 4px 0; accent-color: var(--blue); cursor: pointer; }
+    input[type="range"]:disabled { opacity: .5; cursor: not-allowed; }
+    .quality-hint { margin: 5px 0 0; color: var(--muted); font-size: 9px; font-weight: 700; line-height: 1.9; }
     .format-note {
       margin: 10px 2px 0;
-      color: var(--muted);
+      padding: 0 10px;
+      border-right: 2px solid #A9BFF2;
+      color: #65738B;
       font-size: 10px;
       font-weight: 700;
       line-height: 2;
     }
-    .actions { margin-top: 16px; }
-    .convert-button { width: 100%; min-height: 50px; font-size: 13px; }
+
+    .actions { margin-top: 17px; }
+    .convert-button {
+      width: 100%;
+      min-height: 53px;
+      font-size: 13px;
+      letter-spacing: -.1px;
+    }
     .status {
       min-height: 22px;
-      margin: 9px 3px 0;
+      margin: 10px 3px 0;
       color: var(--muted);
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.9;
     }
     .status[data-state="success"] { color: var(--green); }
     .status[data-state="error"] { color: var(--danger); }
-    .progress-wrap { margin-top: 8px; }
-    .progress-track { overflow: hidden; height: 7px; border-radius: 99px; background: var(--line); }
+    .progress-wrap { margin-top: 11px; }
+    .progress-track {
+      overflow: hidden;
+      height: 8px;
+      border-radius: 99px;
+      background: #E9EEF7;
+    }
     .progress-fill {
       width: 0;
       height: 100%;
       border-radius: inherit;
-      background: linear-gradient(90deg, #60A5FA, #2563EB);
+      background: linear-gradient(90deg, #75A4FF, #2862E8);
       transition: width .24s ease;
     }
-    .progress-label { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; color: var(--muted); font-size: 9px; font-weight: 700; }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 800;
+    }
+
     .result {
-      margin-top: 17px;
-      padding-top: 16px;
-      border-top: 1px solid var(--line);
+      margin-top: 22px;
+      padding: 20px;
+      border: 1px solid #D9EEE3;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #F6FCF8, #FFFFFF 75%);
       animation: reveal .35s ease both;
     }
-    .result-title { margin: 0 0 11px; font-size: 14px; font-weight: 900; }
+    .result-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 13px;
+      color: #176D49;
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .result-title::before {
+      display: grid;
+      width: 25px;
+      height: 25px;
+      place-items: center;
+      border-radius: 50%;
+      background: #DDF5E8;
+      content: "✓";
+      font-size: 13px;
+    }
     .result-preview {
       display: block;
       width: 100%;
-      max-height: 220px;
-      margin-bottom: 11px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--surface-soft);
+      max-height: 230px;
+      margin-bottom: 13px;
+      border: 1px solid #DFE9E3;
+      border-radius: 13px;
+      background: #FFFFFF;
       object-fit: contain;
     }
-    .stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
-    .stat { min-width: 0; padding: 11px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
-    .stat-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 9px; font-weight: 700; }
-    .stat-value { display: block; overflow: hidden; color: var(--ink); font-size: 12px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
-    .result-message { margin: 10px 2px 0; color: var(--muted); font-size: 10px; font-weight: 700; line-height: 2; }
-    .result-actions { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; margin-top: 12px; }
-    .download-button { min-width: 0; min-height: 47px; }
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .stat {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid #E1ECE5;
+      border-radius: 13px;
+      background: rgba(255,255,255,.86);
+    }
+    .stat-label { display: block; margin-bottom: 5px; color: #728078; font-size: 9px; font-weight: 800; }
+    .stat-value { display: block; overflow: hidden; color: #273F34; font-size: 12px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+    .result-message { margin: 12px 2px 0; color: #5E7166; font-size: 10px; font-weight: 700; line-height: 2; }
+    .result-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; margin-top: 14px; }
+    .download-button { min-width: 0; min-height: 48px; }
+    .result-actions .secondary-button { min-width: 100px; min-height: 48px; }
+
+    .page-footer { margin: 17px 4px 0; }
     .privacy-note {
       display: flex;
       align-items: flex-start;
       gap: 8px;
-      margin: 14px 3px 0;
-      color: var(--muted);
-      font-size: 9px;
-      font-weight: 700;
+      margin: 0;
+      color: #61718B;
+      font-size: 10px;
+      font-weight: 800;
       line-height: 2;
     }
-    .privacy-note svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 2px; color: var(--green); }
-    .dependency-note { margin: 5px 3px 0; color: var(--muted); font-size: 9px; font-weight: 700; line-height: 1.9; }
-    @keyframes pageEnter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes panelEnter { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    @keyframes reveal { from { opacity: .35; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .privacy-note svg { width: 17px; height: 17px; flex: 0 0 auto; margin-top: 2px; color: var(--green); }
+    .dependency-note {
+      margin: 5px 25px 0 0;
+      color: #8994A7;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1.9;
+    }
+
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes panelEnter {
+      from { opacity: 0; transform: translateY(10px) scale(.995); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes reveal {
+      from { opacity: .25; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     @media (hover: hover) {
-      .back-button:hover, .theme-button:hover { background: var(--blue-soft); }
-      .secondary-button:hover { transform: translateY(-1px); }
+      .back-button:hover { border-color: #C8D7F5; background: #F7F9FF; box-shadow: 0 5px 13px rgba(30,56,105,.05); }
+      .secondary-button:hover:not(:disabled) { transform: translateY(-1px); }
+    }
+    @media (max-width: 600px) {
+      .app-shell { padding-right: 14px; padding-left: 14px; }
+      .heading { margin-top: 17px; padding: 23px 21px 21px; border-radius: 22px; }
+      .panel { padding: 19px; border-radius: 21px; }
+      .category-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .category-button { min-height: 59px; justify-content: flex-start; padding-right: 13px; }
+      .drop-zone { min-height: 178px; }
     }
     @media (max-width: 390px) {
-      body { padding-right: 12px; padding-left: 12px; }
-      .panel { padding: 12px; }
-      .category-tabs { gap: 6px; }
-      .category-button { min-height: 45px; gap: 4px; font-size: 10px; }
-      .category-button svg { width: 16px; height: 16px; }
-      .format-area { gap: 5px; grid-template-columns: minmax(0,1fr) 27px minmax(0,1fr); }
-      .format-arrow { width: 27px; }
-      .selected-card { gap: 9px; padding: 9px; }
-      .file-preview { width: 60px; height: 60px; flex-basis: 60px; }
-      .file-symbol { width: 47px; height: 47px; flex-basis: 47px; }
+      .app-shell { padding-right: 11px; padding-left: 11px; }
+      .brand-symbol { width: 39px; height: 39px; flex-basis: 39px; }
+      .brand-text strong { font-size: 11px; }
+      .back-button { min-height: 39px; padding: 6px 9px; font-size: 10px; }
+      .heading { padding: 20px 16px 18px; }
+      .heading > p { font-size: 11px; }
+      .panel { padding: 15px; }
+      .panel-heading { align-items: flex-start; }
+      .local-badge { padding: 5px 7px; font-size: 8px; }
+      .format-area { grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); gap: 5px; padding: 10px; }
+      .format-arrow { width: 28px; }
+      .format-select { padding: 0 8px; font-size: 11px; }
+      .selected-card { gap: 9px; padding: 10px; }
+      .file-preview { width: 58px; height: 58px; flex-basis: 58px; }
+      .file-symbol { width: 48px; height: 48px; flex-basis: 48px; }
+      .result { padding: 15px; }
       .result-actions { grid-template-columns: 1fr; }
-      .secondary-button { min-height: 42px; }
+      .result-actions .secondary-button { width: 100%; }
+      .dependency-note { margin-right: 24px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
   </style>
 </head>
 <body>
-  <button class="back-button" id="back-button" type="button" aria-label="بازگشت">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/><path d="M9 12h11"/></svg>
-  </button>
-  <button class="theme-button" id="theme-button" type="button" aria-label="تغییر پوسته" aria-pressed="false">
-    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/></svg>
-  </button>
+  <div class="app-shell">
+    <header class="topbar" aria-label="نوار بالای صفحه">
+      <a class="brand-lockup" href="./index.html" aria-label="بازگشت به ابزار باکس هوشمند">
+        <span class="brand-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5v4h4M8 13h8M8 16.5h5"/></svg>
+        </span>
+        <span class="brand-text"><strong>ابزار باکس هوشمند</strong><small>ابزارهای کاربردی روزمره</small></span>
+      </a>
+      <button class="back-button" id="back-button" type="button" aria-label="بازگشت به ابزارها">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+        <span>بازگشت به ابزارها</span>
+      </button>
+    </header>
 
-  <main class="page">
-    <header class="heading"><h1>تبدیل فرمت فایل</h1></header>
-
-    <nav class="category-tabs" aria-label="دسته‌بندی فایل‌ها">
-      <button class="category-button" type="button" data-category="image" aria-pressed="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-        تصویر
-      </button>
-      <button class="category-button" type="button" data-category="document" aria-pressed="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.8h8l5 5V21H6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 13h8M8 17h8"/></svg>
-        سند
-      </button>
-      <button class="category-button" type="button" data-category="audio" aria-pressed="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-        صوت
-      </button>
-      <button class="category-button" type="button" data-category="video" aria-pressed="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>
-        ویدئو
-      </button>
-    </nav>
-
-    <section class="panel" aria-label="ابزار تبدیل فرمت فایل">
-      <section class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-label="انتخاب فایل یا رها کردن آن">
-        <div class="upload-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16.5v2A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg>
+    <main class="page">
+      <header class="heading">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> ابزار تبدیل فایل</div>
+        <h1>هر فایلی، در قالبی تازه</h1>
+        <p>فرمت فایل‌های تصویر، سند، صوت و ویدئو را به‌سادگی تغییر بده.</p>
+        <div class="heading-meta">
+          <span class="meta-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+            پردازش روی دستگاه خودت
+          </span>
+          <span class="meta-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+            بدون ثبت‌نام
+          </span>
         </div>
-        <p class="drop-title" id="drop-title">فایل تصویر را اینجا رها کن</p>
-        <p class="drop-hint" id="drop-hint">PNG، JPG و WebP · حداکثر ۵۰ مگابایت</p>
-        <button class="primary-button" id="choose-button" type="button">
-          <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-          انتخاب فایل
+      </header>
+
+      <nav class="category-tabs" aria-label="دسته‌بندی فایل‌ها">
+        <button class="category-button" type="button" data-category="image" aria-pressed="true">
+          <span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+          <span>تصویر</span>
         </button>
-      </section>
+        <button class="category-button" type="button" data-category="document" aria-pressed="false">
+          <span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.8h8l5 5V21H6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 13h8M8 17h8"/></svg></span>
+          <span>سند</span>
+        </button>
+        <button class="category-button" type="button" data-category="audio" aria-pressed="false">
+          <span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+          <span>صوت</span>
+        </button>
+        <button class="category-button" type="button" data-category="video" aria-pressed="false">
+          <span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></span>
+          <span>ویدئو</span>
+        </button>
+      </nav>
 
-      <input class="file-input" id="file-input" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
-
-      <section class="selected-card" id="selected-card" hidden>
-        <img class="file-preview" id="file-preview" alt="پیش‌نمایش فایل" hidden>
-        <div class="file-symbol" id="file-symbol" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.8h8l5 5V21H6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>
-        </div>
-        <div class="file-details">
-          <p class="file-name" id="file-name"></p>
-          <p class="file-meta" id="file-meta"></p>
-          <button class="secondary-button change-button" id="change-button" type="button">انتخاب فایل دیگر</button>
-        </div>
-      </section>
-
-      <section id="conversion-settings" hidden>
-        <div class="format-area">
+      <section class="panel" aria-label="ابزار تبدیل فرمت فایل">
+        <div class="panel-heading">
           <div>
-            <label class="field-label" for="source-format">فرمت فعلی</label>
-            <select class="format-select" id="source-format" disabled aria-label="فرمت فعلی"></select>
+            <span class="step-label">مرحله ۱</span>
+            <h2>انتخاب فایل</h2>
+            <p>یک فایل از دستگاهت انتخاب کن یا آن را اینجا رها کن.</p>
           </div>
-          <div class="format-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
-          </div>
-          <div>
-            <label class="field-label" for="target-format">تبدیل به</label>
-            <select class="format-select" id="target-format"></select>
-          </div>
+          <span class="local-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 2.8 7.8 7 10 4.2-2.2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+            پردازش محلی
+          </span>
         </div>
 
-        <section class="quality-wrap" id="quality-wrap" hidden>
-          <div class="quality-head">
-            <label for="quality-range">کیفیت خروجی</label>
-            <output class="quality-value" id="quality-value" for="quality-range">۹۲٪</output>
+        <section class="drop-zone" id="drop-zone" aria-label="ناحیه انتخاب فایل">
+          <div class="upload-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16.5v2A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg>
           </div>
-          <input id="quality-range" type="range" min="50" max="100" step="1" value="92">
-          <p class="quality-hint" id="quality-hint">کیفیت بالاتر، حجم فایل بیشتر. این گزینه برای JPG و WebP کاربرد دارد.</p>
-        </section>
-        <p class="format-note" id="format-note"></p>
-
-        <div class="actions">
-          <button class="primary-button convert-button" id="convert-button" type="button" disabled>
-            <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg>
-            تبدیل فایل
+          <p class="drop-title" id="drop-title">فایل تصویر را اینجا رها کن</p>
+          <p class="drop-hint" id="drop-hint">PNG، JPG و WebP · حداکثر ۵۰ مگابایت</p>
+          <button class="primary-button" id="choose-button" type="button">
+            <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            انتخاب فایل از دستگاه
           </button>
-          <div class="progress-wrap" id="progress-wrap" hidden>
-            <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
-            <div class="progress-label"><span id="progress-text">در حال آماده‌سازی...</span><span id="progress-number">۰٪</span></div>
+        </section>
+
+        <input class="file-input" id="file-input" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
+
+        <section class="selected-card" id="selected-card" hidden>
+          <img class="file-preview" id="file-preview" alt="پیش‌نمایش فایل" hidden>
+          <div class="file-symbol" id="file-symbol" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.8h8l5 5V21H6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>
           </div>
-          <p class="status" id="status" role="status" aria-live="polite"></p>
-        </div>
+          <div class="file-details">
+            <p class="file-name" id="file-name"></p>
+            <p class="file-meta" id="file-meta"></p>
+            <button class="secondary-button change-button" id="change-button" type="button">انتخاب فایل دیگر</button>
+          </div>
+        </section>
+
+        <section class="settings-area" id="conversion-settings" hidden>
+          <div class="section-heading">
+            <div>
+              <span class="step-label">مرحله ۲</span>
+              <h2>تنظیم فرمت خروجی</h2>
+            </div>
+            <span class="section-hint">فرمت مقصد را انتخاب کن</span>
+          </div>
+
+          <div class="format-area">
+            <div>
+              <label class="field-label" for="source-format">فرمت فعلی</label>
+              <select class="format-select" id="source-format" disabled aria-label="فرمت فعلی"></select>
+            </div>
+            <div class="format-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
+            </div>
+            <div>
+              <label class="field-label" for="target-format">تبدیل به</label>
+              <select class="format-select" id="target-format"></select>
+            </div>
+          </div>
+
+          <section class="quality-wrap" id="quality-wrap" hidden>
+            <div class="quality-head">
+              <label for="quality-range">کیفیت خروجی</label>
+              <output class="quality-value" id="quality-value" for="quality-range">۹۲٪</output>
+            </div>
+            <input id="quality-range" type="range" min="50" max="100" step="1" value="92">
+            <p class="quality-hint" id="quality-hint">کیفیت بالاتر، حجم فایل بیشتر. این گزینه برای JPG و WebP کاربرد دارد.</p>
+          </section>
+          <p class="format-note" id="format-note"></p>
+
+          <div class="actions">
+            <button class="primary-button convert-button" id="convert-button" type="button" disabled>
+              <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg>
+              تبدیل فایل
+            </button>
+            <div class="progress-wrap" id="progress-wrap" hidden>
+              <div class="progress-track" id="progress-track" role="progressbar" aria-label="پیشرفت تبدیل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progress-fill"></div></div>
+              <div class="progress-label"><span id="progress-text">در حال آماده‌سازی...</span><span id="progress-number">۰٪</span></div>
+            </div>
+            <p class="status" id="status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="result" id="result" hidden aria-live="polite">
+          <h2 class="result-title">فایل آماده است</h2>
+          <img class="result-preview" id="result-preview" alt="پیش‌نمایش فایل تبدیل‌شده" hidden>
+          <div class="stats">
+            <div class="stat"><span class="stat-label">حجم اولیه</span><strong class="stat-value" id="original-size">—</strong></div>
+            <div class="stat"><span class="stat-label">حجم خروجی</span><strong class="stat-value" id="final-size">—</strong></div>
+            <div class="stat"><span class="stat-label">فرمت خروجی</span><strong class="stat-value" id="final-format">—</strong></div>
+            <div class="stat"><span class="stat-label">تغییر حجم</span><strong class="stat-value" id="size-change">—</strong></div>
+          </div>
+          <p class="result-message" id="result-message"></p>
+          <div class="result-actions">
+            <a class="download-button" id="download-button" href="#" download>
+              <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+              دانلود فایل تبدیل‌شده
+            </a>
+            <button class="secondary-button" id="reset-button" type="button">فایل جدید</button>
+          </div>
+        </section>
       </section>
 
-      <section class="result" id="result" hidden aria-live="polite">
-        <h2 class="result-title">فایل آماده است</h2>
-        <img class="result-preview" id="result-preview" alt="پیش‌نمایش فایل تبدیل‌شده" hidden>
-        <div class="stats">
-          <div class="stat"><span class="stat-label">حجم اولیه</span><strong class="stat-value" id="original-size">—</strong></div>
-          <div class="stat"><span class="stat-label">حجم خروجی</span><strong class="stat-value" id="final-size">—</strong></div>
-          <div class="stat"><span class="stat-label">فرمت خروجی</span><strong class="stat-value" id="final-format">—</strong></div>
-          <div class="stat"><span class="stat-label">تغییر حجم</span><strong class="stat-value" id="size-change">—</strong></div>
-        </div>
-        <p class="result-message" id="result-message"></p>
-        <div class="result-actions">
-          <a class="download-button" id="download-button" href="#" download>
-            <svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
-            دانلود فایل تبدیل‌شده
-          </a>
-          <button class="secondary-button" id="reset-button" type="button">فایل جدید</button>
-        </div>
-      </section>
-    </section>
-
-    <p class="privacy-note">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
-      فایل انتخاب‌شده روی دستگاه خودت پردازش می‌شود و محتوای آن به سرور ارسال نمی‌شود.
-    </p>
-    <p class="dependency-note">برای خواندن PDF و DOCX ممکن است کتابخانهٔ لازم از اینترنت دریافت شود؛ خود فایل از دستگاه خارج نمی‌شود.</p>
-  </main>
+      <footer class="page-footer">
+        <p class="privacy-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+          فایل انتخاب‌شده روی دستگاه خودت پردازش می‌شود و محتوای آن به سرور ارسال نمی‌شود.
+        </p>
+        <p class="dependency-note">برای خواندن PDF و DOCX ممکن است کتابخانهٔ لازم از اینترنت دریافت شود؛ خود فایل از دستگاه خارج نمی‌شود.</p>
+      </footer>
+    </main>
+  </div>
 
   <script>
     "use strict";
@@ -575,7 +915,6 @@
       resultMessage: document.getElementById("result-message"),
       downloadButton: document.getElementById("download-button"),
       resetButton: document.getElementById("reset-button"),
-      themeButton: document.getElementById("theme-button")
     };
 
     const numberFormatter = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });
@@ -605,6 +944,7 @@
       elements.progressWrap.hidden = false;
       elements.progressFill.style.width = percent + "%";
       elements.progressNumber.textContent = numberFormatter.format(Math.round(percent)) + "٪";
+      document.getElementById("progress-track").setAttribute("aria-valuenow", String(Math.round(percent)));
       if (message) elements.progressText.textContent = message;
     }
 
@@ -636,6 +976,7 @@
       elements.filePreview.hidden = true;
       elements.fileSymbol.hidden = false;
       elements.selectedCard.hidden = true;
+      elements.dropZone.hidden = false;
       elements.settings.hidden = true;
       elements.convertButton.disabled = true;
       clearResult();
@@ -806,6 +1147,7 @@
       }
 
       elements.selectedCard.hidden = false;
+      elements.dropZone.hidden = true;
       updateTargetOptions(format);
       elements.convertButton.disabled = false;
       setStatus("فایل آمادهٔ تبدیل است.", "success");
@@ -817,6 +1159,8 @@
       elements.chooseButton.disabled = value;
       elements.changeButton.disabled = value;
       elements.resetButton.disabled = value;
+      elements.targetFormat.disabled = value;
+      elements.qualityRange.disabled = value;
       categoryButtons.forEach(button => { button.disabled = value; });
     }
 
@@ -1215,12 +1559,6 @@
       if (event.target.closest("button")) return;
       openFilePicker();
     });
-    elements.dropZone.addEventListener("keydown", event => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        openFilePicker();
-      }
-    });
     elements.fileInput.addEventListener("change", async event => {
       const file = event.target.files && event.target.files[0];
       await chooseFile(file);
@@ -1259,25 +1597,6 @@
     elements.backButton.addEventListener("click", () => {
       if (history.length > 1) history.back();
       else location.href = "./index.html";
-    });
-
-    function updateThemeButton() {
-      const dark = document.body.classList.contains("dark-mode");
-      elements.themeButton.setAttribute("aria-pressed", String(dark));
-      elements.themeButton.setAttribute("aria-label", dark ? "فعال کردن حالت روشن" : "فعال کردن حالت تاریک");
-      elements.themeButton.querySelector(".sun-icon").hidden = dark;
-      elements.themeButton.querySelector(".moon-icon").hidden = !dark;
-    }
-
-    try {
-      if (localStorage.getItem("charket-theme") === "dark") document.body.classList.add("dark-mode");
-    } catch (error) {}
-    updateThemeButton();
-
-    elements.themeButton.addEventListener("click", () => {
-      const dark = document.body.classList.toggle("dark-mode");
-      try { localStorage.setItem("charket-theme", dark ? "dark" : "light"); } catch (error) {}
-      updateThemeButton();
     });
 
     elements.fileInput.accept = categories.image.accept;
