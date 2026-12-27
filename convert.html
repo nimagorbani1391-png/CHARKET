@@ -842,7 +842,7 @@
       const difference = outputBlob.size - selectedFile.size;
       if (difference < 0) {
         const percentage = selectedFile.size ? Math.abs(difference) / selectedFile.size * 100 : 0;
-        elements.sizeChange.textContent = numberFormatter.format(Math.abs(difference) < 1024 ? Math.abs(difference) : Math.abs(difference) / (1024 * 1024)) + (Math.abs(difference) < 1024 ? " بایت کمتر" : " مگابایت کمتر");
+        elements.sizeChange.textContent = formatBytes(Math.abs(difference)) + " کمتر";
         elements.resultMessage.textContent = "حجم خروجی نسبت به فایل اصلی " + numberFormatter.format(percentage) + "٪ کمتر شده است.";
       } else if (difference > 0) {
         elements.sizeChange.textContent = formatBytes(difference) + " بیشتر";
@@ -904,8 +904,8 @@
 
     async function loadPdfLibrary() {
       if (!pdfLibraryPromise) {
-        pdfLibraryPromise = import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs").then(pdfjs => {
-          pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+        pdfLibraryPromise = import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.min.mjs").then(pdfjs => {
+          pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.worker.min.mjs";
           return pdfjs;
         }).catch(error => {
           pdfLibraryPromise = null;
@@ -920,7 +920,7 @@
       if (!mammothLibraryPromise) {
         mammothLibraryPromise = new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = "https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js";
+          script.src = "https://cdn.jsdelivr.net/npm/mammoth@1.13.1/mammoth.browser.min.js";
           script.async = true;
           script.onload = () => window.mammoth ? resolve(window.mammoth) : reject(new Error("کتابخانهٔ خواندن DOCX در دسترس نیست."));
           script.onerror = () => reject(new Error("کتابخانهٔ خواندن DOCX بارگذاری نشد؛ اتصال اینترنت را بررسی کن."));
