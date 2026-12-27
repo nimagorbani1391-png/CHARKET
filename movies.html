@@ -14,11 +14,15 @@
       background: #FFFFFF;
       font-family: sans-serif;
     }
-    .video-frame {
+    .video-shell {
       width: min(100%, 560px);
       margin: 16px auto 110px;
+    }
+    .video-frame {
       position: relative;
+      width: 100%;
       aspect-ratio: 16 / 9;
+      min-height: 200px;
       overflow: hidden;
       border-radius: 18px;
       background: #000;
@@ -30,6 +34,50 @@
       width: 100%;
       height: 100%;
       border: 0;
+    }
+    .video-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid rgba(59,130,246,.22);
+      border-radius: 16px;
+      background: rgba(255,255,255,.82);
+      box-shadow: 0 5px 18px rgba(15,23,42,.06);
+      direction: rtl;
+    }
+    .video-controls button {
+      min-width: 42px;
+      min-height: 38px;
+      padding: 7px 12px;
+      border: 0;
+      border-radius: 11px;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      font: 800 13px sans-serif;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .video-controls button.primary {
+      min-width: 76px;
+      background: #2563EB;
+      color: #fff;
+    }
+    .video-controls button:active { transform: scale(.96); }
+    .video-progress {
+      width: 100%;
+      accent-color: #2563EB;
+      cursor: pointer;
+    }
+    .video-time {
+      min-width: 100%;
+      text-align: center;
+      color: #475569;
+      font: 700 11px sans-serif;
+      direction: ltr;
     }
     .mobile-bottom-nav {
       position: fixed;
@@ -105,6 +153,13 @@
     }
     @media (prefers-color-scheme: dark) {
       body { background: #111827; }
+      .video-controls {
+        background: rgba(31,41,55,.88);
+        border-color: rgba(96,165,250,.25);
+      }
+      .video-controls button { background: #1E3A8A; color: #DBEAFE; }
+      .video-controls button.primary { background: #2563EB; color: #fff; }
+      .video-time { color: #CBD5E1; }
       .mobile-bottom-nav {
         background: rgba(17,24,39,.48);
         border-color: rgba(96,165,250,.52);
@@ -119,15 +174,113 @@
   </style>
 </head>
 <body>
-  <main class="video-frame">
-    <iframe
-      src="https://www.aparat.com/video/video/embed/videohash/eae5zh1/vt/frame"
-      title="پخش فیلم"
-      allow="autoplay; encrypted-media; picture-in-picture"
-      allowfullscreen
-      loading="eager"
-      referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <main class="video-shell">
+    <div class="video-frame">
+      <div id="youtube-player"></div>
+    </div>
+    <div class="video-controls" aria-label="کنترل‌های اختصاصی ویدئو">
+      <button type="button" id="back-btn" aria-label="۱۰ ثانیه عقب">۱۰−</button>
+      <button type="button" class="primary" id="play-btn">پخش</button>
+      <button type="button" id="stop-btn">توقف</button>
+      <button type="button" id="forward-btn" aria-label="۱۰ ثانیه جلو">۱۰+</button>
+      <input class="video-progress" id="video-progress" type="range" min="0" max="1000" value="0" step="1" aria-label="موقعیت ویدئو">
+      <div class="video-time" id="video-time">00:00 / 00:00</div>
+    </div>
   </main>
+  <script>
+    let ytPlayer = null;
+    let progressTimer = null;
+    let isSeeking = false;
+
+    function formatVideoTime(seconds) {
+      if (!Number.isFinite(seconds) || seconds < 0) seconds = 0;
+      const total = Math.floor(seconds);
+      const hours = Math.floor(total / 3600);
+      const minutes = Math.floor((total % 3600) / 60);
+      const secs = total % 60;
+      return hours
+        ? String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0") + ":" + String(secs).padStart(2, "0")
+        : String(minutes).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+    }
+
+    function updateVideoControls() {
+      if (!ytPlayer || typeof ytPlayer.getDuration !== "function") return;
+      const duration = ytPlayer.getDuration() || 0;
+      const current = ytPlayer.getCurrentTime() || 0;
+      const progress = document.getElementById("video-progress");
+      if (!isSeeking && duration > 0) {
+        progress.value = String(Math.round((current / duration) * 1000));
+      }
+      document.getElementById("video-time").textContent =
+        formatVideoTime(current) + " / " + formatVideoTime(duration);
+      const state = ytPlayer.getPlayerState();
+      document.getElementById("play-btn").textContent = state === 1 ? "مکث" : "پخش";
+    }
+
+    function onYouTubeIframeAPIReady() {
+      ytPlayer = new YT.Player("youtube-player", {
+        width: "100%",
+        height: "100%",
+        videoId: "2mqcJg9LIXc",
+        playerVars: {
+          controls: 0,
+          disablekb: 1,
+          playsinline: 1,
+          rel: 0,
+          fs: 0,
+          enablejsapi: 1,
+          origin: window.location.origin
+        },
+        events: {
+          onReady: function() {
+            updateVideoControls();
+            progressTimer = window.setInterval(updateVideoControls, 500);
+          },
+          onStateChange: updateVideoControls
+        }
+      });
+    }
+
+    document.getElementById("play-btn").addEventListener("click", function() {
+      if (!ytPlayer) return;
+      if (ytPlayer.getPlayerState() === 1) ytPlayer.pauseVideo();
+      else ytPlayer.playVideo();
+    });
+    document.getElementById("stop-btn").addEventListener("click", function() {
+      if (!ytPlayer) return;
+      ytPlayer.stopVideo();
+      ytPlayer.seekTo(0, true);
+      updateVideoControls();
+    });
+    document.getElementById("back-btn").addEventListener("click", function() {
+      if (ytPlayer) ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() - 10), true);
+    });
+    document.getElementById("forward-btn").addEventListener("click", function() {
+      if (ytPlayer) {
+        const duration = ytPlayer.getDuration() || Infinity;
+        ytPlayer.seekTo(Math.min(duration, ytPlayer.getCurrentTime() + 10), true);
+      }
+    });
+    const progress = document.getElementById("video-progress");
+    progress.addEventListener("input", function() {
+      isSeeking = true;
+      const duration = ytPlayer && ytPlayer.getDuration ? ytPlayer.getDuration() : 0;
+      if (duration > 0) {
+        document.getElementById("video-time").textContent =
+          formatVideoTime(duration * Number(progress.value) / 1000) + " / " + formatVideoTime(duration);
+      }
+    });
+    progress.addEventListener("change", function() {
+      const duration = ytPlayer && ytPlayer.getDuration ? ytPlayer.getDuration() : 0;
+      if (duration > 0) ytPlayer.seekTo(duration * Number(progress.value) / 1000, true);
+      isSeeking = false;
+      updateVideoControls();
+    });
+
+    const youtubeApi = document.createElement("script");
+    youtubeApi.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(youtubeApi);
+  </script>
   <nav class="mobile-bottom-nav" aria-label="پیمایش اصلی">
     <a class="bottom-nav-item" href="./index.html">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
